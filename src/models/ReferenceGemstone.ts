@@ -2,20 +2,35 @@ import mongoose, { Schema } from "mongoose";
 
 const ReferenceGemstoneSchema = new Schema(
   {
-    referenceId: { type: String },
-    dataKind: { type: String, enum: ["REFERENCE"], default: "REFERENCE" },
-    shape: String,
-    source: { type: String, default: "" }, sourceDate: String,
-    description: { type: String, maxlength: 1000 },
-    priceBasis: { type: String, enum: ["RETAIL_ESTIMATE", "B2B_QUOTE", "COMPLETED_SALE"] },
-    verificationStatus: { type: String, enum: ["PENDING", "VERIFIED", "REJECTED"], default: "PENDING" },
-    qualityReviewed: { type: Boolean, default: false }, permittedUseConfirmed: { type: Boolean, default: false },
-    createdBy: String, verifiedBy: String, verifiedByName: String, verifiedAt: Date,
-    lastEditedBy: String, lastEditedByName: String,
-    revision: { type: Number, default: 0 }, deletedAt: { type: Date, default: null }, deletedBy: String,
+    referenceId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+    },
+
+    lotId: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    species: {
+      type: String,
+      default: "Corundum",
+      trim: true,
+    },
+
     variety: {
       type: String,
       required: true,
+      trim: true,
+    },
+
+    naturalStatus: {
+      type: String,
+      enum: ["Natural", "Synthetic", "Lab-Grown"],
+      default: "Natural",
     },
 
     caratWeight: {
@@ -23,37 +38,65 @@ const ReferenceGemstoneSchema = new Schema(
       required: true,
     },
 
+    shape: {
+      type: String,
+      default: "Oval",
+      trim: true,
+    },
+
+    dimensions: {
+      length: { type: Number, default: null },
+      width: { type: Number, default: null },
+      depth: { type: Number, default: null },
+    },
+
+    sourceColor: {
+      type: String,
+      default: "",
+    },
+
+    transparency: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+
     color: {
       hue: {
         type: String,
-        required: true,
+        default: null,
       },
       tone: {
         type: String,
-        required: true,
+        default: null,
       },
       saturation: {
         type: String,
-        required: true,
+        default: null,
       },
       distribution: {
         type: String,
-        required: true,
+        default: null,
       },
       zoning: {
         type: String,
-        required: true,
+        default: null,
       },
+    },
+
+    claritySystem: {
+      type: String,
+      default: "CAGS / GIA Corundum Scale",
     },
 
     clarity: {
       nakedEye: {
         type: String,
-        required: true,
+        default: null,
       },
       loupe10x: {
         type: String,
-        required: true,
+        default: null,
       },
       inclusionType: {
         type: String,
@@ -65,7 +108,7 @@ const ReferenceGemstoneSchema = new Schema(
       },
       severity: {
         type: String,
-        required: true,
+        default: null,
       },
     },
 
@@ -84,42 +127,82 @@ const ReferenceGemstoneSchema = new Schema(
       },
       symmetry: {
         type: String,
-        required: true,
+        default: null,
       },
       polish: {
         type: String,
-        required: true,
+        default: null,
       },
       windowing: {
         type: String,
-        required: true,
+        default: null,
       },
       extinction: {
         type: String,
-        required: true,
+        default: null,
       },
       bulging: {
         type: String,
-        required: true,
+        default: null,
       },
     },
 
     treatment: {
       status: {
         type: String,
-        required: true,
+        default: "Unknown",
       },
+    },
+
+    treatmentEvidence: {
+      type: String,
+      default: "",
+    },
+
+    claimedOrigin: {
+      type: String,
+      default: "",
+    },
+
+    labOrigin: {
+      type: String,
+      default: "",
     },
 
     origin: {
       value: {
         type: String,
-        required: true,
+        default: "Unknown",
       },
       reliability: {
         type: String,
-        required: true,
+        default: "Unknown",
       },
+    },
+
+    originEvidence: {
+      type: String,
+      default: "",
+    },
+
+    labName: {
+      type: String,
+      default: "",
+    },
+
+    labReportNumber: {
+      type: String,
+      default: "",
+    },
+
+    labReportUrl: {
+      type: String,
+      default: "",
+    },
+
+    labCertificate: {
+      type: String,
+      default: "",
     },
 
     referencePrice: {
@@ -127,10 +210,360 @@ const ReferenceGemstoneSchema = new Schema(
       required: true,
     },
 
+    priceAmount: {
+      type: Number,
+      default: null,
+    },
+
+    pricePerCarat: {
+      type: Number,
+      default: null,
+    },
+
+    priceUnit: {
+      type: String,
+      enum: ["total", "per_carat"],
+      default: "total",
+    },
+
     currency: {
       type: String,
       required: true,
-      default: "USD",
+      default: "LKR",
+    },
+
+    feesDisclosed: {
+      type: String,
+      default: "",
+    },
+
+    taxesDisclosed: {
+      type: String,
+      default: "",
+    },
+
+    netPrice: {
+      type: Number,
+      default: null,
+    },
+
+    source: {
+      type: String,
+      default: "Desk",
+    },
+
+    sourceType: {
+      type: String,
+      default: "Desk",
+    },
+
+    sourceUrl: {
+      type: String,
+      default: "",
+    },
+
+    publisher: {
+      type: String,
+      default: "",
+    },
+
+    evidenceNotes: {
+      type: String,
+      default: "",
+    },
+
+    evidenceAttachments: {
+      type: [String],
+      default: [],
+    },
+
+    status: {
+      type: String,
+      enum: ["ACTIVE", "INACTIVE"],
+      default: "ACTIVE",
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+
+    verificationStatus: {
+      type: String,
+      enum: ["Draft", "Pending", "Verified", "Rejected", "Archived"],
+      default: "Pending",
+    },
+
+    rejectionReason: {
+      type: String,
+      default: "",
+    },
+
+    verifiedBy: {
+      type: String,
+      default: "",
+    },
+
+    verifiedAt: {
+      type: String,
+      default: "",
+    },
+
+    reviewer: {
+      type: String,
+      default: "",
+    },
+
+    reviewDate: {
+      type: String,
+      default: "",
+    },
+
+    dataClassification: {
+      type: String,
+      enum: ["Real", "Demo", "Retail Listing"],
+      default: "Demo",
+      required: true,
+    },
+
+    sourceId: {
+      type: String,
+      default: "",
+    },
+
+    sourceProductId: {
+      type: String,
+      default: "",
+    },
+
+    sourceSku: {
+      type: String,
+      default: "",
+    },
+
+    sourceCategory: {
+      type: String,
+      default: "",
+    },
+
+    sourceSeller: {
+      type: String,
+      default: "",
+    },
+
+    sourceMarketCountry: {
+      type: String,
+      default: "Sri Lanka",
+    },
+
+    marketBasis: {
+      type: String,
+      default: "Sri Lanka Wholesale Market",
+    },
+
+    evidenceType: {
+      type: String,
+      default: "Completed wholesale sale",
+    },
+
+    priceBasis: {
+      type: String,
+      default: "Total transaction price",
+    },
+
+    isAvailableStock: {
+      type: Boolean,
+      default: true,
+    },
+
+    corundumCandidate: {
+      type: Boolean,
+      default: false,
+    },
+
+    eligibleForWholesalePricing: {
+      type: Boolean,
+      default: false,
+    },
+
+    completedSaleVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    originIndependentlyVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    treatmentIndependentlyVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    certificateIndependentlyVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    sellerReportedTreatment: {
+      type: String,
+      default: "",
+    },
+
+    sellerReportedOrigin: {
+      type: String,
+      default: "",
+    },
+
+    certificateProvider: {
+      type: String,
+      default: "",
+    },
+
+    certificateNumber: {
+      type: String,
+      default: "",
+    },
+
+    originalPriceTotalInr: {
+      type: Number,
+      default: null,
+    },
+
+    originalPricePerCaratInr: {
+      type: Number,
+      default: null,
+    },
+
+    listingPublishedAt: {
+      type: String,
+      default: "",
+    },
+
+    productUpdatedAt: {
+      type: String,
+      default: "",
+    },
+
+    exchangeRateSnapshot: {
+      rate: { type: Number, default: null },
+      source: { type: String, default: "" },
+      observationDate: { type: String, default: "" },
+      direction: { type: String, default: "" },
+      calculationTimestamp: { type: String, default: "" },
+    },
+
+    sourceEvidence: {
+      type: String,
+      default: "",
+    },
+
+    observationDate: {
+      type: String,
+      default: "",
+    },
+
+    saleDate: {
+      type: String,
+      default: "",
+    },
+
+    listingDate: {
+      type: String,
+      default: "",
+    },
+
+    retrievalDate: {
+      type: String,
+      default: "",
+    },
+
+    marketLocation: {
+      type: String,
+      default: "",
+    },
+
+    transactionContext: {
+      type: String,
+      enum: [
+        "Completed Sale",
+        "Auction Hammer",
+        "Auction Realised (With Premium)",
+        "Retail Asking Price",
+        "Dealer Quotation",
+        "Guide Estimate",
+        "Demonstration Data",
+        "Dealer Estimate",
+      ],
+      default: "Dealer Estimate",
+    },
+
+    marketContext: {
+      type: String,
+      enum: ["Wholesale", "Retail", "Auction"],
+      default: "Wholesale",
+    },
+
+    originalCurrency: {
+      type: String,
+      default: "LKR",
+    },
+
+    originalPrice: {
+      type: Number,
+      default: null,
+    },
+
+    originalCaratWeight: {
+      type: Number,
+      default: null,
+    },
+
+    photoUrl: {
+      type: String,
+      default: "",
+    },
+
+    photoAttribution: {
+      type: String,
+      default: "",
+    },
+
+    photoReusePermitted: {
+      type: Boolean,
+      default: true,
+    },
+
+    limitations: {
+      type: String,
+      default: "",
+    },
+
+    missingFields: {
+      type: [String],
+      default: [],
+    },
+
+    version: {
+      type: Number,
+      default: 1,
+    },
+
+    previousVersionId: {
+      type: Schema.Types.ObjectId,
+      ref: "ReferenceGemstone",
+      default: null,
+    },
+
+    overallScore: {
+      type: Number,
+      default: null,
+    },
+
+    qualityGrade: {
+      type: String,
+      default: "",
     },
   },
   {
@@ -138,14 +571,11 @@ const ReferenceGemstoneSchema = new Schema(
   }
 );
 
-// A distinct name permits this sparse index to coexist with legacy referenceId_1 indexes.
-ReferenceGemstoneSchema.index({ referenceId: 1 }, { unique: true, sparse: true, name: "referenceId_sparse_unique" });
+ReferenceGemstoneSchema.index({ variety: 1, dataClassification: 1, verificationStatus: 1 });
+ReferenceGemstoneSchema.index({ referenceId: 1 }, { unique: true, sparse: true });
 
 const ReferenceGemstone =
   mongoose.models.ReferenceGemstone ||
-  mongoose.model(
-    "ReferenceGemstone",
-    ReferenceGemstoneSchema
-  );
+  mongoose.model("ReferenceGemstone", ReferenceGemstoneSchema);
 
 export default ReferenceGemstone;
