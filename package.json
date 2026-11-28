@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "tsx --test tests/**/*.test.ts",
     "seed": "node scripts/seed-data.mjs",
-    "seed:admin": "node scripts/create-admin.mjs"
+    "seed:admin": "node scripts/create-admin.mjs",
+    "seed:market": "node scripts/import-market-data.js",
+    "setup": "node scripts/seed-data.mjs && node scripts/create-admin.mjs && node scripts/import-market-data.js && node scripts/approve-corundum-for-test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

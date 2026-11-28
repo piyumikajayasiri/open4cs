@@ -1,6 +1,6 @@
 # Open 4Cs — Gemstone Evaluation and Price Suggestion System
 
-[![Quality Assurance Tests](https://img.shields.io/badge/Tests-48%20Passed-brightgreen)](TEST_RESULTS.md)
+[![Quality Assurance Tests](https://img.shields.io/badge/Tests-55%20Passed-brightgreen)](tests/market-data-1908.test.ts)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](tsconfig.json)
 [![Next.js](https://img.shields.io/badge/Next.js-16.3-black)](package.json)
 [![React](https://img.shields.io/badge/React-19.0-61dafb)](package.json)
@@ -48,7 +48,7 @@ Open 4Cs is a web-based decision-support and wholesale price suggestion system d
 ### 2. Installation & Environment
 ```bash
 # Clone the repository and install dependencies
-git clone https://github.com/open4cs/open4cs.git
+git clone https://github.com/piyumikajayasiri/open4cs.git
 cd open4cs
 npm install
 
@@ -59,20 +59,16 @@ cp .env.example .env.local
 Ensure `.env.local` contains:
 ```env
 MONGODB_URI=mongodb://127.0.0.1:27017/gemstone_evaluation
-MONGODB_TEST_URI=mongodb://127.0.0.1:27017/gemstone_evaluation_test
 SESSION_SECRET=your-secure-session-secret-here
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-### 3. Database Seeding & Administrator Provisioning
+### 3. Database Initialization & Seeding
+Initialize all varieties, evaluation rules, administrator account, and the 1,908 Indian retail market reference dataset in one step:
 ```bash
-# Seed standard varieties and pedagogical reference benchmarks
-npx tsx scripts/seed-varieties.mjs
-npx tsx scripts/seed-references.mjs
-
-# Initialize administrator account (admin@cags.lk)
-node scripts/create-admin.mjs
+npm run setup
 ```
+*Creates administrator `cags_admin@open4cs.test` / `AdminPass123!` and populates all 1,942 reference gemstones.*
 
 ### 4. Run Development Server
 ```bash
@@ -84,10 +80,10 @@ npm run dev
 
 ## 🧪 Comprehensive Verification & Testing
 
-The system includes a 43-test automated suite covering scoring mathematics, currency conversions, role-based security, atomic creation and rollback, PDF verification, and headless browser journeys:
+The system includes a 55-test automated suite covering scoring mathematics, currency conversions, dual-market evaluation, role-based security, atomic creation and rollback, PDF verification, and headless browser journeys:
 
 ```bash
-# Execute full automated test suite (43 passed)
+# Execute full automated test suite (55 passed)
 npm test
 
 # Static TypeScript typecheck (0 errors)
@@ -96,7 +92,7 @@ npx tsc --noEmit
 # Static ESLint code audit (0 errors)
 npm run lint
 
-# Next.js production build (63 routes compiled)
+# Next.js production build (66 routes compiled)
 npm run build
 
 # Headless Chrome browser journey automation
