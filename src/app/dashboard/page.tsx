@@ -347,8 +347,16 @@ export default function DashboardPage() {
                 caratScore: e.result?.carat?.score || 8.0,
                 treatmentStatus: "Heated",
                 originValue: "Sri Lanka",
-                suggestedPriceText: e.priceSuggestion?.formattedPriceRange || "LKR 1.5M",
-                priceRangeText: e.priceSuggestion?.formattedPriceRange || "LKR 1.4M – 1.6M",
+                suggestedPriceText:
+                  e.priceSuggestion?.formattedPriceRange ||
+                  ((e.priceSuggestion as unknown as { priceRangeLkr?: { minimum: number; maximum: number } })?.priceRangeLkr
+                    ? `LKR ${(((e.priceSuggestion as unknown as { priceRangeLkr: { minimum: number } }).priceRangeLkr.minimum) / 1000).toFixed(0)}K – ${(((e.priceSuggestion as unknown as { priceRangeLkr: { maximum: number } }).priceRangeLkr.maximum) / 1000).toFixed(0)}K`
+                    : "LKR 1.5M"),
+                priceRangeText:
+                  e.priceSuggestion?.formattedPriceRange ||
+                  ((e.priceSuggestion as unknown as { priceRangeLkr?: { minimum: number; maximum: number } })?.priceRangeLkr
+                    ? `LKR ${(((e.priceSuggestion as unknown as { priceRangeLkr: { minimum: number } }).priceRangeLkr.minimum) / 1000).toFixed(0)}K – ${(((e.priceSuggestion as unknown as { priceRangeLkr: { maximum: number } }).priceRangeLkr.maximum) / 1000).toFixed(0)}K`
+                    : "LKR 1.4M – 1.6M"),
                 measurementReliability: "High",
                 treatmentReliability: "Medium",
                 originReliability: "High",
@@ -511,7 +519,11 @@ export default function DashboardPage() {
                           ? new Date(item.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
                           : "Sep 24";
 
-                        const priceStr = item.priceSuggestion?.formattedPriceRange || "—";
+                        const psObj = item.priceSuggestion as unknown as { priceRangeLkr?: { minimum: number; maximum: number }; priceRange?: { minimum: number; maximum: number } };
+                        const priceRange = psObj?.priceRangeLkr || psObj?.priceRange;
+                        const priceStr = item.priceSuggestion?.formattedPriceRange || (priceRange?.minimum && priceRange?.maximum
+                          ? `LKR ${(priceRange.minimum / 1000).toFixed(0)}K – ${(priceRange.maximum / 1000).toFixed(0)}K`
+                          : "—");
 
                         return (
                           <tr key={item._id} className="hover:bg-slate-50/80 transition">

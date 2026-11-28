@@ -29,6 +29,10 @@ type EvaluationCompleteDashboardProps = {
   pricePerCarat?: string;
   comparablesCount?: number;
   evidenceBasis?: string;
+  sourceMarket?: string;
+  basisExplanation?: string;
+  evidenceGapMessage?: string;
+  activeEstimateState?: string;
   dispersion?: number;
   contributingComparables?: ContributingComparableProp[];
   retailIndicativeRange?: {
@@ -88,6 +92,10 @@ export default function EvaluationCompleteDashboard({
   pricePerCarat = "580K – 686K",
   comparablesCount = 7,
   evidenceBasis = "Wholesale Completed Sales",
+  sourceMarket,
+  basisExplanation,
+  evidenceGapMessage,
+  activeEstimateState,
   dispersion = 8.5,
   contributingComparables = [],
   retailIndicativeRange,
@@ -278,6 +286,10 @@ export default function EvaluationCompleteDashboard({
                 : "Unavailable"
             }
             evidenceBasis={evidenceBasis}
+            sourceMarket={sourceMarket}
+            basisExplanation={basisExplanation}
+            evidenceGapMessage={evidenceGapMessage}
+            activeEstimateState={activeEstimateState}
             comparablesCount={comparablesCount}
             dispersion={dispersion}
             contributingComparables={contributingComparables}

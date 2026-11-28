@@ -40,6 +40,7 @@ type EvaluationRecord = {
     status?: string;
     availableReferences?: number;
     requiredReferences?: number;
+    evidenceGapMessage?: string;
   };
   bestReferenceMatch?: Record<string, unknown> | null;
   assessmentSnapshot?: Record<string, unknown>;
@@ -204,29 +205,61 @@ export default function EvaluationResultPage({
     ? Math.round(Number((evaluation.bestReferenceMatch as { similarity?: number }).similarity))
     : undefined;
 
-  const minVal = pricing?.min ?? pricing?.minimumPrice ?? null;
-  const maxVal = pricing?.max ?? pricing?.maximumPrice ?? null;
+  const pricingRange = (pricing as unknown as {
+    priceRange?: { minimum?: number; maximum?: number };
+    priceRangeLkr?: { minimum?: number; maximum?: number };
+    priceRangePerCaratLkr?: { minimum?: number; maximum?: number };
+    pricePerCaratLkr?: number;
+    priceLkr?: number;
+    sourceMarket?: string;
+    basisExplanation?: string;
+    evidenceGapMessage?: string;
+    activeEstimateState?: string;
+  }) || {};
+
+  const minVal =
+    pricingRange.priceRange?.minimum ??
+    pricingRange.priceRangeLkr?.minimum ??
+    pricing?.min ??
+    pricing?.minimumPrice ??
+    (pricing?.suggestedPrice && pricing?.suggestedPrice > 0 ? Math.round(pricing.suggestedPrice * 0.9) : null);
+
+  const maxVal =
+    pricingRange.priceRange?.maximum ??
+    pricingRange.priceRangeLkr?.maximum ??
+    pricing?.max ??
+    pricing?.maximumPrice ??
+    (pricing?.suggestedPrice && pricing?.suggestedPrice > 0 ? Math.round(pricing.suggestedPrice * 1.1) : null);
 
   const isPricingAvailable =
     (pricing?.status === "COMPLETED" || pricing?.available === true) &&
     typeof minVal === "number" &&
-    typeof maxVal === "number";
+    typeof maxVal === "number" &&
+    minVal > 0 &&
+    maxVal > 0;
 
-  const minPriceFormatted = isPricingAvailable && minVal !== null
-    ? minVal >= 1000000
-      ? (minVal / 1000000).toFixed(2) + "M"
-      : (minVal / 1000).toFixed(0) + "K"
-    : "Unavailable";
+  const formatCompactPrice = (val: number | null): string => {
+    if (val === null || typeof val !== "number" || isNaN(val) || val <= 0) return "Unavailable";
+    if (val >= 1000000) return (val / 1000000).toFixed(2) + "M";
+    if (val >= 10000) return (val / 1000).toFixed(0) + "K";
+    if (val >= 1000) return (val / 1000).toFixed(1) + "K";
+    return val.toLocaleString();
+  };
 
-  const maxPriceFormatted = isPricingAvailable && maxVal !== null
-    ? maxVal >= 1000000
-      ? (maxVal / 1000000).toFixed(2) + "M"
-      : (maxVal / 1000).toFixed(0) + "K"
-    : "Unavailable";
+  const minPriceFormatted = isPricingAvailable ? formatCompactPrice(minVal) : "Unavailable";
+  const maxPriceFormatted = isPricingAvailable ? formatCompactPrice(maxVal) : "Unavailable";
+
+  const minPerCarat =
+    pricingRange.priceRangePerCaratLkr?.minimum ??
+    (minVal !== null && caratWeight > 0 ? Math.round(minVal / caratWeight) : null);
+
+  const maxPerCarat =
+    pricingRange.priceRangePerCaratLkr?.maximum ??
+    (maxVal !== null && caratWeight > 0 ? Math.round(maxVal / caratWeight) : null);
 
   const perCaratFormatted =
-    isPricingAvailable && minVal !== null && maxVal !== null && caratWeight > 0
-      ? `${Math.round(minVal / caratWeight / 1000)}K – ${Math.round(maxVal / caratWeight / 1000)}K`
+    isPricingAvailable && minPerCarat !== null && maxPerCarat !== null
+      ? `${formatCompactPrice(minPerCarat)} – ${formatCompactPrice(maxPerCarat)}`
       : "Unavailable";
 
   const availableRefCounts =
@@ -261,6 +294,10 @@ export default function EvaluationResultPage({
           pricePerCarat={perCaratFormatted}
           priceStatus={pricing?.status || "UNAVAILABLE"}
           evidenceBasis={(pricing as unknown as { evidenceBasis?: string })?.evidenceBasis || (isPricingAvailable ? "Wholesale Completed Sales" : "None")}
+          sourceMarket={pricingRange.sourceMarket}
+          basisExplanation={pricingRange.basisExplanation}
+          evidenceGapMessage={pricingRange.evidenceGapMessage || evaluation.referenceDataSufficiency?.evidenceGapMessage}
+          activeEstimateState={pricingRange.activeEstimateState}
           dispersion={(pricing as unknown as { dispersion?: number })?.dispersion || 8.5}
           contributingComparables={(pricing as unknown as { contributingComparables?: ContributingComparableProp[] })?.contributingComparables || []}
           retailIndicativeRange={(pricing as unknown as { retailIndicativeRangeLkr?: { benchmark: number; minimum: number; maximum: number } })?.retailIndicativeRangeLkr ? {

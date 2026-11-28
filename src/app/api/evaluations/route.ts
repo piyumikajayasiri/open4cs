@@ -742,6 +742,12 @@ export async function POST(request: NextRequest) {
         bestReferenceMatch,
         priceSuggestion: {
           ...priceSuggestion,
+          minimumPrice: priceSuggestion.priceRangeLkr?.minimum ?? priceSuggestion.priceRange?.minimum ?? null,
+          maximumPrice: priceSuggestion.priceRangeLkr?.maximum ?? priceSuggestion.priceRange?.maximum ?? null,
+          formattedPriceRange:
+            priceSuggestion.priceRangeLkr?.minimum && priceSuggestion.priceRangeLkr?.maximum
+              ? `LKR ${(priceSuggestion.priceRangeLkr.minimum / 1000).toFixed(0)}K – ${(priceSuggestion.priceRangeLkr.maximum / 1000).toFixed(0)}K`
+              : null,
           pricingSnapshot,
         },
         exchangeRate: priceSuggestion.exchangeRate ?? null,
