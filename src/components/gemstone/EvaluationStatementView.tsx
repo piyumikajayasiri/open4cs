@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export type PersonaType = "student" | "trader" | "gemologist";
@@ -78,11 +77,10 @@ export default function EvaluationStatementView({
   };
 
   const handleSave = () => {
+    setIsSaved(true);
+    setTimeout(() => setIsSaved(false), 3000);
     if (onSave) {
       onSave();
-    } else {
-      setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 3000);
     }
   };
 
@@ -287,9 +285,13 @@ export default function EvaluationStatementView({
               <button
                 type="button"
                 onClick={handleSave}
-                className="rounded-xl bg-[#1E293B] hover:bg-[#0F172A] text-white text-xs font-bold py-3 text-center transition shadow-2xs"
+                className={`rounded-xl text-xs font-bold py-3 text-center transition shadow-2xs ${
+                  isSaved
+                    ? "bg-emerald-600 text-white"
+                    : "bg-[#1E293B] hover:bg-[#0F172A] text-white"
+                }`}
               >
-                Save Evaluation
+                {isSaved ? "✓ Saved!" : "Save Evaluation"}
               </button>
 
               <button

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ToastNotification, { ToastMessage } from "../ui/ToastNotification";
 
@@ -80,7 +79,7 @@ export default function ReportsView({
   };
 
   const handlePreview = (item: ReportItem) => {
-    router.push(`/reports/${item.id}`);
+    window.open(`/api/evaluations/${item.evaluationId}/report`, "_blank");
   };
 
   const handleDownload = (item: ReportItem) => {

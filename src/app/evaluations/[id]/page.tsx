@@ -337,7 +337,7 @@ export default function EvaluationResultPage({
           originValue={originVal}
           originReliability={originReliabilityVal}
           colorSimilarity={simVal}
-          onSave={() => undefined}
+          onSave={undefined}
           onCompare={() => { router.push("/compare"); }}
           onDownloadPdf={() => window.open(`/api/evaluations/${id}/report`, "_blank")}
         />

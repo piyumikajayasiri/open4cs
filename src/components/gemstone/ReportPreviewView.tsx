@@ -87,12 +87,13 @@ export default function ReportPreviewView({
     }
   };
 
-  const handleShare = () => {
-    if (onShare) {
-      onShare();
-    } else {
-      navigator.clipboard?.writeText(window.location.href);
+  const handleShare = async () => {
+    if (onShare) return onShare();
+    try {
+      await navigator.clipboard.writeText(window.location.href);
       addToast("Report link copied to clipboard!", "success");
+    } catch {
+      addToast("Could not copy the link — copy it from the address bar.", "error");
     }
   };
 
@@ -157,7 +158,8 @@ export default function ReportPreviewView({
               <button
                 type="button"
                 onClick={handleRegenerateAction}
-                disabled={isRegenerating}
+                disabled={isRegenerating || !onRegenerate}
+                title={onRegenerate ? undefined : "Regeneration is not available yet"}
                 className="w-full border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition disabled:opacity-50"
               >
                 {isRegenerating ? "Regenerating..." : "Regenerate Report"}
@@ -206,8 +208,15 @@ export default function ReportPreviewView({
 
       {/* Revision History Modal Dialog */}
       {showRevisionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowRevisionModal(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+        >
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h4 className="text-sm font-bold text-slate-900">

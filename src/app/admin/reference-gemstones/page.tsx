@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import Link from "next/link";
 import {
   Plus,
   Search,
@@ -249,6 +250,21 @@ export default function ReferenceGemstonesPage() {
       isMounted = false;
     };
   }, []);
+
+  // Keyboard navigation & escape listener to close modals
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (inspectingRecord) setInspectingRecord(null);
+        if (showAddModal) setShowAddModal(false);
+        if (showImportModal) setShowImportModal(false);
+        if (editingRecord) setEditingRecord(null);
+        if (rejectingRecord) setRejectingRecord(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [inspectingRecord, showAddModal, showImportModal, editingRecord, rejectingRecord]);
 
   // Statistics calculation
   const stats = useMemo(() => {
@@ -594,6 +610,16 @@ export default function ReferenceGemstonesPage() {
             <span>Bulk Import (CSV/JSON)</span>
           </button>
 
+          <Link
+            id="admin-full-form-link"
+            href="/admin/reference-gemstones/new"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2 text-xs font-semibold shadow-2xs transition"
+            title="Open dedicated standalone creation form"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+            <span>Full Form</span>
+          </Link>
+
           <button
             id="admin-add-record-btn"
             onClick={() => setShowAddModal(true)}
@@ -922,8 +948,16 @@ export default function ReferenceGemstonesPage() {
                   return (
                     <tr
                       key={r._id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => setInspectingRecord(r)}
-                      className="cursor-pointer hover:bg-slate-50/80 transition duration-150"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setInspectingRecord(r);
+                        }
+                      }}
+                      className="cursor-pointer hover:bg-slate-50/80 transition duration-150 focus:outline-none focus:bg-slate-100"
                     >
                       {/* Record ID & Tag */}
                       <td className="py-4 px-5 whitespace-nowrap">
@@ -1051,7 +1085,14 @@ export default function ReferenceGemstonesPage() {
 
       {/* INSPECT DETAIL MODAL / DRAWER */}
       {inspectingRecord && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setInspectingRecord(null);
+          }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+        >
           <div className="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full p-6 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -1324,7 +1365,14 @@ export default function ReferenceGemstonesPage() {
 
       {/* ADD REFERENCE MODAL */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowAddModal(false);
+          }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+        >
           <div className="bg-white rounded-3xl border border-slate-200 max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -1356,7 +1404,14 @@ export default function ReferenceGemstonesPage() {
 
       {/* EDIT REFERENCE MODAL */}
       {editingRecord && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingRecord(null);
+          }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+        >
           <div className="bg-white rounded-3xl border border-slate-200 max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -1426,7 +1481,17 @@ export default function ReferenceGemstonesPage() {
 
       {/* REJECT MODAL */}
       {rejectingRecord && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setRejectingRecord(null);
+              setRejectionReason("");
+            }
+          }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center gap-2 text-rose-600">
               <AlertCircle className="w-5 h-5" />
@@ -1468,7 +1533,18 @@ export default function ReferenceGemstonesPage() {
 
       {/* BULK IMPORT MODAL */}
       {showImportModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowImportModal(false);
+              setImportPreview(null);
+              setImportText("");
+            }
+          }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+        >
           <div className="bg-white rounded-3xl border border-slate-200 max-w-3xl w-full p-6 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
@@ -1491,11 +1567,21 @@ export default function ReferenceGemstonesPage() {
 
             {/* Input area */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   Paste CSV or JSON Array Data
                 </label>
-                <span className="text-[11px] text-slate-400">Headers: referenceId, variety, carat, price, currency, treatment, origin</span>
+                <div className="flex items-center gap-3">
+                  <a
+                    href={`data:text/csv;charset=utf-8,${encodeURIComponent("referenceId,variety,carat,price,currency,treatment,origin,source\nREF-BRW-2026-01,Blue Sapphire,2.40,1500000,LKR,Heated,Sri Lanka,Beruwala Market\n")}`}
+                    download="benchmark-import-template.csv"
+                    className="text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Download CSV Template</span>
+                  </a>
+                  <span className="text-[11px] text-slate-400">Headers: referenceId, variety, carat, price, currency, treatment, origin</span>
+                </div>
               </div>
               <textarea
                 value={importText}
