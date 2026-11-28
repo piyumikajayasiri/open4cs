@@ -4,7 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import SystemSetting from "@/models/SystemSetting";
 import AuditLog from "@/models/AuditLog";
 
-export async function GET(request?: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
     const admin = await getCurrentUser(request);
     if (!admin || admin.role !== "CAGS_ADMIN") {

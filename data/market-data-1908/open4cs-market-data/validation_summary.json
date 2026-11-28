@@ -1,0 +1,22 @@
+{
+  "retrieved_date": "2026-11-27",
+  "source_products": 1916,
+  "retained_observations": 1908,
+  "excluded_products": 8,
+  "available_observations": 1733,
+  "corundum_observations": 633,
+  "available_corundum": 567,
+  "distinct_categories": 42,
+  "with_dimensions": 1251,
+  "with_seller_reported_treatment": 1908,
+  "independent_sellers": 1,
+  "verified_completed_sales": 0,
+  "verified_wholesale_sales": 0,
+  "tests": [
+    "unique source IDs",
+    "positive prices and weights",
+    "price-per-carat arithmetic",
+    "explicit INR currency",
+    "wholesale exclusion"
+  ]
+}

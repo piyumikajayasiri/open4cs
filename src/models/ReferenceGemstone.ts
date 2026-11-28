@@ -55,26 +55,32 @@ const ReferenceGemstoneSchema = new Schema(
       default: "",
     },
 
+    transparency: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+
     color: {
       hue: {
         type: String,
-        required: true,
+        default: null,
       },
       tone: {
         type: String,
-        required: true,
+        default: null,
       },
       saturation: {
         type: String,
-        required: true,
+        default: null,
       },
       distribution: {
         type: String,
-        required: true,
+        default: null,
       },
       zoning: {
         type: String,
-        required: true,
+        default: null,
       },
     },
 
@@ -86,11 +92,11 @@ const ReferenceGemstoneSchema = new Schema(
     clarity: {
       nakedEye: {
         type: String,
-        required: true,
+        default: null,
       },
       loupe10x: {
         type: String,
-        required: true,
+        default: null,
       },
       inclusionType: {
         type: String,
@@ -102,7 +108,7 @@ const ReferenceGemstoneSchema = new Schema(
       },
       severity: {
         type: String,
-        required: true,
+        default: null,
       },
     },
 
@@ -121,30 +127,30 @@ const ReferenceGemstoneSchema = new Schema(
       },
       symmetry: {
         type: String,
-        required: true,
+        default: null,
       },
       polish: {
         type: String,
-        required: true,
+        default: null,
       },
       windowing: {
         type: String,
-        required: true,
+        default: null,
       },
       extinction: {
         type: String,
-        required: true,
+        default: null,
       },
       bulging: {
         type: String,
-        required: true,
+        default: null,
       },
     },
 
     treatment: {
       status: {
         type: String,
-        required: true,
+        default: "Unknown",
       },
     },
 
@@ -166,11 +172,11 @@ const ReferenceGemstoneSchema = new Schema(
     origin: {
       value: {
         type: String,
-        required: true,
+        default: "Unknown",
       },
       reliability: {
         type: String,
-        required: true,
+        default: "Unknown",
       },
     },
 
@@ -315,9 +321,137 @@ const ReferenceGemstoneSchema = new Schema(
 
     dataClassification: {
       type: String,
-      enum: ["Real", "Demo"],
+      enum: ["Real", "Demo", "Retail Listing"],
       default: "Demo",
       required: true,
+    },
+
+    sourceId: {
+      type: String,
+      default: "",
+    },
+
+    sourceProductId: {
+      type: String,
+      default: "",
+    },
+
+    sourceSku: {
+      type: String,
+      default: "",
+    },
+
+    sourceCategory: {
+      type: String,
+      default: "",
+    },
+
+    sourceSeller: {
+      type: String,
+      default: "",
+    },
+
+    sourceMarketCountry: {
+      type: String,
+      default: "Sri Lanka",
+    },
+
+    marketBasis: {
+      type: String,
+      default: "Sri Lanka Wholesale Market",
+    },
+
+    evidenceType: {
+      type: String,
+      default: "Completed wholesale sale",
+    },
+
+    priceBasis: {
+      type: String,
+      default: "Total transaction price",
+    },
+
+    isAvailableStock: {
+      type: Boolean,
+      default: true,
+    },
+
+    corundumCandidate: {
+      type: Boolean,
+      default: false,
+    },
+
+    eligibleForWholesalePricing: {
+      type: Boolean,
+      default: false,
+    },
+
+    completedSaleVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    originIndependentlyVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    treatmentIndependentlyVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    certificateIndependentlyVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    sellerReportedTreatment: {
+      type: String,
+      default: "",
+    },
+
+    sellerReportedOrigin: {
+      type: String,
+      default: "",
+    },
+
+    certificateProvider: {
+      type: String,
+      default: "",
+    },
+
+    certificateNumber: {
+      type: String,
+      default: "",
+    },
+
+    originalPriceTotalInr: {
+      type: Number,
+      default: null,
+    },
+
+    originalPricePerCaratInr: {
+      type: Number,
+      default: null,
+    },
+
+    listingPublishedAt: {
+      type: String,
+      default: "",
+    },
+
+    productUpdatedAt: {
+      type: String,
+      default: "",
+    },
+
+    exchangeRateSnapshot: {
+      rate: { type: Number, default: null },
+      source: { type: String, default: "" },
+      observationDate: { type: String, default: "" },
+      direction: { type: String, default: "" },
+      calculationTimestamp: { type: String, default: "" },
     },
 
     sourceEvidence: {

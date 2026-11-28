@@ -48,6 +48,11 @@ export type ReportData = {
     priceRangeUsd?: { minimum: number; maximum: number } | null;
     priceRangePerCaratLkr?: { minimum: number; maximum: number } | null;
     evidenceBasis?: string;
+    sourceMarket?: string;
+    marketBasis?: string;
+    activeEstimateState?: string;
+    basisExplanation?: string;
+    evidenceGapMessage?: string;
     comparablesCount?: number;
     pricingSnapshot?: Record<string, unknown> | null;
     exchangeRate?: {
@@ -705,8 +710,16 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
       borderWidth: 1,
     });
 
-    const isRealMarket = report.priceSuggestion.isRealMarketData === true;
-    const marketHeader = isRealMarket
+    const snapshot = report.priceSuggestion.pricingSnapshot as Record<string, unknown> | undefined;
+    const isRetailAsking =
+      report.priceSuggestion.evidenceBasis?.toLowerCase().includes("retail") ||
+      report.priceSuggestion.marketBasis?.toLowerCase().includes("retail") ||
+      snapshot?.activeEstimateState === "INDICATIVE_RETAIL_ASKING";
+
+    const isRealMarket = report.priceSuggestion.isRealMarketData === true || isRetailAsking;
+    const marketHeader = isRetailAsking
+      ? "INDICATIVE RETAIL ASKING PRICE (INDIAN RETAIL MARKET, CONVERTED TO LKR)"
+      : isRealMarket
       ? "INDICATIVE WHOLESALE MARKET RANGE (VERIFIED COMPLETED SALES)"
       : "ILLUSTRATIVE PRICE RANGE (DEMONSTRATION / ACADEMIC DATA)";
 
@@ -744,7 +757,11 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
         color: emeraldDark,
       });
 
-      const rangeLabel = isRealMarket ? "Estimated Range" : "Illustrative price range";
+      const rangeLabel = isRetailAsking
+        ? "Indicative Retail Range"
+        : isRealMarket
+        ? "Estimated Range"
+        : "Illustrative price range";
       const rangeLine = (typeof minUsd === "number" && typeof maxUsd === "number")
         ? `${rangeLabel}: LKR ${formatMoneyNum(minLkr)} – ${formatMoneyNum(maxLkr)} (~ $${formatMoneyNum(minUsd)} – $${formatMoneyNum(maxUsd)} USD)`
         : `${rangeLabel}: LKR ${formatMoneyNum(minLkr)} – ${formatMoneyNum(maxLkr)}`;
@@ -758,7 +775,9 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
       });
 
       const basis = report.priceSuggestion.evidenceBasis || (isRealMarket ? "Verified Wholesale B2B Clearing Sales" : "Pedagogical Benchmark Records");
-      const fxLine = (fx && fx.isAvailable && fx.rate > 0)
+      const fxLine = isRetailAsking
+        ? "Basis: Indian Retail Asking Prices (Only Natural Gemstones) · CBSL Benchmark: 1 INR = 3.585 LKR (2026-11-27). Not wholesale."
+        : (fx && fx.isAvailable && fx.rate > 0)
         ? `Basis: ${basis} · Dated CBSL FX: 1 USD = ${fx.rate} LKR (${fx.asOfDate})`
         : `Basis: ${basis} · Regional LKR Benchmark Trading Currency`;
 
@@ -771,24 +790,26 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
       });
 
       // Comparables Count Right Box
-      const compName = report.referenceComparison.referenceName || "Colombo B2B Dealer References";
-      page2.drawText(isRealMarket ? "Market Benchmark Source:" : "Illustrative Benchmark Source:", {
-        x: margin + 280,
+      const compName = isRetailAsking
+        ? "Only Natural Gemstones (Public Retail Catalog)"
+        : (report.referenceComparison.referenceName || (isRealMarket ? "Colombo B2B Dealer References" : "Demonstration Trade Parcels"));
+      page2.drawText(isRetailAsking ? "Retail Market Source:" : isRealMarket ? "Market Benchmark Source:" : "Illustrative Benchmark Source:", {
+        x: margin + 270,
         y: y - 44,
         size: 7.5,
         font: regularFont,
         color: textMuted,
       });
       page2.drawText(compName, {
-        x: margin + 280,
+        x: margin + 270,
         y: y - 58,
-        size: 8.5,
+        size: 8,
         font: boldFont,
         color: textDark,
       });
       if (report.referenceComparison.similarity) {
         page2.drawText(`Similarity Match: ${report.referenceComparison.similarity.toFixed(1)}%`, {
-          x: margin + 280,
+          x: margin + 270,
           y: y - 72,
           size: 7.5,
           font: boldFont,
@@ -804,7 +825,7 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
         color: textDark,
       });
 
-      const unavailReason = report.priceSuggestion.reason ||
+      const unavailReason = report.priceSuggestion.evidenceGapMessage || report.priceSuggestion.reason ||
         "At least 3 verified completed-sale commercial transaction records are required. Demo and unverified records are strictly excluded from commercial valuation.";
 
       drawWrappedText(

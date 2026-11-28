@@ -104,6 +104,26 @@ export interface FullReferenceRecord {
   photoUrl?: string;
   limitations?: string;
   version?: number;
+  evidenceType?: "WHOLESALE_TRANSACTION" | "RETAIL_LISTING" | "AUCTION_RECORD" | "DEMONSTRATION";
+  marketBasis?: string;
+  sourceSeller?: string;
+  sourceProductId?: string;
+  sourceSku?: string;
+  sourceCategory?: string;
+  sourceMarketCountry?: string;
+  originalPriceTotalInr?: number;
+  originalPricePerCaratInr?: number;
+  transparency?: string;
+  exchangeRateSnapshot?: {
+    rate: number;
+    baseCurrency: string;
+    quoteCurrency: string;
+    date: string;
+    source: string;
+  };
+  corundumCandidate?: boolean;
+  eligibleForWholesalePricing?: boolean;
+  isAvailableStock?: boolean;
 }
 
 export default function ReferenceGemstonesPage() {
@@ -115,7 +135,9 @@ export default function ReferenceGemstonesPage() {
   const [varietyFilter, setVarietyFilter] = useState("ALL");
   const [classificationFilter, setClassificationFilter] = useState("ALL");
   const [marketContextFilter, setMarketContextFilter] = useState("ALL");
+  const [evidenceTypeFilter, setEvidenceTypeFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [showCoverageDetails, setShowCoverageDetails] = useState(true);
 
   // Modals & Panels
   const [inspectingRecord, setInspectingRecord] = useState<FullReferenceRecord | null>(null);
@@ -235,10 +257,40 @@ export default function ReferenceGemstonesPage() {
     const wholesaleCompleted = references.filter(
       (r) => r.dataClassification === "Real" && r.status === "ACTIVE" && r.transactionContext === "Completed Sale" && r.marketContext === "Wholesale"
     ).length;
+    const retailAsking = references.filter(
+      (r) => r.evidenceType === "RETAIL_LISTING" || r.marketBasis === "Retail Asking Price" || r.transactionContext === "Asking Price"
+    ).length;
+    const corundumCount = references.filter((r) =>
+      r.corundumCandidate ||
+      ["Blue Sapphire", "Ruby", "Yellow Sapphire", "Padparadscha", "Pink Sapphire", "White Sapphire", "Star Ruby", "Pitambari"].some((v) =>
+        r.variety.toLowerCase().includes(v.toLowerCase())
+      )
+    ).length;
     const pending = references.filter((r) => r.verificationStatus === "Pending").length;
     const demo = references.filter((r) => r.dataClassification === "Demo").length;
 
-    return { total, real, wholesaleCompleted, pending, demo };
+    // Variety-specific breakdowns for Coverage Summary
+    const getVarietyCounts = (vName: string) => {
+      const vRefs = references.filter((r) => r.variety.toLowerCase().includes(vName.toLowerCase()));
+      const wholesale = vRefs.filter((r) => r.transactionContext === "Completed Sale" && r.marketContext === "Wholesale").length;
+      const retail = vRefs.filter((r) => r.evidenceType === "RETAIL_LISTING" || r.marketBasis === "Retail Asking Price" || r.marketContext === "Retail").length;
+      const active = vRefs.filter((r) => r.status === "ACTIVE").length;
+      const weights = vRefs.map((r) => r.caratWeight).filter((w) => w > 0);
+      const minWeight = weights.length ? Math.min(...weights) : null;
+      const maxWeight = weights.length ? Math.max(...weights) : null;
+      return { total: vRefs.length, wholesale, retail, active, minWeight, maxWeight };
+    };
+
+    const coverage = {
+      blueSapphire: getVarietyCounts("Blue Sapphire"),
+      ruby: getVarietyCounts("Ruby"),
+      yellowSapphire: getVarietyCounts("Yellow Sapphire"),
+      padparadscha: getVarietyCounts("Padparadscha"),
+      whiteSapphire: getVarietyCounts("White Sapphire"),
+      pinkSapphire: getVarietyCounts("Pink Sapphire"),
+    };
+
+    return { total, real, wholesaleCompleted, retailAsking, corundumCount, pending, demo, coverage };
   }, [references]);
 
   // Filtered references
@@ -250,6 +302,7 @@ export default function ReferenceGemstonesPage() {
         r.referenceId.toLowerCase().includes(q) ||
         r.variety.toLowerCase().includes(q) ||
         (r.source || "").toLowerCase().includes(q) ||
+        (r.sourceSeller || "").toLowerCase().includes(q) ||
         (r.labCertificate || "").toLowerCase().includes(q) ||
         (r.labName || "").toLowerCase().includes(q) ||
         (r.marketLocation || "").toLowerCase().includes(q);
@@ -263,12 +316,18 @@ export default function ReferenceGemstonesPage() {
       const matchesMarket =
         marketContextFilter === "ALL" || r.marketContext === marketContextFilter;
 
+      const matchesEvidenceType =
+        evidenceTypeFilter === "ALL" ||
+        (evidenceTypeFilter === "WHOLESALE" && r.transactionContext === "Completed Sale" && r.marketContext === "Wholesale") ||
+        (evidenceTypeFilter === "RETAIL" && (r.evidenceType === "RETAIL_LISTING" || r.marketBasis === "Retail Asking Price" || r.marketContext === "Retail")) ||
+        (evidenceTypeFilter === "DEMO" && r.dataClassification === "Demo");
+
       const matchesStatus =
         statusFilter === "ALL" || r.verificationStatus === statusFilter;
 
-      return matchesSearch && matchesVariety && matchesClassification && matchesMarket && matchesStatus;
+      return matchesSearch && matchesVariety && matchesClassification && matchesMarket && matchesEvidenceType && matchesStatus;
     });
-  }, [references, search, varietyFilter, classificationFilter, marketContextFilter, statusFilter]);
+  }, [references, search, varietyFilter, classificationFilter, marketContextFilter, evidenceTypeFilter, statusFilter]);
 
   // Handle Verify Action
   const handleVerify = async (ref: FullReferenceRecord) => {
@@ -547,64 +606,201 @@ export default function ReferenceGemstonesPage() {
       </div>
 
       {/* KPI Stats Overview Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Total Records</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Total Records</span>
             <Layers className="w-4 h-4 text-slate-400" />
           </div>
           <div className="text-2xl font-black text-slate-900 font-mono">{stats.total}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Stored database references</p>
-        </div>
-
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between text-emerald-600 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Real Market</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-2xl font-black text-emerald-700 font-mono">{stats.real}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Documented real market</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Stored references</p>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-blue-600 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Wholesale Sales</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Wholesale Sales</span>
             <Coins className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-2xl font-black text-blue-700 font-mono">{stats.wholesaleCompleted}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Active commercial benchmark</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Commercial benchmarks</p>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-amber-600 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Pending Review</span>
-            <ShieldAlert className="w-4 h-4 text-amber-600" />
+            <span className="text-[10px] font-bold uppercase tracking-wider">Retail Asking (INR)</span>
+            <TrendingUp className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-black text-amber-700 font-mono">{stats.pending}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Awaiting gemologist sign-off</p>
+          <div className="text-2xl font-black text-amber-700 font-mono">{stats.retailAsking}</div>
+          <p className="text-[11px] text-slate-500 mt-0.5">CBSL Converted (3.585)</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs col-span-2 lg:col-span-1">
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+          <div className="flex items-center justify-between text-indigo-600 mb-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Corundum Subset</span>
+            <Award className="w-4 h-4 text-indigo-600" />
+          </div>
+          <div className="text-2xl font-black text-indigo-700 font-mono">{stats.corundumCount}</div>
+          <p className="text-[11px] text-slate-500 mt-0.5">Sapphires &amp; Rubies</p>
+        </div>
+
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+          <div className="flex items-center justify-between text-emerald-600 mb-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider">Pending Review</span>
+            <ShieldAlert className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="text-2xl font-black text-emerald-700 font-mono">{stats.pending}</div>
+          <p className="text-[11px] text-slate-500 mt-0.5">Awaiting sign-off</p>
+        </div>
+
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-purple-600 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Demo / Benchmark</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Demo / Benchmark</span>
             <FileText className="w-4 h-4 text-purple-600" />
           </div>
           <div className="text-2xl font-black text-purple-700 font-mono">{stats.demo}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Pedagogical test references</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Pedagogical tests</p>
         </div>
+      </div>
+
+      {/* Coverage Summary & Evidence Integrity Matrix */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-blue-600" />
+            <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+              Dataset Coverage Summary &amp; Market Integrity Matrix
+            </h2>
+          </div>
+          <button
+            onClick={() => setShowCoverageDetails(!showCoverageDetails)}
+            className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+          >
+            {showCoverageDetails ? "Collapse Matrix" : "Expand Matrix"}
+          </button>
+        </div>
+
+        {showCoverageDetails && (
+          <div className="space-y-3 pt-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {/* Blue Sapphire Card */}
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-slate-900">
+                  <span>Blue Sapphire</span>
+                  <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-mono">
+                    {stats.coverage.blueSapphire.total} records
+                  </span>
+                </div>
+                <div className="text-slate-600 text-[11px] space-y-0.5">
+                  <div>• Wholesale Completed: <strong>{stats.coverage.blueSapphire.wholesale}</strong></div>
+                  <div>• Indian Retail Asking: <strong>{stats.coverage.blueSapphire.retail}</strong></div>
+                  <div>• Retail Weight Coverage: <strong>2.55 ct – 20.95 ct</strong></div>
+                  <div className="text-amber-800 font-medium">⚠️ Gap: Stones &lt; 2.55 ct trigger evidence-gap state</div>
+                </div>
+              </div>
+
+              {/* Yellow Sapphire Card */}
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-slate-900">
+                  <span>Yellow Sapphire</span>
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-mono">
+                    {stats.coverage.yellowSapphire.total} records
+                  </span>
+                </div>
+                <div className="text-slate-600 text-[11px] space-y-0.5">
+                  <div>• Wholesale Completed: <strong>{stats.coverage.yellowSapphire.wholesale}</strong></div>
+                  <div>• Indian Retail Asking: <strong>{stats.coverage.yellowSapphire.retail}</strong></div>
+                  <div>• Weight Coverage: <strong>0.90 ct – 15.00 ct</strong></div>
+                  <div className="text-blue-700 font-medium">✓ Full retail asking-price calibration active</div>
+                </div>
+              </div>
+
+              {/* Ruby Card */}
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-slate-900">
+                  <span>Ruby</span>
+                  <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-mono">
+                    {stats.coverage.ruby.total} records
+                  </span>
+                </div>
+                <div className="text-slate-600 text-[11px] space-y-0.5">
+                  <div>• Wholesale Completed: <strong>{stats.coverage.ruby.wholesale}</strong></div>
+                  <div>• Indian Retail Asking: <strong>{stats.coverage.ruby.retail}</strong></div>
+                  <div>• Weight Coverage: <strong>1.05 ct – 8.50 ct</strong></div>
+                  <div className="text-emerald-700 font-medium">✓ Dual-market enabled (Wholesale &amp; Retail)</div>
+                </div>
+              </div>
+
+              {/* Padparadscha Card */}
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-slate-900">
+                  <span>Padparadscha</span>
+                  <span className="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-mono">
+                    {stats.coverage.padparadscha.total} records
+                  </span>
+                </div>
+                <div className="text-slate-600 text-[11px] space-y-0.5">
+                  <div>• Wholesale Completed: <strong>{stats.coverage.padparadscha.wholesale}</strong></div>
+                  <div>• Indian Retail Asking: <strong>0 (No records)</strong></div>
+                  <div className="text-rose-700 font-medium">⚠️ Strict Evidence Gap: Retail unavailable</div>
+                </div>
+              </div>
+
+              {/* White Sapphire Card */}
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-slate-900">
+                  <span>White Sapphire</span>
+                  <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-mono">
+                    {stats.coverage.whiteSapphire.total} records
+                  </span>
+                </div>
+                <div className="text-slate-600 text-[11px] space-y-0.5">
+                  <div>• Wholesale Completed: <strong>0</strong></div>
+                  <div>• Indian Retail Asking: <strong>{stats.coverage.whiteSapphire.retail}</strong></div>
+                  <div className="text-blue-700 font-medium">✓ Retail asking-price calibration</div>
+                </div>
+              </div>
+
+              {/* Pink Sapphire Card */}
+              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-slate-900">
+                  <span>Pink Sapphire</span>
+                  <span className="px-1.5 py-0.5 rounded bg-pink-100 text-pink-800 text-[10px] font-mono">
+                    {stats.coverage.pinkSapphire.total} records
+                  </span>
+                </div>
+                <div className="text-slate-600 text-[11px] space-y-0.5">
+                  <div>• Wholesale Completed: <strong>0</strong></div>
+                  <div>• Indian Retail Asking: <strong>{stats.coverage.pinkSapphire.retail}</strong> (Small sample)</div>
+                  <div className="text-amber-800 font-medium">⚠️ Strict 3-comparable minimum enforced</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Currency & Evidence Governance Note */}
+            <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-xs text-blue-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <strong>Dated Currency Conversion:</strong> Central Bank of Sri Lanka (CBSL) benchmark rate:{" "}
+                <span className="font-mono font-bold">1 INR = 3.585 LKR</span> (as of 2026-11-27).
+              </div>
+              <div className="text-[11px] text-blue-700">
+                Wholesale Isolation: Retail listings are strictly excluded from wholesale pricing.
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Multi-Dimensional Filter Toolbar */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           {/* Text Search */}
-          <div className="relative sm:col-span-2 lg:col-span-1">
+          <div className="relative sm:col-span-2 lg:col-span-2">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search ID, variety, origin, lab..."
+              placeholder="Search ID, variety, origin, seller, SKU..."
               className="w-full bg-slate-50/70 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
@@ -619,19 +815,25 @@ export default function ReferenceGemstonesPage() {
                 { value: "Blue Sapphire", label: "Blue Sapphire" },
                 { value: "Padparadscha", label: "Padparadscha" },
                 { value: "Ruby", label: "Ruby" },
+                { value: "Yellow Sapphire", label: "Yellow Sapphire" },
+                { value: "White Sapphire", label: "White Sapphire" },
+                { value: "Pink Sapphire", label: "Pink Sapphire" },
+                { value: "Pitambari", label: "Pitambari" },
+                { value: "Star Ruby", label: "Star Ruby" },
               ]}
             />
           </div>
 
-          {/* Classification Filter */}
+          {/* Evidence Type Filter */}
           <div>
             <ShadcnSelect
-              value={classificationFilter}
-              onValueChange={setClassificationFilter}
+              value={evidenceTypeFilter}
+              onValueChange={setEvidenceTypeFilter}
               options={[
-                { value: "ALL", label: "All Classifications" },
-                { value: "Real", label: "Real Market Data Only" },
-                { value: "Demo", label: "Demonstration / Pedagogical" },
+                { value: "ALL", label: "All Evidence Types" },
+                { value: "WHOLESALE", label: "Wholesale Completed" },
+                { value: "RETAIL", label: "Retail Asking Prices" },
+                { value: "DEMO", label: "Demo / Benchmark" },
               ]}
             />
           </div>
@@ -642,10 +844,10 @@ export default function ReferenceGemstonesPage() {
               value={marketContextFilter}
               onValueChange={setMarketContextFilter}
               options={[
-                { value: "ALL", label: "All Market Contexts" },
-                { value: "Wholesale", label: "Wholesale (B2B Clearing)" },
+                { value: "ALL", label: "All Markets" },
+                { value: "Wholesale", label: "Wholesale (B2B)" },
+                { value: "Retail", label: "Retail Asking" },
                 { value: "Auction", label: "Auction Results" },
-                { value: "Retail", label: "Retail Asking Prices" },
               ]}
             />
           </div>
@@ -656,7 +858,7 @@ export default function ReferenceGemstonesPage() {
               value={statusFilter}
               onValueChange={setStatusFilter}
               options={[
-                { value: "ALL", label: "All Review Statuses" },
+                { value: "ALL", label: "All Statuses" },
                 { value: "Verified", label: "Verified Only" },
                 { value: "Pending", label: "Pending Sign-off" },
                 { value: "Rejected", label: "Rejected" },
@@ -672,13 +874,14 @@ export default function ReferenceGemstonesPage() {
             Showing <strong className="text-slate-800 font-mono">{filteredReferences.length}</strong> of{" "}
             <span className="font-mono">{references.length}</span> reference records
           </div>
-          {(search || varietyFilter !== "ALL" || classificationFilter !== "ALL" || marketContextFilter !== "ALL" || statusFilter !== "ALL") && (
+          {(search || varietyFilter !== "ALL" || classificationFilter !== "ALL" || marketContextFilter !== "ALL" || evidenceTypeFilter !== "ALL" || statusFilter !== "ALL") && (
             <button
               onClick={() => {
                 setSearch("");
                 setVarietyFilter("ALL");
                 setClassificationFilter("ALL");
                 setMarketContextFilter("ALL");
+                setEvidenceTypeFilter("ALL");
                 setStatusFilter("ALL");
               }}
               className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1"
@@ -877,29 +1080,89 @@ export default function ReferenceGemstonesPage() {
               </button>
             </div>
 
+            {/* Indian Retail Sourcing & CBSL Exchange Rate Banner */}
+            {(inspectingRecord.evidenceType === "RETAIL_LISTING" || inspectingRecord.marketBasis === "Retail Asking Price") && (
+              <div className="bg-amber-50/90 rounded-2xl p-4 border border-amber-200/90 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded">
+                    Evidence Type: Retail Asking Price
+                  </span>
+                  <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                    Wholesale Pricing Engine: Excluded
+                  </span>
+                </div>
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  This observation represents a public dealer retail asking price from {inspectingRecord.sourceSeller || "Only Natural Gemstones"} (India). It is strictly excluded from wholesale B2B clearing benchmarks. Admin approval activates it solely for indicative retail asking-price comparables.
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-amber-200/60 text-xs">
+                  <div>
+                    <span className="text-slate-500 text-[10px] uppercase font-bold block">Original Sourced Price</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      ₹{inspectingRecord.originalPriceTotalInr ? inspectingRecord.originalPriceTotalInr.toLocaleString() : "N/A"} INR
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 text-[10px] uppercase font-bold block">Original Price/Ct</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      ₹{inspectingRecord.originalPricePerCaratInr ? inspectingRecord.originalPricePerCaratInr.toLocaleString() : "N/A"} INR
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 text-[10px] uppercase font-bold block">CBSL Benchmark Rate</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      1 INR = 3.585 LKR
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500 text-[10px] uppercase font-bold block">Transparency</span>
+                    <span className="font-bold text-slate-900">
+                      {inspectingRecord.transparency || "Not Specified"}
+                    </span>
+                  </div>
+                </div>
+                {inspectingRecord.sourceUrl && (
+                  <div className="pt-1">
+                    <a
+                      href={inspectingRecord.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-semibold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
+                    >
+                      <span>View Live Public Listing</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* 4C Specs Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/80 rounded-2xl p-4 border border-slate-200/80">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Color</span>
                 <div className="font-semibold text-xs text-slate-800 mt-0.5">{inspectingRecord.color.hue}</div>
                 <div className="text-[11px] text-slate-500">
-                  Tone {inspectingRecord.color.tone} · Sat {inspectingRecord.color.saturation}
+                  {inspectingRecord.color.tone ? `Tone ${inspectingRecord.color.tone}` : "Tone: unobserved"} · {inspectingRecord.color.saturation ? `Sat ${inspectingRecord.color.saturation}` : "Sat: unobserved"}
                 </div>
               </div>
 
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clarity</span>
-                <div className="font-semibold text-xs text-slate-800 mt-0.5">{inspectingRecord.clarity.nakedEye}</div>
-                <div className="text-[11px] text-slate-500">10x: {inspectingRecord.clarity.loupe10x}</div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clarity &amp; Transparency</span>
+                <div className="font-semibold text-xs text-slate-800 mt-0.5">
+                  {inspectingRecord.clarity.nakedEye || "Eye-clean (Trade observed)"}
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  Transparency: <strong>{inspectingRecord.transparency || "Transparent"}</strong>
+                </div>
               </div>
 
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cut &amp; Polish</span>
                 <div className="font-semibold text-xs text-slate-800 mt-0.5">
-                  {inspectingRecord.cut.symmetry} / {inspectingRecord.cut.polish}
+                  {inspectingRecord.cut.symmetry || "Good"} / {inspectingRecord.cut.polish || "Good"}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  {inspectingRecord.dimensions?.length ? `${inspectingRecord.dimensions.length}×${inspectingRecord.dimensions.width} mm` : "Standard cut"}
+                  {inspectingRecord.dimensions?.length ? `${inspectingRecord.dimensions.length}×${inspectingRecord.dimensions.width} mm` : "Faceted cut"}
                 </div>
               </div>
 

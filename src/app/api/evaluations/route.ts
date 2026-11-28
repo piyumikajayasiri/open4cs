@@ -417,24 +417,31 @@ export async function POST(request: NextRequest) {
       });
 
     const exchangeRate = getActiveExchangeRate();
+    const candidateCarat = Number(data.caratWeight) || 1.0;
+    const candidateContext = {
+      caratWeight: candidateCarat,
+      treatment: data.treatment,
+      origin: data.origin,
+    };
 
-    // Strict Data Traceability: Filter eligible real market records BEFORE counting, matching, and calculating prices
-    const realCompletedReferences = referenceComparisons.filter(
+    // -------------------------------------------------------------------------
+    // 1. Wholesale Pipeline: Strict Real Market Verified Completed B2B Sales
+    // -------------------------------------------------------------------------
+    const realWholesaleReferences = referenceComparisons.filter(
       (r) =>
         r.dataClassification === "Real" &&
         r.transactionContext === "Completed Sale" &&
         (r.marketContext || "Wholesale") === "Wholesale"
     );
 
-    const eligibleRealComparables = realCompletedReferences.filter(
+    const eligibleWholesaleComparables = realWholesaleReferences.filter(
       (reference) =>
         reference.similarity.overall !== null &&
         reference.similarity.overall >=
           REFERENCE_COMPARISON_RULES.minimumSimilarityForPricing
     );
 
-    // Normalize currencies of eligible real comparables to LKR (the regional trading benchmark)
-    const normalizedRealComparables = eligibleRealComparables
+    const normalizedWholesaleComparables = eligibleWholesaleComparables
       .map((reference) => {
         let normPrice = reference.referencePrice;
         let normPricePerCarat = reference.pricePerCarat && reference.pricePerCarat > 0
@@ -446,7 +453,7 @@ export async function POST(request: NextRequest) {
             normPrice = reference.referencePrice * exchangeRate.rate;
             normPricePerCarat = normPricePerCarat * exchangeRate.rate;
           } else {
-            normPrice = 0; // Exclude USD reference if no verified exchange rate is available
+            normPrice = 0;
           }
         } else if (refCurr === "CHF") {
           if (exchangeRate && exchangeRate.isAvailable && exchangeRate.rate > 0) {
@@ -464,48 +471,170 @@ export async function POST(request: NextRequest) {
       })
       .filter((r) => r.referencePrice > 0);
 
-    const hasRealMarketData = normalizedRealComparables.length >= 3;
-    const bestRealMatch =
-      normalizedRealComparables.length > 0 ? normalizedRealComparables[0] : null;
-
-    const candidateCarat = Number(data.caratWeight) || 1.0;
-    const candidateContext = {
-      caratWeight: candidateCarat,
-      treatment: data.treatment,
-      origin: data.origin,
-    };
-
-    const aggregationResult = hasRealMarketData
-      ? calculateComparableReferencePrice(normalizedRealComparables, candidateContext)
+    const hasWholesaleMarketData = normalizedWholesaleComparables.length >= 3;
+    const wholesaleAggregation = hasWholesaleMarketData
+      ? calculateComparableReferencePrice(normalizedWholesaleComparables, candidateContext)
       : null;
 
-    const comparableReferencePrice = aggregationResult?.suggestedTotalPrice ?? null;
-
-    const priceSuggestion = calculatePriceSuggestion(
-      hasRealMarketData && bestRealMatch ? comparableReferencePrice : null,
+    const wholesalePriceSuggestion = calculatePriceSuggestion(
+      hasWholesaleMarketData && wholesaleAggregation ? wholesaleAggregation.suggestedTotalPrice : null,
       "LKR",
       evaluation.treatment.adjustmentFactor,
       evaluation.origin.adjustmentFactor,
       {
-        referenceCount: normalizedRealComparables.length,
-        aggregationResult,
+        referenceCount: normalizedWholesaleComparables.length,
+        aggregationResult: wholesaleAggregation,
         candidateCaratWeight: candidateCarat,
         exchangeRate,
-        dataClassification: hasRealMarketData ? "Real" : "Demo",
-        isRealMarketData: hasRealMarketData,
+        dataClassification: hasWholesaleMarketData ? "Real" : "Demo",
+        isRealMarketData: hasWholesaleMarketData,
         marketContext: "Wholesale",
-        evidenceBasis: hasRealMarketData ? "Wholesale Completed Sales" : "None",
+        evidenceBasis: hasWholesaleMarketData ? "Wholesale Completed Sales" : "None",
+        marketBasis: "Sri Lanka Wholesale Market",
       }
     );
+
+    // -------------------------------------------------------------------------
+    // 2. Retail Asking-Price Pipeline: Reviewed Retail Dealer Observations (e.g. Indian Retail)
+    // -------------------------------------------------------------------------
+    const reviewedRetailReferences = referenceComparisons.filter(
+      (r) =>
+        (r.dataClassification === "Retail Listing" || r.marketContext === "Retail" || r.transactionContext === "Retail Asking Price") &&
+        r.transactionContext === "Retail Asking Price"
+    );
+
+    const eligibleRetailComparables = reviewedRetailReferences.filter(
+      (reference) =>
+        reference.similarity.overall !== null &&
+        reference.similarity.overall >= 50
+    );
+
+    const normalizedRetailComparables = eligibleRetailComparables
+      .map((reference) => {
+        const normPrice = reference.referencePrice;
+        const normPricePerCarat = reference.pricePerCarat && reference.pricePerCarat > 0
+          ? reference.pricePerCarat
+          : (reference.caratWeight > 0 ? Math.round(reference.referencePrice / reference.caratWeight) : reference.referencePrice);
+        return {
+          ...reference,
+          referenceId: reference.referenceId || reference.referenceGemstoneId,
+          referencePrice: Math.round(normPrice),
+          pricePerCarat: Math.round(normPricePerCarat),
+          currency: "LKR",
+        };
+      })
+      .filter((r) => r.referencePrice > 0);
+
+    const hasRetailMarketData = normalizedRetailComparables.length >= 3;
+    const retailAggregation = hasRetailMarketData
+      ? calculateComparableReferencePrice(normalizedRetailComparables, candidateContext)
+      : null;
+
+    const retailPriceSuggestion = calculatePriceSuggestion(
+      hasRetailMarketData && retailAggregation ? retailAggregation.suggestedTotalPrice : null,
+      "LKR",
+      evaluation.treatment.adjustmentFactor,
+      evaluation.origin.adjustmentFactor,
+      {
+        referenceCount: normalizedRetailComparables.length,
+        aggregationResult: retailAggregation,
+        candidateCaratWeight: candidateCarat,
+        exchangeRate,
+        dataClassification: "Retail Listing",
+        isRealMarketData: hasRetailMarketData,
+        marketContext: "Retail",
+        evidenceBasis: hasRetailMarketData ? "Retail Asking Prices" : "None",
+        marketBasis: "Indian Retail Market",
+        sourceMarket: "Indian Retail Market (Only Natural Gemstones)",
+        basisExplanation: "Retail asking-price estimate based on Indian retail market dealer listings converted to LKR at CBSL exchange rate (3.585 LKR/INR as of 2026-11-27). No verified completed wholesale transactions exist for this variety in the current registry.",
+      }
+    );
+
+    // -------------------------------------------------------------------------
+    // 3. Evidence Gap & Dual-Market Arbitration
+    // -------------------------------------------------------------------------
+    let finalPriceSuggestion = wholesalePriceSuggestion;
+    let activeEstimateState: "INDICATIVE_WHOLESALE" | "INDICATIVE_RETAIL_ASKING" | "DUAL_MARKET" | "INSUFFICIENT_EVIDENCE" = "INSUFFICIENT_EVIDENCE";
+    let evidenceGapMessage: string | undefined = undefined;
+
+    const varietyLower = data.variety.toLowerCase();
+
+    // Specific evidence gap detection
+    if (varietyLower.includes("blue sapphire") && candidateCarat < 2.55) {
+      evidenceGapMessage = "No reviewed retail market observations exist for Blue Sapphires below 2.55 carats in this dataset (market data coverage begins at 2.55 ct).";
+    } else if (varietyLower.includes("padparadscha")) {
+      evidenceGapMessage = "No market reference evidence exists for Padparadscha Sapphire in this dataset.";
+    } else if (varietyLower.includes("star")) {
+      evidenceGapMessage = "No market reference evidence exists for Star Sapphire in this dataset.";
+    }
+
+    if (hasWholesaleMarketData && hasRetailMarketData) {
+      activeEstimateState = "DUAL_MARKET";
+      finalPriceSuggestion = {
+        ...wholesalePriceSuggestion,
+        activeEstimateState,
+        dualMarketSummary: {
+          wholesale: wholesalePriceSuggestion,
+          retail: retailPriceSuggestion,
+        },
+      };
+    } else if (hasWholesaleMarketData) {
+      activeEstimateState = "INDICATIVE_WHOLESALE";
+      finalPriceSuggestion = {
+        ...wholesalePriceSuggestion,
+        activeEstimateState,
+      };
+    } else if (hasRetailMarketData) {
+      activeEstimateState = "INDICATIVE_RETAIL_ASKING";
+      finalPriceSuggestion = {
+        ...retailPriceSuggestion,
+        activeEstimateState,
+        evidenceGapMessage,
+      };
+    } else {
+      activeEstimateState = "INSUFFICIENT_EVIDENCE";
+      const unavailableReason = evidenceGapMessage || `Insufficient comparable evidence: At least 3 verified market references are required (found wholesale: ${normalizedWholesaleComparables.length}, retail: ${normalizedRetailComparables.length}).`;
+      finalPriceSuggestion = {
+        status: "UNAVAILABLE",
+        reason: unavailableReason,
+        currency: "LKR",
+        referencePrice: null,
+        suggestedPrice: null,
+        pricePerCarat: null,
+        priceRange: { minimum: null, maximum: null },
+        priceLkr: null,
+        priceUsd: null,
+        priceRangeLkr: null,
+        priceRangeUsd: null,
+        evidenceBasis: "None",
+        marketContext: "Wholesale",
+        activeEstimateState,
+        evidenceGapMessage: unavailableReason,
+        comparablesUsedCount: 0,
+        contributingComparables: [],
+        adjustmentFactors: {
+          treatment: evaluation.treatment.adjustmentFactor,
+          origin: evaluation.origin.adjustmentFactor,
+        },
+        exchangeRate: null,
+      };
+    }
+
+    const priceSuggestion = finalPriceSuggestion;
 
     const pricingSnapshot = {
       engineVersion: "v4.2-explainable-per-carat",
       timestamp: new Date().toISOString(),
       candidateCaratWeight: candidateCarat,
       status: priceSuggestion.status,
+      activeEstimateState,
       evidenceBasis: priceSuggestion.evidenceBasis || "None",
       marketContext: priceSuggestion.marketContext || "Wholesale",
-      comparablesUsedCount: normalizedRealComparables.length,
+      marketBasis: priceSuggestion.marketBasis || "Sri Lanka Wholesale Market",
+      sourceMarket: priceSuggestion.sourceMarket || (activeEstimateState === "INDICATIVE_RETAIL_ASKING" ? "Indian Retail Market (Only Natural Gemstones)" : "Sri Lanka Wholesale Market (Colombo Fort)"),
+      basisExplanation: priceSuggestion.basisExplanation,
+      evidenceGapMessage: priceSuggestion.evidenceGapMessage,
+      comparablesUsedCount: priceSuggestion.comparablesUsedCount ?? 0,
       benchmarkPricePerCaratLkr: priceSuggestion.pricePerCaratLkr,
       benchmarkPricePerCaratUsd: priceSuggestion.pricePerCaratUsd,
       suggestedTotalPriceLkr: priceSuggestion.priceLkr,
@@ -520,11 +649,13 @@ export async function POST(request: NextRequest) {
       contributingComparables: priceSuggestion.contributingComparables || [],
       retailIndicativeRangeLkr: priceSuggestion.retailIndicativeRangeLkr,
       retailIndicativeRangeUsd: priceSuggestion.retailIndicativeRangeUsd,
+      dualMarketSummary: priceSuggestion.dualMarketSummary || null,
     };
 
-    const hasSufficientReferenceData = hasRealMarketData;
+    const hasSufficientReferenceData = hasWholesaleMarketData || hasRetailMarketData;
     const bestReferenceMatch =
-      bestRealMatch ||
+      (hasWholesaleMarketData && normalizedWholesaleComparables[0]) ||
+      (hasRetailMarketData && normalizedRetailComparables[0]) ||
       (referenceComparisons.length > 0 ? referenceComparisons[0] : null);
 
     const referenceDataSufficiency = {
@@ -532,8 +663,11 @@ export async function POST(request: NextRequest) {
         ? "SUFFICIENT"
         : "INSUFFICIENT",
       availableReferences: referenceComparisons.length,
+      wholesaleReferences: normalizedWholesaleComparables.length,
+      retailReferences: normalizedRetailComparables.length,
       requiredReferences:
         REFERENCE_COMPARISON_RULES.minimumReferencesForSimilarity,
+      evidenceGapMessage,
     };
 
     let finalGemstoneId = data.gemstoneId;
@@ -652,7 +786,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET(request?: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
     let sessionToken: string | undefined;
     try {

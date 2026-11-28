@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/currentUser";
 import { connectDB } from "@/lib/mongodb";
 import ReferenceGemstone from "@/models/ReferenceGemstone";
 import AuditLog from "@/models/AuditLog";
+import { convertInrToLkr } from "@/lib/currency/exchangeRate";
 
 async function checkAdmin(req?: NextRequest) {
   const user = await getCurrentUser(req);
@@ -22,15 +23,28 @@ export interface RowValidationResult {
   referencePrice: number;
   pricePerCarat: number;
   currency: string;
-  dataClassification: "Real" | "Demo";
+  dataClassification: string;
   transactionContext: string;
   marketContext: string;
   isValid: boolean;
   isDuplicate: boolean;
   duplicateReason?: string;
+  isExcluded?: boolean;
+  exclusionReason?: string;
   errors: string[];
   row: ImportRow;
 }
+
+const EXCLUDED_SOURCE_PRODUCT_IDS = new Set([
+  "10469338939691",
+  "10469338612011",
+  "10463291703595",
+  "10450282938667",
+  "10450270683435",
+  "10524951773483",
+  "10450676416811",
+  "10522275741995",
+]);
 
 function parseCsv(csvText: string): ImportRow[] {
   const lines = csvText
@@ -44,7 +58,6 @@ function parseCsv(csvText: string): ImportRow[] {
   const rows: ImportRow[] = [];
 
   for (let i = 1; i < lines.length; i++) {
-    // Simple CSV parser handling quotes
     const values: string[] = [];
     let current = "";
     let insideQuotes = false;
@@ -108,21 +121,22 @@ export async function POST(request: NextRequest) {
     }
 
     // Existing IDs for duplicate checking
-    const existingRefs = await ReferenceGemstone.find({}, { referenceId: 1, variety: 1, caratWeight: 1, referencePrice: 1, observationDate: 1 }).lean();
+    const existingRefs = await ReferenceGemstone.find(
+      {},
+      { referenceId: 1, variety: 1, caratWeight: 1, referencePrice: 1, verificationStatus: 1 }
+    ).lean();
     const existingIdMap = new Map<string, unknown>();
-    const existingSignatureSet = new Set<string>();
 
     for (const er of existingRefs) {
       if (er.referenceId) {
         existingIdMap.set(String(er.referenceId).toUpperCase().trim(), er);
       }
-      const sig = `${(er.variety || "").toLowerCase()}_${er.caratWeight}_${er.referencePrice}`;
-      existingSignatureSet.add(sig);
     }
 
     const batchSeenIds = new Set<string>();
     const validatedRows: RowValidationResult[] = [];
-    const docsToInsert: Record<string, unknown>[] = [];
+    const docsToUpsert: Record<string, unknown>[] = [];
+    let skippedExcludedCount = 0;
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
@@ -130,95 +144,151 @@ export async function POST(request: NextRequest) {
       let isDuplicate = false;
       let duplicateReason = "";
 
-      const rawRefId = String(r.referenceId || r.refId || r.recordId || `REF-IMP-${Date.now()}-${i + 1}`).trim().toUpperCase();
-      const variety = String(r.variety || "Blue Sapphire").trim();
-      const carat = Number(r.caratWeight || r.carat || 0);
-      let refPrice = Number(r.referencePrice || r.price || r.priceAmount || 0);
-      let pricePerCt = Number(r.pricePerCarat || r.pricePerCt || 0);
-      const currency = String(r.currency || "LKR").toUpperCase().trim();
+      // 1. Normalize identifiers and source tracking
+      const sourceProductId = String(r.source_product_id || r.sourceProductId || "").trim();
+      const rawRefId = String(
+        r.reference_id ||
+          r.referenceId ||
+          (sourceProductId ? `ONG-${sourceProductId}` : "") ||
+          r.refId ||
+          r.recordId ||
+          `REF-IMP-${Date.now()}-${i + 1}`
+      ).trim().toUpperCase();
 
-      if (!variety) {
-        rowErrors.push("Variety is required.");
+      // Check exclusion list (services/settings/demo records)
+      if (sourceProductId && EXCLUDED_SOURCE_PRODUCT_IDS.has(sourceProductId)) {
+        skippedExcludedCount++;
+        validatedRows.push({
+          rowIndex: i + 1,
+          referenceId: rawRefId,
+          variety: String(r.category_as_listed || r.variety || "Excluded"),
+          caratWeight: Number(r.carat_weight || r.caratWeight || 0),
+          referencePrice: 0,
+          pricePerCarat: 0,
+          currency: "INR",
+          dataClassification: "Retail Listing",
+          transactionContext: "Retail Asking Price",
+          marketContext: "Retail",
+          isValid: false,
+          isDuplicate: false,
+          isExcluded: true,
+          exclusionReason: "Service/settings, multiple variants, or invalid weight/price record",
+          errors: ["Excluded: non-gemstone product or service listing."],
+          row: r,
+        });
+        continue;
       }
+
+      const variety = String(
+        r.category_as_listed || r.variety || r.category || "Blue Sapphire"
+      ).trim();
+
+      const carat = Number(r.carat_weight ?? r.caratWeight ?? r.carat ?? 0);
+      const rawCurrency = String(r.currency || "INR").toUpperCase().trim();
+
+      let rawTotal = Number(r.price_total_inr ?? r.referencePrice ?? r.price ?? r.priceAmount ?? 0);
+      let rawPerCarat = Number(r.price_per_carat_inr ?? r.pricePerCarat ?? r.pricePerCt ?? 0);
+
       if (isNaN(carat) || carat <= 0) {
         rowErrors.push("Carat weight must be a positive number.");
       }
 
-      if (refPrice <= 0 && pricePerCt > 0 && carat > 0) {
-        refPrice = Math.round(pricePerCt * carat);
-      } else if (pricePerCt <= 0 && refPrice > 0 && carat > 0) {
-        pricePerCt = Math.round(refPrice / carat);
+      if (rawTotal <= 0 && rawPerCarat > 0 && carat > 0) {
+        rawTotal = Math.round(rawPerCarat * carat);
+      } else if (rawPerCarat <= 0 && rawTotal > 0 && carat > 0) {
+        rawPerCarat = Math.round(rawTotal / carat);
       }
 
-      if (refPrice <= 0) {
-        rowErrors.push("Reference price or price per carat is required.");
+      if (rawTotal <= 0) {
+        rowErrors.push("Reference price or price per carat is required and must be positive.");
       }
 
-      // Check duplicates
-      if (existingIdMap.has(rawRefId)) {
-        isDuplicate = true;
-        duplicateReason = `Reference ID '${rawRefId}' already exists in database.`;
-      } else if (batchSeenIds.has(rawRefId)) {
+      // Check duplicate ID inside batch
+      if (batchSeenIds.has(rawRefId)) {
         isDuplicate = true;
         duplicateReason = `Duplicate Reference ID '${rawRefId}' within this batch.`;
       } else {
         batchSeenIds.add(rawRefId);
       }
 
-      const sig = `${variety.toLowerCase()}_${carat}_${refPrice}`;
-      if (!isDuplicate && existingSignatureSet.has(sig)) {
+      // Check existing in DB
+      const existingInDb = existingIdMap.has(rawRefId);
+      if (existingInDb && !isDuplicate) {
         isDuplicate = true;
-        duplicateReason = `A gemstone with matching variety (${variety}), carat (${carat}ct), and price (${currency} ${refPrice}) already exists.`;
+        duplicateReason = `Reference ID '${rawRefId}' already exists in database (will be updated on commit).`;
       }
 
-      const colorObj = typeof r.color === "object" && r.color !== null
-        ? (r.color as Record<string, unknown>)
-        : {
-            hue: String(r.hue || r.colorHue || "Royal Blue"),
-            tone: String(r.tone || "6"),
-            saturation: String(r.saturation || "Vivid"),
-            distribution: String(r.distribution || "Even"),
-            zoning: String(r.zoning || "None"),
+      // 2. Currency conversion & provenance snapshot
+      let lkrReferencePrice = rawTotal;
+      let lkrPricePerCarat = rawPerCarat;
+      let exchangeRateSnapshot: Record<string, unknown> | null = null;
+      let effectiveCurrency = rawCurrency;
+
+      if (rawCurrency === "INR") {
+        const inrConv = convertInrToLkr(rawTotal);
+        if (inrConv) {
+          lkrReferencePrice = inrConv.convertedAmountLkr;
+          lkrPricePerCarat = Math.round(rawPerCarat * inrConv.rate);
+          effectiveCurrency = "LKR";
+          exchangeRateSnapshot = {
+            rate: inrConv.rate,
+            source: inrConv.source,
+            observationDate: inrConv.asOfDate,
+            direction: inrConv.direction,
+            calculationTimestamp: inrConv.calculationTimestamp,
           };
+        }
+      }
 
-      const clarityObj = typeof r.clarity === "object" && r.clarity !== null
-        ? (r.clarity as Record<string, unknown>)
-        : {
-            nakedEye: String(r.nakedEye || "Clean"),
-            loupe10x: String(r.loupe10x || "Very Slight"),
-            inclusionType: String(r.inclusionType || ""),
-            inclusionLocation: String(r.inclusionLocation || ""),
-            severity: String(r.severity || "Minor"),
-          };
+      // 3. Evidence classification & metadata preservation
+      const evidenceType = String(r.evidence_type || r.evidenceType || "Retail asking price");
+      const transactionContext = evidenceType === "Retail asking price"
+        ? "Retail Asking Price"
+        : String(r.transactionContext || "Completed Sale");
+      const marketContext = evidenceType === "Retail asking price"
+        ? "Retail"
+        : String(r.marketContext || "Wholesale");
+      const dataClassification = "Retail Listing";
 
-      const cutObj = typeof r.cut === "object" && r.cut !== null
-        ? (r.cut as Record<string, unknown>)
-        : {
-            length: Number(r.length) || null,
-            width: Number(r.width) || null,
-            depth: Number(r.depth) || null,
-            symmetry: String(r.symmetry || "Good"),
-            polish: String(r.polish || "Good"),
-            windowing: String(r.windowing || "None"),
-            extinction: String(r.extinction || "None"),
-            bulging: String(r.bulging || "None"),
-          };
+      // 4. Detailed attributes (preserve null for missing values)
+      const colorAsListed = String(r.color_as_listed || r.sourceColor || "").trim();
+      const transparencyAsListed = r.transparency_as_listed !== undefined && r.transparency_as_listed !== null && String(r.transparency_as_listed).trim() !== ""
+        ? String(r.transparency_as_listed).trim()
+        : null;
 
-      const treatmentObj = typeof r.treatment === "object" && r.treatment !== null
-        ? (r.treatment as Record<string, unknown>)
-        : { status: String(r.treatmentStatus || r.treatment || "Untreated") };
+      const shapeAsListed = String(r.shape_as_listed || r.shape || "Oval").trim();
+      const cutAsListed = String(r.cut_as_listed || "").trim();
 
-      const originObj = typeof r.origin === "object" && r.origin !== null
-        ? (r.origin as Record<string, unknown>)
-        : {
-            value: String(r.originValue || r.origin || "Sri Lanka"),
-            reliability: String(r.originReliability || "High"),
-          };
+      const lengthMm = r.length_mm !== undefined && r.length_mm !== null && !isNaN(Number(r.length_mm))
+        ? Number(r.length_mm)
+        : Number(r.length) || null;
+      const widthMm = r.width_mm !== undefined && r.width_mm !== null && !isNaN(Number(r.width_mm))
+        ? Number(r.width_mm)
+        : Number(r.width) || null;
+      const depthMm = r.depth_mm !== undefined && r.depth_mm !== null && !isNaN(Number(r.depth_mm))
+        ? Number(r.depth_mm)
+        : Number(r.depth) || null;
 
-      const dataClassification = String(r.dataClassification || "Real") === "Demo" ? "Demo" : "Real";
-      const transactionContext = String(r.transactionContext || "Completed Sale");
-      const marketContext = String(r.marketContext || "Wholesale");
-      const observationDate = String(r.observationDate || r.saleDate || new Date().toISOString().split("T")[0]);
+      const claimedOrigin = String(r.claimed_origin || r.claimedOrigin || "").trim();
+      const sellerTreatment = String(r.seller_reported_treatment || r.sellerReportedTreatment || "").trim();
+
+      const certProvider = String(r.certificate_provider_as_listed || r.certificateProvider || "").trim();
+      const certNumber = String(r.certificate_number_as_listed || r.certificateNumber || "").trim();
+
+      const corundumCandidate = r.corundum_candidate !== undefined
+        ? Boolean(r.corundum_candidate === true || String(r.corundum_candidate).toLowerCase() === "true")
+        : false;
+
+      const availableAtRetrieval = r.available_at_retrieval !== undefined
+        ? Boolean(r.available_at_retrieval === true || String(r.available_at_retrieval).toLowerCase() === "true")
+        : true;
+
+      // Track missing standardized grading fields
+      const missingFields: string[] = [];
+      if (!r.tone_grade) missingFields.push("color.tone");
+      if (!r.saturation_grade) missingFields.push("color.saturation");
+      if (!r.clarity_grade) missingFields.push("clarity.grade");
+      if (!cutAsListed) missingFields.push("cut.style");
 
       const isValid = rowErrors.length === 0;
 
@@ -227,9 +297,9 @@ export async function POST(request: NextRequest) {
         referenceId: rawRefId,
         variety,
         caratWeight: carat,
-        referencePrice: refPrice,
-        pricePerCarat: pricePerCt,
-        currency,
+        referencePrice: lkrReferencePrice,
+        pricePerCarat: lkrPricePerCarat,
+        currency: effectiveCurrency,
         dataClassification,
         transactionContext,
         marketContext,
@@ -240,48 +310,93 @@ export async function POST(request: NextRequest) {
         row: r,
       });
 
-      if (isValid && (!isDuplicate || body.overwriteDuplicates)) {
-        docsToInsert.push({
+      if (isValid) {
+        docsToUpsert.push({
           referenceId: rawRefId,
-          lotId: String(r.lotId || ""),
           species: String(r.species || "Corundum"),
           variety,
-          naturalStatus: String(r.naturalStatus || "Natural"),
+          naturalStatus: "Natural",
           caratWeight: carat,
-          shape: String(r.shape || "Oval"),
+          shape: shapeAsListed,
           dimensions: {
-            length: Number(cutObj.length) || null,
-            width: Number(cutObj.width) || null,
-            depth: Number(cutObj.depth) || null,
+            length: lengthMm,
+            width: widthMm,
+            depth: depthMm,
           },
-          sourceColor: String(r.sourceColor || colorObj.hue || ""),
-          color: colorObj,
-          claritySystem: String(r.claritySystem || "CAGS / GIA Corundum Scale"),
-          clarity: clarityObj,
-          cut: cutObj,
-          treatment: treatmentObj,
-          treatmentEvidence: String(r.treatmentEvidence || ""),
-          claimedOrigin: String(r.claimedOrigin || originObj.value || ""),
-          labOrigin: String(r.labOrigin || (originObj.reliability === "High" ? originObj.value : "")),
-          origin: originObj,
-          originEvidence: String(r.originEvidence || ""),
-          labName: String(r.labName || ""),
-          labReportNumber: String(r.labReportNumber || ""),
-          labReportUrl: String(r.labReportUrl || ""),
-          labCertificate: String(r.labCertificate || ""),
-          referencePrice: refPrice,
-          priceAmount: refPrice,
-          pricePerCarat: pricePerCt,
+          transparency: transparencyAsListed,
+          sourceColor: colorAsListed,
+          color: {
+            hue: colorAsListed || null,
+            tone: null,
+            saturation: null,
+            distribution: null,
+            zoning: null,
+          },
+          claritySystem: "CAGS / GIA Corundum Scale",
+          clarity: {
+            nakedEye: null,
+            loupe10x: null,
+            inclusionType: "",
+            inclusionLocation: "",
+            severity: null,
+          },
+          cut: {
+            length: lengthMm,
+            width: widthMm,
+            depth: depthMm,
+            symmetry: null,
+            polish: null,
+            windowing: null,
+            extinction: null,
+            bulging: null,
+          },
+          treatment: {
+            status: sellerTreatment || "Unknown",
+          },
+          treatmentEvidence: sellerTreatment ? `Seller reported: ${sellerTreatment}` : "",
+          claimedOrigin: claimedOrigin || "Unknown",
+          labOrigin: "",
+          origin: {
+            value: claimedOrigin || "Unknown",
+            reliability: r.origin_independently_verified ? "High" : "Unknown",
+          },
+          originEvidence: claimedOrigin ? `Seller reported origin: ${claimedOrigin} (Unverified)` : "",
+          sellerReportedOrigin: claimedOrigin,
+          sellerReportedTreatment: sellerTreatment,
+          certificateProvider: certProvider,
+          certificateNumber: certNumber,
+          labName: certProvider,
+          labCertificate: certNumber ? `${certProvider} #${certNumber}` : "",
+          referencePrice: lkrReferencePrice,
+          priceAmount: lkrReferencePrice,
+          pricePerCarat: lkrPricePerCarat,
           priceUnit: "total",
-          currency,
-          feesDisclosed: String(r.feesDisclosed || ""),
-          taxesDisclosed: String(r.taxesDisclosed || ""),
-          source: String(r.source || "Bulk Market Import"),
-          sourceType: String(r.sourceType || "Market Register"),
-          sourceUrl: String(r.sourceUrl || ""),
-          publisher: String(r.publisher || ""),
-          evidenceNotes: String(r.evidenceNotes || ""),
-          evidenceAttachments: Array.isArray(r.evidenceAttachments) ? r.evidenceAttachments : [],
+          currency: effectiveCurrency,
+          originalCurrency: rawCurrency,
+          originalPrice: rawTotal,
+          originalPriceTotalInr: rawCurrency === "INR" ? rawTotal : null,
+          originalPricePerCaratInr: rawCurrency === "INR" ? rawPerCarat : null,
+          originalCaratWeight: carat,
+          exchangeRateSnapshot,
+          source: String(r.source || "Only Natural Gemstones"),
+          sourceType: "Retail Web Listing",
+          sourceId: sourceProductId,
+          sourceProductId,
+          sourceSku: String(r.source_sku || r.sourceSku || ""),
+          sourceUrl: String(r.source_url || r.sourceUrl || ""),
+          sourceCategory: String(r.category_as_listed || r.sourceCategory || variety),
+          sourceSeller: "Only Natural Gemstones",
+          sourceMarketCountry: "India",
+          marketBasis: "Indian Retail Market",
+          evidenceType,
+          priceBasis: String(r.price_basis || "Total displayed product price"),
+          isAvailableStock: availableAtRetrieval,
+          corundumCandidate,
+          eligibleForWholesalePricing: false, // Strict: Retail asking prices are NEVER eligible for wholesale pricing
+          completedSaleVerified: false,
+          originIndependentlyVerified: false,
+          treatmentIndependentlyVerified: false,
+          certificateIndependentlyVerified: false,
           status: "ACTIVE",
           isActive: true,
           verificationStatus: body.autoVerify ? "Verified" : "Pending",
@@ -290,25 +405,26 @@ export async function POST(request: NextRequest) {
           reviewer: admin.name || "CAGS Admin",
           reviewDate: new Date().toISOString().split("T")[0],
           dataClassification,
-          observationDate,
-          saleDate: String(r.saleDate || observationDate),
-          listingDate: String(r.listingDate || ""),
-          marketLocation: String(r.marketLocation || "Sri Lanka"),
+          observationDate: String(r.retrieved_date || new Date().toISOString().split("T")[0]),
+          retrievalDate: String(r.retrieved_date || new Date().toISOString().split("T")[0]),
+          listingPublishedAt: String(r.listing_published_at || ""),
+          productUpdatedAt: String(r.product_updated_at || ""),
+          marketLocation: "India (Dealer Retail)",
           transactionContext,
           marketContext,
-          photoUrl: String(r.photoUrl || ""),
-          photoAttribution: String(r.photoAttribution || ""),
-          photoReusePermitted: true,
-          limitations: String(r.limitations || ""),
-          missingFields: Array.isArray(r.missingFields) ? r.missingFields : [],
+          photoUrl: String(r.image_url || r.photoUrl || ""),
+          photoAttribution: String(r.image_reuse_permission || "Not established; URL for source review only"),
+          photoReusePermitted: false,
+          limitations: "Single Indian retail seller asking price. Zero verified completed sales. Standardized clarity, tone, and saturation grades missing.",
+          missingFields,
           version: 1,
         });
       }
     }
 
     if (mode === "preview") {
-      const validCount = validatedRows.filter((r) => r.isValid && !r.isDuplicate).length;
-      const errorCount = validatedRows.filter((r) => !r.isValid).length;
+      const validCount = validatedRows.filter((r) => r.isValid && !r.isDuplicate && !r.isExcluded).length;
+      const errorCount = validatedRows.filter((r) => !r.isValid && !r.isExcluded).length;
       const duplicateCount = validatedRows.filter((r) => r.isDuplicate).length;
 
       return NextResponse.json({
@@ -318,19 +434,27 @@ export async function POST(request: NextRequest) {
         validCount,
         errorCount,
         duplicateCount,
-        validatedRows,
+        skippedExcludedCount,
+        validatedRows: validatedRows.slice(0, 100), // return first 100 for preview response
       });
     }
 
-    // Commit mode: perform upsert or insert
+    // Commit mode: repeatable upsert on referenceId
     let insertedCount = 0;
     let updatedCount = 0;
 
-    for (const doc of docsToInsert) {
+    for (const doc of docsToUpsert) {
       const filter = { referenceId: doc.referenceId };
       const existing = await ReferenceGemstone.findOne(filter);
       if (existing) {
-        await ReferenceGemstone.updateOne(filter, { $set: doc });
+        // Update source fields, preserving any existing verification status if manually reviewed
+        const updatePayload = { ...doc };
+        if (existing.verificationStatus === "Verified" && !body.autoVerify) {
+          updatePayload.verificationStatus = existing.verificationStatus;
+          updatePayload.verifiedBy = existing.verifiedBy;
+          updatePayload.verifiedAt = existing.verifiedAt;
+        }
+        await ReferenceGemstone.updateOne(filter, { $set: updatePayload });
         updatedCount++;
       } else {
         await ReferenceGemstone.create(doc);
@@ -340,7 +464,7 @@ export async function POST(request: NextRequest) {
 
     try {
       await AuditLog.create({
-        action: "BULK_IMPORT_REFERENCES",
+        action: "BULK_IMPORT_MARKET_EVIDENCE",
         entityType: "ReferenceGemstone",
         performedBy: admin.id,
         userEmail: admin.email,
@@ -348,7 +472,9 @@ export async function POST(request: NextRequest) {
           totalRows: rows.length,
           insertedCount,
           updatedCount,
-          autoVerify: Boolean(body.autoVerify),
+          skippedExcludedCount,
+          evidenceType: "Retail asking price",
+          sourceSeller: "Only Natural Gemstones",
         },
         timestamp: new Date(),
       });
@@ -359,9 +485,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       mode: "commit",
-      message: `Bulk import completed: ${insertedCount} inserted, ${updatedCount} updated.`,
+      message: `Market data import completed successfully: ${insertedCount} inserted, ${updatedCount} updated, ${skippedExcludedCount} excluded.`,
       insertedCount,
       updatedCount,
+      skippedExcludedCount,
+      totalProcessed: docsToUpsert.length,
     });
   } catch (error) {
     console.error("Bulk import references error:", error);

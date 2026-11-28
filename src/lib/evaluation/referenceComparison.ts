@@ -10,10 +10,20 @@ export type ReferenceGemstoneComparison = {
   currency: string;
   treatment?: { status: string };
   origin?: { value: string; reliability?: string };
-  dataClassification?: "Real" | "Demo";
-  transactionContext?: "Completed Sale" | "Auction Hammer" | "Auction Realised (With Premium)" | "Retail Asking Price" | "Dealer Quotation" | "Guide Estimate" | "Demonstration Data" | "Dealer Estimate";
-  marketContext?: "Wholesale" | "Retail" | "Auction";
+  dataClassification?: string;
+  transactionContext?: string;
+  marketContext?: string;
   source?: string;
+  sourceUrl?: string;
+  sourceSeller?: string;
+  marketBasis?: string;
+  evidenceType?: string;
+  transparency?: string | null;
+  originalPrice?: number | null;
+  originalCurrency?: string;
+  originalPriceTotalInr?: number | null;
+  originalPricePerCaratInr?: number | null;
+  exchangeRateSnapshot?: Record<string, unknown> | null;
   labCertificate?: string;
   labName?: string;
   saleDate?: string;
@@ -31,9 +41,18 @@ export type ReferenceGemstoneComparison = {
 };
 
 export function calculateTextMatchSimilarity(
-  gemstoneValue: string,
-  referenceValue: string
+  gemstoneValue?: string | null,
+  referenceValue?: string | null
 ): number {
+  if (!gemstoneValue && !referenceValue) return 100;
+  // If reference attribute is missing, do NOT treat as a perfect match. Assign neutral 50% uncertainty score.
+  if (!referenceValue || referenceValue.trim() === "") {
+    return 50;
+  }
+  if (!gemstoneValue || gemstoneValue.trim() === "") {
+    return 50;
+  }
+
   const normalizedGemstoneValue = gemstoneValue
     .trim()
     .toLowerCase()
@@ -44,18 +63,32 @@ export function calculateTextMatchSimilarity(
     .toLowerCase()
     .replace(/\s+/g, "");
 
-  return normalizedGemstoneValue === normalizedReferenceValue
-    ? 100
-    : 0;
+  if (normalizedGemstoneValue === normalizedReferenceValue) {
+    return 100;
+  }
+
+  // Partial substring match (e.g., "royalblue" contains "blue")
+  if (
+    normalizedGemstoneValue.includes(normalizedReferenceValue) ||
+    normalizedReferenceValue.includes(normalizedGemstoneValue)
+  ) {
+    return 85;
+  }
+
+  return 0;
 }
 
 export function calculateMeasurementSimilarity(
-  gemstoneValue: number | null,
-  referenceValue: number | null
+  gemstoneValue: number | null | undefined,
+  referenceValue: number | null | undefined
 ): number | null {
   if (
-    gemstoneValue === null ||
-    referenceValue === null ||
+    gemstoneValue == null ||
+    referenceValue == null ||
+    typeof gemstoneValue !== "number" ||
+    typeof referenceValue !== "number" ||
+    isNaN(gemstoneValue) ||
+    isNaN(referenceValue) ||
     gemstoneValue <= 0 ||
     referenceValue <= 0
   ) {
@@ -112,11 +145,11 @@ export function calculateCutDimensionSimilarity(
 }
 
 export type ColorComparisonInput = {
-  hue: string;
-  tone: string;
-  saturation: string;
-  distribution: string;
-  zoning: string;
+  hue?: string | null;
+  tone?: string | null;
+  saturation?: string | null;
+  distribution?: string | null;
+  zoning?: string | null;
 };
 
 export function calculateColorSimilarity(
@@ -160,17 +193,29 @@ export function calculateColorSimilarity(
 }
 
 export type ClarityComparisonInput = {
-  nakedEye: string;
-  loupe10x: string;
-  inclusionType: string;
-  inclusionLocation: string;
-  severity: string;
+  nakedEye?: string | null;
+  loupe10x?: string | null;
+  inclusionType?: string | null;
+  inclusionLocation?: string | null;
+  severity?: string | null;
+  transparency?: string | null;
 };
 
 export function calculateClaritySimilarity(
   gemstoneClarity: ClarityComparisonInput,
   referenceClarity: ClarityComparisonInput
 ): number {
+  // If reference clarity subgrades are missing but transparency is reported
+  if (
+    (!referenceClarity.nakedEye || referenceClarity.nakedEye === "") &&
+    referenceClarity.transparency
+  ) {
+    const candEyeClean = (gemstoneClarity.nakedEye || "").toLowerCase().includes("clean");
+    const refTransparent = referenceClarity.transparency.toLowerCase().includes("transparent");
+    const transparencyMatch = (candEyeClean && refTransparent) ? 75 : 55;
+    return transparencyMatch;
+  }
+
   const nakedEyeSimilarity = calculateTextMatchSimilarity(
     gemstoneClarity.nakedEye,
     referenceClarity.nakedEye
@@ -211,11 +256,12 @@ export type CutComparisonInput = {
   length: number | null;
   width: number | null;
   depth: number | null;
-  symmetry: string;
-  polish: string;
-  windowing: string;
-  extinction: string;
-  bulging: string;
+  symmetry?: string | null;
+  polish?: string | null;
+  windowing?: string | null;
+  extinction?: string | null;
+  bulging?: string | null;
+  shape?: string | null;
 };
 
 export function calculateCutSimilarity(
@@ -332,10 +378,20 @@ export type ReferenceForComparison = {
   currency: string;
   treatment?: { status: string };
   origin?: { value: string; reliability?: string };
-  dataClassification?: "Real" | "Demo";
-  transactionContext?: "Completed Sale" | "Auction Hammer" | "Auction Realised (With Premium)" | "Retail Asking Price" | "Dealer Quotation" | "Guide Estimate" | "Demonstration Data" | "Dealer Estimate";
-  marketContext?: "Wholesale" | "Retail" | "Auction";
+  dataClassification?: string;
+  transactionContext?: string;
+  marketContext?: string;
   source?: string;
+  sourceUrl?: string;
+  sourceSeller?: string;
+  marketBasis?: string;
+  evidenceType?: string;
+  transparency?: string | null;
+  originalPrice?: number | null;
+  originalCurrency?: string;
+  originalPriceTotalInr?: number | null;
+  originalPricePerCaratInr?: number | null;
+  exchangeRateSnapshot?: Record<string, unknown> | null;
   labCertificate?: string;
   labName?: string;
   saleDate?: string;
@@ -398,6 +454,16 @@ export function compareWithReference(
     transactionContext: reference.transactionContext,
     marketContext: reference.marketContext,
     source: reference.source,
+    sourceUrl: reference.sourceUrl,
+    sourceSeller: reference.sourceSeller,
+    marketBasis: reference.marketBasis,
+    evidenceType: reference.evidenceType,
+    transparency: reference.transparency,
+    originalPrice: reference.originalPrice,
+    originalCurrency: reference.originalCurrency,
+    originalPriceTotalInr: reference.originalPriceTotalInr,
+    originalPricePerCaratInr: reference.originalPricePerCaratInr,
+    exchangeRateSnapshot: reference.exchangeRateSnapshot,
     labCertificate: reference.labCertificate,
     labName: reference.labName,
     saleDate: reference.saleDate,

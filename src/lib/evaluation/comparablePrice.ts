@@ -21,6 +21,11 @@ export type ComparableReferenceInput = {
   transactionContext?: string;
   marketContext?: string;
   source?: string;
+  sourceUrl?: string;
+  marketBasis?: string;
+  evidenceType?: string;
+  originalPrice?: number | null;
+  originalCurrency?: string;
   labCertificate?: string;
   labName?: string;
 };
@@ -49,6 +54,11 @@ export type ContributingComparable = {
   contributionPercentage: number;
   transactionContext: string;
   marketContext: string;
+  marketBasis?: string;
+  evidenceType?: string;
+  sourceUrl?: string;
+  originalPrice?: number | null;
+  originalCurrency?: string;
   observationDate: string;
   source: string;
 };
@@ -229,6 +239,11 @@ export function calculateComparableReferencePrice(
       contributionPercentage: 0, // will compute after sum
       transactionContext: ref.transactionContext || "Completed Sale",
       marketContext: ref.marketContext || "Wholesale",
+      marketBasis: ref.marketBasis,
+      evidenceType: ref.evidenceType,
+      sourceUrl: ref.sourceUrl,
+      originalPrice: ref.originalPrice,
+      originalCurrency: ref.originalCurrency,
       observationDate: ref.saleDate || ref.observationDate || "",
       source: ref.source || "Market Registry",
     };
