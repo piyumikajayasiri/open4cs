@@ -44,6 +44,13 @@ export type PriceSuggestionResult = {
 
   evidenceBasis?: "Wholesale Completed Sales" | "Auction Results" | "Retail Asking Prices" | "Demonstration Data" | "None";
   marketContext?: string;
+  marketBasis?: string;
+  activeEstimateState?: "INDICATIVE_WHOLESALE" | "INDICATIVE_RETAIL_ASKING" | "DUAL_MARKET" | "INSUFFICIENT_EVIDENCE";
+  sourceMarket?: string;
+  basisExplanation?: string;
+  evidenceGapMessage?: string;
+  originalCurrencyEstimate?: { amount: number; pricePerCarat: number; currency: string } | null;
+  dualMarketSummary?: { wholesale?: PriceSuggestionResult | null; retail?: PriceSuggestionResult | null } | null;
   comparablesUsedCount?: number;
   contributingComparables?: ContributingComparable[];
 
@@ -84,10 +91,17 @@ export type CalculatePriceSuggestionOptions = {
   relativeOriginMultiplier?: number;
   exchangeRate?: ExchangeRateRecord | null;
   isRealMarketData?: boolean;
-  dataClassification?: "Real" | "Demo";
+  dataClassification?: "Real" | "Demo" | "Retail Listing";
   aggregationResult?: ComparableAggregationResult | null;
   evidenceBasis?: "Wholesale Completed Sales" | "Auction Results" | "Retail Asking Prices" | "Demonstration Data" | "None";
   marketContext?: string;
+  marketBasis?: string;
+  activeEstimateState?: "INDICATIVE_WHOLESALE" | "INDICATIVE_RETAIL_ASKING" | "DUAL_MARKET" | "INSUFFICIENT_EVIDENCE";
+  sourceMarket?: string;
+  basisExplanation?: string;
+  evidenceGapMessage?: string;
+  originalCurrencyEstimate?: { amount: number; pricePerCarat: number; currency: string } | null;
+  dualMarketSummary?: { wholesale?: PriceSuggestionResult | null; retail?: PriceSuggestionResult | null } | null;
   candidateCaratWeight?: number;
   retailMarkupFactor?: number;
 };
@@ -335,6 +349,13 @@ export function calculatePriceSuggestion(
     dispersion: agg?.dispersion ?? 10,
     evidenceBasis: options?.evidenceBasis || "Wholesale Completed Sales",
     marketContext: options?.marketContext || "Wholesale",
+    marketBasis: options?.marketBasis || (options?.evidenceBasis === "Retail Asking Prices" ? "Indian Retail Market" : "Sri Lanka Wholesale Market"),
+    activeEstimateState: options?.activeEstimateState || (options?.evidenceBasis === "Retail Asking Prices" ? "INDICATIVE_RETAIL_ASKING" : "INDICATIVE_WHOLESALE"),
+    sourceMarket: options?.sourceMarket || (options?.evidenceBasis === "Retail Asking Prices" ? "Indian Retail Market (Only Natural Gemstones)" : "Sri Lanka Wholesale Market (Colombo / Beruwala)"),
+    basisExplanation: options?.basisExplanation || (options?.evidenceBasis === "Retail Asking Prices" ? "Retail asking-price estimate based on Indian retail market dealer listings converted to LKR at CBSL exchange rate (3.585 LKR/INR as of 2026-11-27). No verified completed wholesale transactions exist for this variety in the current registry." : "Wholesale benchmark derived from verified completed B2B sales in Sri Lanka trade registry."),
+    evidenceGapMessage: options?.evidenceGapMessage,
+    originalCurrencyEstimate: options?.originalCurrencyEstimate || null,
+    dualMarketSummary: options?.dualMarketSummary || null,
     comparablesUsedCount: options?.referenceCount || 0,
     contributingComparables: agg?.contributingComparables || [],
     retailIndicativeRangeLkr,

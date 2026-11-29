@@ -19,13 +19,25 @@ export default function ToastNotification({
   toasts,
   onDismiss,
 }: ToastNotificationProps) {
+  const onDismissRef = React.useRef(onDismiss);
+
   useEffect(() => {
-    if (toasts.length === 0) return;
-    const timer = setTimeout(() => {
-      onDismiss(toasts[0].id);
-    }, 3500);
-    return () => clearTimeout(timer);
-  }, [toasts, onDismiss]);
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
+
+  const toastIds = toasts.map((t) => t.id).join(",");
+
+  useEffect(() => {
+    if (!toastIds) return;
+    const timers = toasts.map((toast) =>
+      setTimeout(() => {
+        onDismissRef.current(toast.id);
+      }, 3500)
+    );
+    return () => {
+      timers.forEach(clearTimeout);
+    };
+  }, [toastIds, toasts]); // Only re-run when toast set changes
 
   if (toasts.length === 0) return null;
 

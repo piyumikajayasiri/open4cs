@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
 } from "lucide-react";
 
 export type PriceBreakdownRow = {
@@ -37,6 +38,11 @@ export type ContributingComparableProp = {
   marketContext: string;
   observationDate: string;
   source: string;
+  sourceUrl?: string;
+  marketBasis?: string;
+  evidenceType?: string;
+  originalPrice?: number;
+  originalCurrency?: string;
 };
 
 type SuggestedB2BPriceViewProps = {
@@ -51,6 +57,10 @@ type SuggestedB2BPriceViewProps = {
   finalRangeText?: string;
   evidenceBasis?: string;
   marketContext?: string;
+  sourceMarket?: string;
+  basisExplanation?: string;
+  evidenceGapMessage?: string;
+  activeEstimateState?: string;
   comparablesCount?: number;
   dispersion?: number;
   contributingComparables?: ContributingComparableProp[];
@@ -109,6 +119,10 @@ export default function SuggestedB2BPriceView({
   finalRangeText = "LKR 1.42M – 1.68M",
   evidenceBasis = "Wholesale Completed Sales",
   marketContext = "Wholesale B2B Clearing",
+  sourceMarket,
+  basisExplanation,
+  evidenceGapMessage,
+  activeEstimateState,
   comparablesCount = 4,
   dispersion = 8.5,
   contributingComparables = [],
@@ -119,6 +133,10 @@ export default function SuggestedB2BPriceView({
   const [isEvidenceListOpen, setIsEvidenceListOpen] = useState(false);
 
   const isUnavailable = priceRangeMin === "Unavailable" || finalRangeText.includes("Unavailable");
+  const isRetailAsking =
+    evidenceBasis?.toLowerCase().includes("retail") ||
+    activeEstimateState === "INDICATIVE_RETAIL_ASKING" ||
+    marketContext?.toLowerCase().includes("retail");
 
   return (
     <div className="space-y-6">
@@ -126,16 +144,27 @@ export default function SuggestedB2BPriceView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
+                isRetailAsking
+                  ? "text-amber-800 bg-amber-50 border-amber-200"
+                  : "text-blue-600 bg-blue-50 border-blue-200"
+              }`}
+            >
               {evidenceBasis}
             </span>
-            <span className="text-xs text-slate-400 font-mono">{marketContext}</span>
+            <span className="text-xs text-slate-400 font-mono">
+              {sourceMarket || marketContext}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Suggested B2B Market Price
+            {isRetailAsking ? "Indicative Retail Asking Price" : "Suggested B2B Market Price"}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            {stoneId} · Transparent price-per-carat valuation based on verified market transaction references
+            {stoneId} ·{" "}
+            {isRetailAsking
+              ? "Retail asking price estimate based on reviewed dealer listings with dated CBSL currency conversion"
+              : "Transparent price-per-carat valuation based on verified market transaction references"}
           </p>
         </div>
 
@@ -152,11 +181,17 @@ export default function SuggestedB2BPriceView({
             <AlertCircle className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-slate-900">
-            Market Price Suggestion: Unavailable — insufficient verified market evidence.
+            Market Price Suggestion: Unavailable — insufficient comparable evidence.
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
-            In accordance with Open 4Cs data integrity standards, commercial wholesale price suggestions require at least 3 verified real-market transaction references. Demonstration and synthetic dealer estimates are strictly excluded from commercial price suggestions.
-          </p>
+          <div className="p-4 bg-amber-50/80 rounded-xl border border-amber-200 text-xs text-amber-900 max-w-xl mx-auto text-left space-y-2">
+            <p className="font-bold text-amber-950 uppercase tracking-wide text-[11px]">
+              Evidence Limitation Notice:
+            </p>
+            <p className="leading-relaxed">
+              {evidenceGapMessage ||
+                "In accordance with Open 4Cs data integrity standards, commercial wholesale price suggestions require at least 3 verified real-market transaction references. Demonstration and synthetic dealer estimates are strictly excluded from commercial price suggestions."}
+            </p>
+          </div>
           <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-600 max-w-lg mx-auto text-left space-y-1.5">
             <p className="font-semibold text-slate-800">4C Quality Assessment Status:</p>
             <p className="text-emerald-700 font-medium">✓ 4C Quality Assessment is fully completed and operational.</p>
@@ -169,12 +204,14 @@ export default function SuggestedB2BPriceView({
           <div className="rounded-2xl bg-[#0B1528] text-white p-8 sm:p-10 text-center shadow-md space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 text-xs font-semibold text-slate-300">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{evidenceBasis} · {comparablesCount} Verified Comparables</span>
+              <span>{evidenceBasis} · {comparablesCount} Reviewed Comparables</span>
             </div>
 
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                ESTIMATED B2B WHOLESALE PRICE RANGE
+                {isRetailAsking
+                  ? "ESTIMATED RETAIL ASKING PRICE RANGE (INDIAN RETAIL MARKET, CONVERTED TO LKR)"
+                  : "ESTIMATED B2B WHOLESALE PRICE RANGE"}
               </span>
               <p className="text-3xl sm:text-5xl font-black text-white tracking-tight flex items-center justify-center gap-3">
                 <span>LKR {priceRangeMin}</span>
@@ -193,7 +230,10 @@ export default function SuggestedB2BPriceView({
             </div>
 
             <p className="text-[11px] text-slate-400 pt-1 max-w-2xl mx-auto leading-relaxed">
-              Based on: Loose faceted completed wholesale sales · Individual per-comparable treatment &amp; origin normalization · Price-per-carat weighted aggregation.
+              {isRetailAsking
+                ? basisExplanation ||
+                  "Based on reviewed public retail asking prices (Only Natural Gemstones, India) converted to LKR at CBSL benchmark 1 INR = 3.585 LKR (dated 2026-11-27). This represents dealer retail asking prices, not completed wholesale sales."
+                : "Based on: Loose faceted completed wholesale sales · Individual per-comparable treatment & origin normalization · Price-per-carat weighted aggregation."}
             </p>
           </div>
 
@@ -406,8 +446,26 @@ export default function SuggestedB2BPriceView({
                           <td className="py-2.5 px-3 font-bold text-slate-900">{comp.currency} {comp.adjustedPricePerCarat.toLocaleString()}</td>
                           <td className="py-2.5 px-3 text-emerald-700 font-bold">{comp.similarityScore}%</td>
                           <td className="py-2.5 px-3">{comp.contributionPercentage}%</td>
-                          <td className="py-2.5 px-3 font-sans text-slate-600 truncate max-w-xs" title={comp.source}>
-                            {comp.source}
+                          <td className="py-2.5 px-3 font-sans text-slate-600 max-w-xs">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate" title={comp.source}>{comp.source}</span>
+                              {comp.sourceUrl && (
+                                <a
+                                  href={comp.sourceUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-800 shrink-0 inline-flex items-center"
+                                  title="View source listing"
+                                >
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              )}
+                            </div>
+                            {comp.marketBasis && (
+                              <div className="text-[10px] text-slate-400 font-mono">
+                                {comp.marketBasis}
+                              </div>
+                            )}
                           </td>
                         </tr>
                       ))}

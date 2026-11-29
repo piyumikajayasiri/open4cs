@@ -249,11 +249,26 @@ export default function MyEvaluationsPage() {
                 const score = item.result?.overall4C?.score ?? null;
                 const formattedScore = score !== null ? Number(score).toFixed(1) : "—";
                 const isComplete = item.status === "COMPLETED" || score !== null;
-                const minPrice = item.priceSuggestion?.minimumPrice;
-                const maxPrice = item.priceSuggestion?.maximumPrice;
-                const priceAvailable = minPrice !== null && minPrice !== undefined && maxPrice !== null && maxPrice !== undefined;
+                const psObj = (item.priceSuggestion as unknown as {
+                  priceRange?: { minimum?: number; maximum?: number };
+                  priceRangeLkr?: { minimum?: number; maximum?: number };
+                  suggestedPrice?: number;
+                }) || {};
+                const minPrice =
+                  psObj.priceRange?.minimum ??
+                  psObj.priceRangeLkr?.minimum ??
+                  item.priceSuggestion?.minimumPrice ??
+                  (psObj.suggestedPrice ? Math.round(psObj.suggestedPrice * 0.9) : null);
+                const maxPrice =
+                  psObj.priceRange?.maximum ??
+                  psObj.priceRangeLkr?.maximum ??
+                  item.priceSuggestion?.maximumPrice ??
+                  (psObj.suggestedPrice ? Math.round(psObj.suggestedPrice * 1.1) : null);
+                const priceAvailable = minPrice !== null && minPrice !== undefined && maxPrice !== null && maxPrice !== undefined && minPrice > 0;
                 const priceFormatted = priceAvailable
-                  ? `LKR ${(minPrice / 1000).toFixed(0)}K – ${(maxPrice / 1000).toFixed(0)}K`
+                  ? minPrice >= 1000000
+                    ? `LKR ${(minPrice / 1000000).toFixed(2)}M – ${(maxPrice / 1000000).toFixed(2)}M`
+                    : `LKR ${(minPrice / 1000).toFixed(0)}K – ${(maxPrice / 1000).toFixed(0)}K`
                   : "Insufficient verified price data";
 
                 const dateStr = item.createdAt

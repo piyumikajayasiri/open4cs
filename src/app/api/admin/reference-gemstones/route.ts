@@ -31,7 +31,7 @@ async function checkAdmin(req?: NextRequest) {
 }
 
 // GET ALL REFERENCE GEMSTONES
-export async function GET(req?: NextRequest) {
+export async function GET(req: NextRequest) {
   try {
     const access = await checkAdmin(req);
 
