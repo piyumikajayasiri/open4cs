@@ -50,7 +50,13 @@ const focusAreas = [
 export default function AboutPage() {
   return (
     <main className="bg-[#F8FAFC] text-slate-900">
-      <section className="border-b border-slate-200 bg-white py-12 lg:py-20">
+      <section
+        className="border-b border-slate-200 bg-cover bg-center lg:h-100vh py-12 lg:py-20"
+        style={{
+          backgroundImage:
+            "linear-gradient(110deg, rgba(248, 250, 252, 0.96) 0%, rgba(248, 250, 252, 0.88) 45%, rgba(11, 21, 48, 0.5) 100%), url('/images/gemstones/ceylon-blue-sapphire.jpg')",
+        }}
+      >
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <div className="space-y-6 lg:col-span-7">
             <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl">
