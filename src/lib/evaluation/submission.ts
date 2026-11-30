@@ -1,5 +1,5 @@
 import type { GuidanceSnapshot } from "./guidance";
-import { validateEvaluation } from "./engine.ts";
+import { validateEvaluation } from "./engine";
 import type { evaluateMock } from "./engine";
 import type { evaluateApproved, ReferenceQuote } from "./approved-policy";
 import type { EvaluationInput, MockGemstoneRecord, RuleSet } from "./types";

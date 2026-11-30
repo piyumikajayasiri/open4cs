@@ -13,8 +13,14 @@ export default function ClarityStepPage() {
   const router = useRouter();
   const { draft, updateDraft } = useEvaluationDraft();
 
+  const isClarityValid = Boolean(
+    (draft.nakedEye || "Eye-clean") &&
+    (draft.loupe10x || "Very Slight")
+  );
+
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isClarityValid) return;
     router.push("/evaluate/cut");
   };
 

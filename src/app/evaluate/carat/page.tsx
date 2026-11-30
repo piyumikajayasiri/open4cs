@@ -236,7 +236,12 @@ export default function CaratStepPage() {
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-blue-700 shadow-md shadow-blue-500/20 transition cursor-pointer"
+            disabled={!caratNum || caratNum <= 0}
+            className={`inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs sm:text-sm font-bold text-white transition ${
+              caratNum && caratNum > 0
+                ? "bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/20 cursor-pointer"
+                : "bg-slate-300 text-slate-500 cursor-not-allowed shadow-none"
+            }`}
           >
             <span>Continue to Treatment & Origin</span>
             <ArrowRight className="w-3.5 h-3.5" />

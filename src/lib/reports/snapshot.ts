@@ -1,6 +1,6 @@
-import { evaluationDetail, SubmissionError } from "../evaluation/submission.ts";
-import { buildPricingHistory } from "../evaluation/comparison-history.ts";
-import { STATEMENT_CATEGORIES, type StatementCategory } from "../evaluation/guidance.ts";
+import { evaluationDetail, SubmissionError } from "../evaluation/submission";
+import { buildPricingHistory } from "../evaluation/comparison-history";
+import { STATEMENT_CATEGORIES, type StatementCategory } from "../evaluation/guidance";
 export const REPORT_RENDERER_VERSION="report-layout-v1";
 export type ReportType="FULL"|"SUMMARY";
 export interface ReportSection {title:string;paragraphs:string[];rows:[string,string][]}

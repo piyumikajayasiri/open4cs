@@ -38,7 +38,7 @@ export function StatusBadge({ status }: { status: string }) {
 export function PageHeader({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return <header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-bold tracking-tight text-slate-900">{displayText(title)}</h1><p className="mt-1 text-sm text-slate-500">{displayText(description)}</p></div><div className="flex flex-wrap gap-2">{children}</div></header>;
 }
-export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Panel({ children, className = "" }: { children?: ReactNode; className?: string }) {
   return <section className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>{children}</section>;
 }
 export function Notice({ message, error = false }: { message: string; error?: boolean }) {

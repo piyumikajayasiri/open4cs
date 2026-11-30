@@ -1,5 +1,5 @@
-import { MOCK_RULES } from "./mock-rules.ts";
-import type { CatalogueEntry } from "./approved-policy.ts";
+import { MOCK_RULES } from "./mock-rules";
+import type { CatalogueEntry } from "./approved-policy";
 import type { Variety } from "./types";
 export const CATALOGUE_SHAPES = ["OVAL", "ROUND", "CUSHION", "PEAR", "EMERALD"] as const;
 export function normalizeCatalogueEntry(entry: CatalogueEntry): CatalogueEntry {

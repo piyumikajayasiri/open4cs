@@ -1,4 +1,4 @@
-import { validateEvaluation } from "./engine.ts";
+import { validateEvaluation } from "./engine";
 import type { EvaluationInput, RuleSet, Variety } from "./types";
 
 export const EVALUATION_STEPS = ["Gemstone", "Basic Info", "Color", "Clarity", "Cut", "Carat", "Factors", "Review"] as const;

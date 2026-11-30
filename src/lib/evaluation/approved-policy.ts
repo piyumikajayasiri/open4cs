@@ -1,5 +1,5 @@
-import { validateScoringDefinition, validateEvaluation, gradeGemstone, MockDataError } from "./engine.ts";
-import { MOCK_RULES } from "./mock-rules.ts";
+import { validateScoringDefinition, validateEvaluation, gradeGemstone, MockDataError } from "./engine";
+import { MOCK_RULES } from "./mock-rules";
 import type { EvaluationInput, RuleSet, Variety } from "./types";
 
 export type ApprovedDefinition = RuleSet & { dataKind: "REFERENCE"; approval: "PENDING" | "APPROVED"; currency: "USD" | "LKR"; maximumReferenceAgeDays: number };
@@ -58,13 +58,13 @@ export function catalogueEligibility(entry: CatalogueEntry, rule?: RuleReview | 
   if (!rule || rule.variety !== entry.evaluationVariety) return "Awaiting an independently approved rule version.";
   try { requireActiveApproval(rule); } catch { return "Awaiting an independently approved rule version."; }
   if (!entry.supportedShapes?.length || entry.supportedShapes.some((shape) => !SHAPES.includes(shape as typeof SHAPES[number]))) return "Configure supported engine shapes.";
-  if (!entry.supportedHues?.length || entry.supportedHues.some((hue) => !rule.definition.hues.includes(hue as EvaluationInput["color"]["hue"]))) return "Configure hues supported by the approved rule.";
+  if (!entry.supportedHues?.length || entry.supportedHues.some((hue) => !(rule.definition.hues as readonly string[]).includes(hue))) return "Configure hues supported by the approved rule.";
   return null;
 }
 export function requireCatalogueInput(entry: CatalogueEntry, rule: RuleReview, input: EvaluationInput) {
   const reason = catalogueEligibility(entry, rule);
   if (reason) throw new MockDataError(reason);
-  if (String(entry._id) !== input.catalogueId || entry.evaluationVariety !== input.variety || !entry.supportedShapes!.includes(input.shape) || !entry.supportedHues!.includes(input.color.hue))
+  if (String(entry._id) !== input.catalogueId || entry.evaluationVariety !== input.variety || !entry.supportedShapes!.includes(input.shape || "") || !entry.supportedHues!.includes(String(input.color.hue)))
     throw new MockDataError("The selected variety, hue or shape is not enabled in this catalogue entry. Reload the catalogue.");
 }
 export interface ReferenceQuote {
@@ -85,7 +85,7 @@ export function referenceEligibility(record: ReferenceQuote, definition: Approve
     || date > today || today.getTime() - date.getTime() > definition.maximumReferenceAgeDays * 86400000) return "The reference date is future, invalid or outside the approved age limit.";
   if (!record.id || !record.datasetVersion || !record.source?.trim() || !record.description?.trim() || !Number.isFinite(record.totalPrice) || record.totalPrice <= 0 || !record.observations || record.observations.treatment === "UNKNOWN") return "Complete source, observations and price are required.";
   if (record.observations.variety !== definition.variety) return "Reference variety does not match.";
-  const errors = validateEvaluation(record.observations, { [definition.variety]: definition } as Record<Variety, RuleSet>);
+  const errors = validateEvaluation(record.observations, { [definition.variety]: definition } as unknown as Record<Variety, RuleSet>);
   return Object.keys(errors).length ? "Complete supported reference observations are required." : null;
 }
 const round = (value: number) => Math.round(value * 100) / 100;
@@ -94,7 +94,7 @@ export function evaluateApproved(input: EvaluationInput, rule: RuleReview, recor
   requireActiveApproval(rule);
   const definition = rule.definition;
   if (input.variety !== rule.variety) throw new MockDataError("The approved rule does not match the selected variety.");
-  const catalog = { [rule.variety]: definition } as Record<Variety, RuleSet>;
+  const catalog = { [rule.variety]: definition } as unknown as Record<Variety, RuleSet>;
   const graded = gradeGemstone(input, catalog);
   const ids = new Set<string>();
   const eligible = records.filter((record) => {

@@ -96,9 +96,11 @@ export default function ReviewSection({
   const isClarityComplete = Boolean(nakedEye && loupe10x && severity);
   const claritySubtitle = clarityParts.join(" · ");
 
+  const hasTreatment = Boolean(treatmentStatus && treatmentStatus.trim() !== "");
+  const hasOrigin = Boolean(originValue && originValue.trim() !== "");
   const treatOriginParts = [
-    treatmentStatus ? `Treatment: ${treatmentStatus}` : "Treatment: Not entered",
-    originValue ? `Origin: ${originValue} (${originReliability || "Unverified"})` : "Origin: Not entered",
+    hasTreatment ? `Treatment: ${treatmentStatus}` : "Treatment: Not entered",
+    hasOrigin ? `Origin: ${originValue} (${originReliability || "Unverified"})` : "Origin: Not entered",
   ];
   const treatOriginSubtitle = treatOriginParts.join(" · ");
 
@@ -147,12 +149,19 @@ export default function ReviewSection({
       id: "treatment_origin",
       title: "6. Treatment & Geographic Origin",
       subtitle: treatOriginSubtitle,
-      iconType: treatmentStatus && originValue ? "check" : "warning",
+      iconType: hasTreatment && hasOrigin ? "check" : "warning",
       step: 6,
     },
   ];
 
-  const canSubmit = hasCarat && hasDimensions;
+  const canSubmit = Boolean(
+    hasCarat &&
+    hasDimensions &&
+    isColorComplete &&
+    isClarityComplete &&
+    hasTreatment &&
+    hasOrigin
+  );
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -236,7 +245,7 @@ export default function ReviewSection({
               ) : (
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               )}
-              <span>Carat weight recorded ({hasCarat ? `${caratWeight} ct` : "Required"})</span>
+              <span>Carat weight ({hasCarat ? `${caratWeight} ct` : "Required *"})</span>
             </div>
 
             <div className="flex items-center gap-2 text-slate-700">
@@ -245,15 +254,37 @@ export default function ReviewSection({
               ) : (
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               )}
-              <span>Millimeter dimensions ({hasDimensions ? "Valid" : "Required"})</span>
+              <span>Dimensions ({hasDimensions ? `${length}x${width}x${depth} mm` : "Required *"})</span>
             </div>
 
             <div className="flex items-center gap-2 text-slate-700">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Supported natural corundum variety</span>
+              {isColorComplete ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              )}
+              <span>Color grades ({isColorComplete ? `${hue}` : "Required *"})</span>
             </div>
 
-            <div className="flex items-center gap-2 text-slate-500 text-[11px]">
+            <div className="flex items-center gap-2 text-slate-700">
+              {isClarityComplete ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              )}
+              <span>Clarity inspection ({isClarityComplete ? `${nakedEye}` : "Required *"})</span>
+            </div>
+
+            <div className="flex items-center gap-2 text-slate-700">
+              {hasTreatment && hasOrigin ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              )}
+              <span>Treatment &amp; Origin ({hasTreatment && hasOrigin ? `${treatmentStatus}` : "Required *"})</span>
+            </div>
+
+            <div className="flex items-center gap-2 text-slate-500 text-[11px] pt-1">
               <span className="text-blue-600 font-bold">ℹ</span>
               <span>Evidence tag: [{originReliability || "User Entered"}]</span>
             </div>
@@ -265,9 +296,9 @@ export default function ReviewSection({
               type="button"
               onClick={onRunEvaluation}
               disabled={loading || !canSubmit}
-              className={`w-full text-xs sm:text-sm font-bold py-3 rounded-xl shadow-md transition text-center cursor-pointer ${
+              className={`w-full text-xs sm:text-sm font-bold py-3 rounded-xl shadow-md transition text-center ${
                 canSubmit && !loading
-                  ? "bg-[#0B1528] hover:bg-slate-800 text-white shadow-slate-900/10"
+                  ? "bg-[#0B1528] hover:bg-slate-800 text-white shadow-slate-900/10 cursor-pointer"
                   : "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
               }`}
             >
@@ -275,8 +306,8 @@ export default function ReviewSection({
             </button>
 
             {!canSubmit && (
-              <p className="text-[11px] text-amber-700 text-center">
-                Please complete carat weight and dimensions to proceed.
+              <p className="text-[11px] text-amber-700 text-center font-medium">
+                Please complete all required fields marked with * above to proceed.
               </p>
             )}
           </div>

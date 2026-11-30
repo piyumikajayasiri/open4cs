@@ -104,7 +104,7 @@ export function Select({
         disabled,
       }}
     >
-      <div ref={containerRef} className="relative w-full">
+      <div ref={containerRef} className={`relative w-full ${open ? "z-40" : "z-10"}`}>
         {children}
       </div>
     </SelectContext.Provider>
@@ -130,11 +130,11 @@ export function SelectTrigger({ children, className = "", id }: SelectTriggerPro
       aria-controls={id ? `${id}-listbox` : "select-content-listbox"}
       disabled={disabled}
       onClick={() => !disabled && setOpen((prev) => !prev)}
-      className={`flex w-full items-center justify-between rounded-xl border bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 shadow-2xs outline-none transition hover:border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
+      className={`flex w-full items-center justify-between rounded-xl border bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 shadow-2xs outline-none transition hover:border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 cursor-pointer ${
         open ? "border-blue-500 ring-2 ring-blue-100" : "border-slate-200"
       } ${className}`}
     >
-      <div className="flex-1 text-left truncate mr-2">{children}</div>
+      <div className="flex-1 text-left truncate mr-2 text-slate-900">{children}</div>
       <ChevronDown
         className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
           open ? "rotate-180 text-blue-600" : ""
@@ -189,7 +189,7 @@ export interface SelectItemProps {
 export function SelectItem({ value, children, className = "" }: SelectItemProps) {
   const { value: selectedValue, onValueChange, setOpen, setSelectedLabel } =
     useSelectContext();
-  const isSelected = selectedValue === value;
+  const isSelected = selectedValue === value || String(selectedValue).toLowerCase() === String(value).toLowerCase();
 
   useEffect(() => {
     if (isSelected && typeof children === "string") {
@@ -212,15 +212,15 @@ export function SelectItem({ value, children, className = "" }: SelectItemProps)
       role="option"
       aria-selected={isSelected}
       onClick={handleSelect}
-      className={`relative flex w-full cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2 text-xs sm:text-sm outline-none transition hover:bg-slate-100 ${
+      className={`relative flex w-full cursor-pointer select-none items-center justify-between rounded-lg px-3 py-2.5 text-xs sm:text-sm outline-none transition hover:bg-slate-100 ${
         isSelected
           ? "bg-blue-50 text-blue-700 font-semibold"
           : "text-slate-800 font-medium"
       } ${className}`}
     >
-      <span className="truncate">{children}</span>
+      <span className="text-left leading-snug break-words pr-2">{children}</span>
       {isSelected && (
-        <Check className="h-4 w-4 shrink-0 text-blue-600 ml-2" />
+        <Check className="h-4 w-4 shrink-0 text-blue-600" />
       )}
     </div>
   );
@@ -257,8 +257,10 @@ export function ShadcnSelect({
     typeof opt === "string" ? { value: opt, label: opt } : opt
   );
 
-  const selectedOpt = normalizedOptions.find((opt) => opt.value === value);
-  const displayLabel = selectedOpt ? (selectedOpt.label || selectedOpt.value) : "";
+  const selectedOpt = normalizedOptions.find(
+    (opt) => opt.value === value || opt.value.toLowerCase() === (value || "").toLowerCase()
+  );
+  const displayLabel = selectedOpt ? (selectedOpt.label || selectedOpt.value) : (value || "");
 
   return (
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>

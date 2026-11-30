@@ -682,9 +682,11 @@ export async function POST(request: NextRequest) {
         );
       }
     } else {
-      // Atomic specimen creation ensuring ownership and data integrity
+      // Atomic specimen creation ensuring ownership, unique collision-resistant ID, and data integrity
+      const gemstoneCode = "CEY-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
       const createdGemstone = await Gemstone.create({
         userId: session.userId,
+        code: gemstoneCode,
         variety: data.variety,
         caratWeight: Number(data.caratWeight),
         color: data.color,

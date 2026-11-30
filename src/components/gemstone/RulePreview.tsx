@@ -27,7 +27,7 @@ export default function RulePreview({ mode = "preview" }: { mode?: "preview" | "
   const [catalog, setCatalog] = useState<Record<Variety, RuleSet> | null>(null);
   const [recordCount, setRecordCount] = useState(0);
   const [loadError, setLoadError] = useState("");
-  const rules = catalog?.[input.variety];
+  const rules = catalog?.[input.variety as Variety];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,14 +52,14 @@ export default function RulePreview({ mode = "preview" }: { mode?: "preview" | "
     setErrors((previous) => ({ ...previous, [path]: "" }));
   }
 
-  function field(path: string, label: string, value: string | number, options?: readonly string[]) {
+  function field(path: string, label: string, value: string | number | undefined, options?: readonly string[]) {
     const id = `preview-${path}`;
     return <div key={path} className="space-y-2">
       <label id={`${id}-label`} htmlFor={id} className="text-sm font-medium">{label}</label>
-      {options ? <Select value={String(value)} onValueChange={(next) => { if (next !== null) update(path, next); }}>
-        <SelectTrigger id={id} className="h-10 w-full" aria-labelledby={`${id}-label`} aria-invalid={Boolean(errors[path])} aria-describedby={errors[path] ? `${id}-error` : undefined}><SelectValue>{title(String(value))}</SelectValue></SelectTrigger>
+      {options ? <Select value={String(value || "")} onValueChange={(next) => { if (next !== null) update(path, next); }}>
+        <SelectTrigger id={id} className="h-10 w-full" aria-labelledby={`${id}-label`} aria-invalid={Boolean(errors[path])} aria-describedby={errors[path] ? `${id}-error` : undefined}><SelectValue>{title(String(value || ""))}</SelectValue></SelectTrigger>
         <SelectContent>{options.map((option) => <SelectItem key={option} value={option}>{title(option)}</SelectItem>)}</SelectContent>
-      </Select> : <Input id={id} type="number" step={path === "color.tone" ? 1 : "any"} className="h-10" value={Number.isFinite(value) ? value : ""}
+      </Select> : <Input id={id} type="number" step={path === "color.tone" ? 1 : "any"} className="h-10" value={typeof value === "number" && Number.isFinite(value) ? value : ""}
         aria-invalid={Boolean(errors[path])} aria-describedby={errors[path] ? `${id}-error` : undefined}
         onChange={(event) => update(path, event.target.value === "" ? NaN : Number(event.target.value))} />}
       {errors[path] && <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{errors[path]}</p>}
