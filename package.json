@@ -19,6 +19,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.4",
+    "lightningcss": "^1.33.0",
     "lightningcss-win32-x64-msvc": "^1.32.0",
     "lucide-react": "^1.84.0",
     "mongoose": "^9.10.2",
