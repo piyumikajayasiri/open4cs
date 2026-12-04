@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
-import { cookies } from "next/headers";
-
-import { verifySessionToken } from "@/lib/auth/session";
+import { getCurrentSession } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import { evaluateGemstone } from "@/lib/evaluation/evaluateGemstone";
 import type { EvaluationInput, InformationReliability } from "@/lib/evaluation/evaluationInput";
@@ -39,29 +37,10 @@ const SUPPORTED_INFORMATION_RELIABILITY = [
 
 export async function POST(request: NextRequest) {
   try {
-    let sessionToken: string | undefined;
-    try {
-      const cookieStore = await cookies();
-      sessionToken = cookieStore.get("session")?.value;
-    } catch {
-      sessionToken = request.cookies.get("session")?.value;
-    }
-    if (!sessionToken) {
-      sessionToken = request.cookies.get("session")?.value;
-    }
-
-    if (!sessionToken) {
-      return Response.json(
-        { error: "Authentication required." },
-        { status: 401 }
-      );
-    }
-
-    const session = await verifySessionToken(sessionToken);
-
+    const session = await getCurrentSession(request);
     if (!session) {
       return Response.json(
-        { error: "Invalid or expired session." },
+        { error: "Authentication required." },
         { status: 401 }
       );
     }
@@ -796,29 +775,10 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    let sessionToken: string | undefined;
-    try {
-      const cookieStore = await cookies();
-      sessionToken = cookieStore.get("session")?.value;
-    } catch {
-      sessionToken = request?.cookies.get("session")?.value;
-    }
-    if (!sessionToken && request) {
-      sessionToken = request.cookies.get("session")?.value;
-    }
-
-    if (!sessionToken) {
-      return Response.json(
-        { error: "Authentication required." },
-        { status: 401 }
-      );
-    }
-
-    const session = await verifySessionToken(sessionToken);
-
+    const session = await getCurrentSession(request);
     if (!session) {
       return Response.json(
-        { error: "Invalid or expired session." },
+        { error: "Authentication required." },
         { status: 401 }
       );
     }

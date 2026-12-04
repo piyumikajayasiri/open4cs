@@ -129,6 +129,7 @@ export default function EvaluationCompleteDashboard({
   onCompare,
   onSave,
 }: EvaluationCompleteDashboardProps) {
+  const suggestionYear = evaluationDate.match(/\b\d{4}\b/)?.[0] || "Year unavailable";
   const [isSaved, setIsSaved] = useState(false);
   const handleSaveClick = () => {
     setIsSaved(true);
@@ -465,6 +466,9 @@ export default function EvaluationCompleteDashboard({
                     </p>
                     <p className="text-xs text-slate-500 font-medium mt-1">
                       LKR {pricePerCarat} per carat
+                    </p>
+                    <p className="mt-2 text-xs font-semibold text-teal-800">
+                      Price suggested in {suggestionYear}
                     </p>
                   </div>
                 )}

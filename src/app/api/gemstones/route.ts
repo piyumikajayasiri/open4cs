@@ -1,34 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifySessionToken } from "@/lib/auth/session";
+import { getCurrentSession } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import Gemstone from "@/models/Gemstone";
 import User from "@/models/User";
 
 export async function POST(request: NextRequest) {
   try {
-    let sessionToken: string | undefined;
-    try {
-      const cookieStore = await cookies();
-      sessionToken = cookieStore.get("session")?.value;
-    } catch {
-      sessionToken = request.cookies.get("session")?.value;
-    }
-    if (!sessionToken) {
-      sessionToken = request.cookies.get("session")?.value;
-    }
-
-    if (!sessionToken) {
-      return NextResponse.json(
-        { success: false, message: "Authentication required to register gemstone specimens." },
-        { status: 401 }
-      );
-    }
-
-    const session = await verifySessionToken(sessionToken);
+    const session = await getCurrentSession(request);
     if (!session) {
       return NextResponse.json(
-        { success: false, message: "Invalid or expired session." },
+        { success: false, message: "Authentication required to register gemstone specimens." },
         { status: 401 }
       );
     }

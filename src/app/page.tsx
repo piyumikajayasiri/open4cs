@@ -6,19 +6,21 @@ export default function Home() {
   return (
     <main className="bg-[#F8FAFC] text-slate-900 selection:bg-blue-100 selection:text-blue-900">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+      <section className="home-hero relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden border-b border-blue-100 bg-[linear-gradient(135deg,#f8fbff_0%,#fff_48%,#eef5ff_100%)] py-10 sm:py-12 lg:py-14">
+        <div className="pointer-events-none absolute -right-32 -top-36 h-[32rem] w-[32rem] rounded-full bg-blue-200/35 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-52 -left-32 h-[30rem] w-[30rem] rounded-full bg-cyan-100/60 blur-3xl" aria-hidden="true" />
+        <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left Column: Value Proposition & Dynamic CTA */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700 border border-blue-100">
+            <div className="hero-copy space-y-6 lg:col-span-7">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-blue-700 shadow-sm backdrop-blur">
                 <span className="h-2 w-2 rounded-full bg-blue-600 animate-pulse"></span>
                 Objective 4Cs Evaluation • Evidence-Based Valuation • Sri Lankan Corundum
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.15]">
-                Evaluate Your Gemstone. <br />
-                <span className="text-blue-600">Understand Its True Market Value.</span>
+              <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.8rem]">
+                Evaluate your gemstone.
+                <span className="mt-2 block bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 bg-clip-text text-transparent">Understand its market value.</span>
               </h1>
 
               <p className="max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
@@ -28,7 +30,7 @@ export default function Home() {
               {/* Dynamic CTA that respects auth state and existing draft resumption */}
               <StartEvaluationCTA variant="hero" />
 
-              <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-500 pt-4 border-t border-slate-100">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-200/80 pt-4 text-xs font-medium text-slate-600">
                 <div className="flex items-center gap-1.5">
                   <svg className="h-4 w-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -51,8 +53,8 @@ export default function Home() {
             </div>
 
             {/* Right Column: Interactive Specimen Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="group relative rounded-2xl border border-slate-200 bg-white p-5 shadow-xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-0.5">
+            <div className="hero-visual lg:col-span-5">
+              <div className="group relative rounded-[1.75rem] border border-white/80 bg-white/85 p-4 shadow-[0_28px_80px_-30px_rgba(30,64,175,0.38)] backdrop-blur transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_34px_90px_-30px_rgba(30,64,175,0.48)] sm:p-5">
                 {/* Header Badge */}
                 <div className="flex items-center justify-between text-xs pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2">
@@ -363,7 +365,48 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. SUPPORTING INFORMATION & EVIDENCE HIGHLIGHTS */}
+      {/* 4. GEMSTONE VIDEO SHOWCASE */}
+      <section className="border-b border-slate-200 bg-gradient-to-b from-white to-blue-50/60 py-16 sm:py-20 lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+          <div className="overflow-hidden rounded-[1.75rem] border border-blue-100 bg-slate-950 p-2 shadow-[0_28px_80px_-36px_rgba(30,64,175,0.5)]">
+            <div className="aspect-video overflow-hidden rounded-2xl bg-slate-900">
+              <iframe
+                className="h-full w-full"
+                src="https://www.youtube-nocookie.com/embed/KpZ4VQ9cExw?rel=0"
+                title="Gemstone faceting: the cutting of a sapphire"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </div>
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide text-blue-700 shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-cyan-500" aria-hidden="true" /> See the craft behind the cut
+            </span>
+            <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              Every facet tells part of the story.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-slate-600">
+              Watch a sapphire take shape through the faceting process. Open 4Cs helps record the finished stone’s color, clarity, cut, and carat details in one guided evaluation.
+            </p>
+            <a
+              href="https://www.youtube.com/watch?v=KpZ4VQ9cExw"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:gap-3 hover:text-blue-900"
+            >
+              Watch on YouTube
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. SUPPORTING INFORMATION & EVIDENCE HIGHLIGHTS */}
       <section className="py-16 sm:py-20 bg-[#F8FAFC]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-3">
@@ -406,7 +449,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. FINAL CALL TO ACTION */}
+      {/* 6. FINAL CALL TO ACTION */}
       <section id="evaluation" className="scroll-mt-20 border-t border-slate-200 bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-radial from-slate-900 to-[#0A1128] text-white p-8 sm:p-12 shadow-2xl border border-slate-800 text-center space-y-6">

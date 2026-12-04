@@ -1,40 +1,43 @@
+import { getToken } from "next-auth/jwt";
 import { NextResponse, type NextRequest } from "next/server";
-import { jwtVerify } from "jose";
+import { verifySessionToken } from "@/lib/auth/session";
 
-function getSecretKey(): Uint8Array {
-  const secret = process.env.SESSION_SECRET || "open4cs-local-dev-session-secret-key-32chars-min";
-  return new TextEncoder().encode(secret);
+type RouteIdentity = { userId: string; role: string | null };
+
+async function getRouteIdentity(request: NextRequest): Promise<RouteIdentity | null> {
+  // The custom session is retained for older API clients, but it must always
+  // be a valid signed token. Never trust cookie presence by itself.
+  const appSession = request.cookies.get("session")?.value;
+  if (appSession) {
+    const payload = await verifySessionToken(appSession);
+    if (payload) return { userId: payload.userId, role: payload.role };
+  }
+
+  // Auth.js credentials sessions are encrypted JWTs. getToken decrypts and
+  // validates them using AUTH_SECRET/NEXTAUTH_SECRET before accepting them.
+  try {
+    const token = await getToken({ req: request });
+    const userId = typeof token?.userId === "string"
+      ? token.userId
+      : typeof token?.sub === "string"
+        ? token.sub
+        : null;
+    if (userId) {
+      return {
+        userId,
+        role: typeof token?.role === "string" ? token.role : null,
+      };
+    }
+  } catch {
+    // Missing or invalid Auth.js credentials are treated as unauthenticated.
+  }
+
+  return null;
 }
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-
-  const sessionCookie = request.cookies.get("session")?.value;
-  const nextAuthCookie =
-    request.cookies.get("authjs.session-token")?.value ||
-    request.cookies.get("__Secure-authjs.session-token")?.value ||
-    request.cookies.get("next-auth.session-token")?.value ||
-    request.cookies.get("__Secure-next-auth.session-token")?.value;
-
-  let isLoggedIn = false;
-  let userRole: string | null = null;
-
-  if (sessionCookie) {
-    try {
-      const { payload } = await jwtVerify(sessionCookie, getSecretKey());
-      if (payload && payload.userId) {
-        isLoggedIn = true;
-        userRole = (payload.role as string) || "USER";
-      }
-    } catch {
-      // invalid or expired session token
-    }
-  }
-
-  // Fallback to NextAuth cookie presence if application session cookie not set
-  if (!isLoggedIn && nextAuthCookie) {
-    isLoggedIn = true;
-  }
+  const identity = await getRouteIdentity(request);
 
   const isAuthPage = pathname === "/login" || pathname === "/register";
   const isAdminRoute = pathname.startsWith("/admin");
@@ -48,25 +51,30 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/reports") ||
     isAdminRoute;
 
-  // 1. Not logged in -> redirect to login with safe callbackUrl
-  if (!isLoggedIn && isProtectedRoute) {
+  if (!identity && isProtectedRoute) {
     const loginUrl = new URL("/login", request.url);
-    const destination = pathname + search;
-    loginUrl.searchParams.set("callbackUrl", destination);
+    loginUrl.searchParams.set("callbackUrl", pathname + search);
     return NextResponse.redirect(loginUrl);
   }
 
-  // 2. Already logged in and visiting login/register -> redirect to dashboard
-  if (isLoggedIn && isAuthPage) {
-    if (userRole === "CAGS_ADMIN" || userRole === "ADMIN") {
-      return NextResponse.redirect(new URL("/admin/dashboard", request.url));
-    }
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (identity && isAuthPage) {
+    return NextResponse.redirect(
+      new URL(
+        identity.role === "CAGS_ADMIN" || identity.role === "ADMIN"
+          ? "/admin/dashboard"
+          : "/dashboard",
+        request.url,
+      ),
+    );
   }
 
-  // 3. Logged in as non-admin visiting admin -> redirect to dashboard
-  if (isAdminRoute && isLoggedIn && userRole && userRole !== "CAGS_ADMIN" && userRole !== "ADMIN") {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (
+    isAdminRoute &&
+    identity &&
+    identity.role !== "CAGS_ADMIN" &&
+    identity.role !== "ADMIN"
+  ) {
+    return NextResponse.redirect(new URL("/dashboard?error=admin_required", request.url));
   }
 
   return NextResponse.next();

@@ -1,28 +1,42 @@
-import { cookies } from "next/headers";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST() {
-  try {
-    const cookieStore = await cookies();
+const AUTH_SESSION_COOKIES = [
+  "authjs.session-token",
+  "__Secure-authjs.session-token",
+  "next-auth.session-token",
+  "__Secure-next-auth.session-token",
+];
 
-    cookieStore.set("session", "", {
+export async function POST(request: NextRequest) {
+  // Require same-origin requests so a third-party site cannot sign users out
+  // by posting to this endpoint.
+  const origin = request.headers.get("origin");
+  if (origin && origin !== request.nextUrl.origin) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
+  const response = NextResponse.json({ message: "Logout successful." });
+  const cookieNames = new Set(["session", ...AUTH_SESSION_COOKIES]);
+
+  // Auth.js may split a large session cookie into numbered chunks.
+  for (const cookie of request.cookies.getAll()) {
+    if (
+      cookie.name === "session" ||
+      AUTH_SESSION_COOKIES.some((name) => cookie.name === name || cookie.name.startsWith(`${name}.`))
+    ) {
+      cookieNames.add(cookie.name);
+    }
+  }
+
+  for (const name of cookieNames) {
+    response.cookies.set(name, "", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
       maxAge: 0,
     });
-
-    return Response.json({
-      message: "Logout successful.",
-    });
-  } catch (error) {
-    console.error("Logout failed:", error);
-
-    return Response.json(
-      {
-        error: "Logout failed.",
-      },
-      { status: 500 }
-    );
   }
+
+  return response;
 }

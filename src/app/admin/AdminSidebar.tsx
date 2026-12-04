@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   Clock3,
   Gem,
@@ -55,6 +57,25 @@ const navigation = [
 ];
 
 export default function AdminSidebar({ pathname, user }: AdminSidebarProps) {
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (response.ok) {
+        router.replace("/login");
+        router.refresh();
+      } else {
+        setLoggingOut(false);
+      }
+    } catch {
+      setLoggingOut(false);
+    }
+  }
+
   function isActive(href: string) {
     if (href === "/admin" || href === "/admin/dashboard") {
       return pathname === "/admin" || pathname === "/admin/dashboard";
@@ -153,15 +174,15 @@ export default function AdminSidebar({ pathname, user }: AdminSidebarProps) {
             </div>
           </div>
 
-          <form action="/api/auth/signout" method="POST">
-            <button
-              type="submit"
+          <button
+              type="button"
               title="Sign out"
+              onClick={handleLogout}
+              disabled={loggingOut}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
-            </button>
-          </form>
+          </button>
         </div>
       </div>
     </aside>
