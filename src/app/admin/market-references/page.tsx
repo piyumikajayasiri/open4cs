@@ -1,5 +1,5 @@
 import { displayText } from "@/lib/display-text";
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/auth/currentUser";
 import { redirect } from "next/navigation";
 import { connectDB } from "@/lib/mongodb";
 import MarketReference from "@/models/MarketReference";
@@ -13,9 +13,9 @@ function weightLabel(weight: { kind: string; value?: number; lower?: number; upp
   return `${weight.kind === "APPROXIMATE_VALUE" ? "Around " : ""}${weight.value} ct`;
 }
 export default async function MarketReferencesPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
-  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (user.role !== "CAGS_ADMIN") redirect("/dashboard?error=admin_required");
   await connectDB();
   const records = await MarketReference.find().sort({ datasetVersion: 1, recordId: 1 }).limit(500).lean();
   const total = await MarketReference.countDocuments();

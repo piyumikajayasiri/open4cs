@@ -15,6 +15,7 @@ export default function RegisterPage() {
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
 
   // Dynamic Password Strength Calculator
@@ -39,6 +40,7 @@ export default function RegisterPage() {
 
     setMessage("");
     setError("");
+    setEmailError("");
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
@@ -55,7 +57,7 @@ export default function RegisterPage() {
         },
         body: JSON.stringify({
           name,
-          email,
+          email: email.trim().toLowerCase(),
           password,
           category,
         }),
@@ -64,7 +66,11 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error ?? "Registration failed.");
+        const errorMessage = data.error ?? "Registration failed.";
+        if (data.code === "EMAIL_ALREADY_REGISTERED" || response.status === 409) {
+          setEmailError(errorMessage);
+        }
+        setError(errorMessage);
         return;
       }
 
@@ -157,11 +163,22 @@ export default function RegisterPage() {
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailError("");
+                setError("");
+              }}
               placeholder="amaya@uni.lk"
               required
-              className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400"
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? "email-error" : undefined}
+              className={`w-full rounded-xl border px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400 ${emailError ? "border-red-400" : "border-slate-300"}`}
             />
+            {emailError && (
+              <p id="email-error" className="mt-1.5 text-xs text-red-700" role="alert">
+                {emailError} <Link href="/login" className="font-semibold underline">Log in</Link>
+              </p>
+            )}
           </div>
 
           {/* Password & Confirm Password Grid */}

@@ -131,6 +131,7 @@ export default function SuggestedB2BPriceView({
 }: SuggestedB2BPriceViewProps) {
   const [isExplanationOpen, setIsExplanationOpen] = useState(false);
   const [isEvidenceListOpen, setIsEvidenceListOpen] = useState(false);
+  const suggestionYear = snapshotDate.match(/\b\d{4}\b/)?.[0] || "Year unavailable";
 
   const isUnavailable = priceRangeMin === "Unavailable" || finalRangeText.includes("Unavailable");
   const isRetailAsking =
@@ -226,6 +227,9 @@ export default function SuggestedB2BPriceView({
               </span>
               <span className="inline-block rounded-full bg-slate-800/80 border border-slate-700/60 px-3 py-1.5 text-xs font-medium text-slate-300">
                 Data Dispersion Range: ±{dispersion}%
+              </span>
+              <span className="inline-block rounded-full bg-emerald-900/60 border border-emerald-700/60 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+                Price suggested in {suggestionYear}
               </span>
             </div>
 

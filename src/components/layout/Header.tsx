@@ -55,7 +55,8 @@ export default function Header() {
 
   async function handleLogout() {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) return;
       setUser(null);
       setMenuOpen(false);
       router.push("/");

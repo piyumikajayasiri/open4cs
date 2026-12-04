@@ -762,11 +762,13 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
       snapshot?.activeEstimateState === "INDICATIVE_RETAIL_ASKING";
 
     const isRealMarket = report.priceSuggestion.isRealMarketData === true || isRetailAsking;
-    const marketHeader = isRetailAsking
+    const marketHeaderBase = isRetailAsking
       ? "INDICATIVE RETAIL ASKING PRICE (INDIAN RETAIL MARKET, CONVERTED TO LKR)"
       : isRealMarket
       ? "INDICATIVE WHOLESALE MARKET RANGE (VERIFIED COMPLETED SALES)"
       : "ILLUSTRATIVE PRICE RANGE (DEMONSTRATION / ACADEMIC DATA)";
+    const suggestionYear = String(report.evaluationDate || report.generatedAt).match(/\b\d{4}\b/)?.[0] || "year unavailable";
+    const marketHeader = fitText(`${marketHeaderBase} · PRICE SUGGESTED IN ${suggestionYear}`, contentWidth - 32, 7.8, boldFont);
 
     page2.drawText(marketHeader, {
       x: margin + 16,

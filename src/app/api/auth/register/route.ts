@@ -53,8 +53,8 @@ export async function POST(request: Request) {
     if (existingUser) {
       return Response.json(
         {
-          error:
-            "An account with this email already exists.",
+          code: "EMAIL_ALREADY_REGISTERED",
+          error: "This email is already registered. Please log in or use a different email.",
         },
         { status: 409 }
       );
@@ -84,6 +84,27 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    // The unique MongoDB index is the final guard against simultaneous
+    // registrations using the same normalized email address.
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === 11000 &&
+      "keyPattern" in error &&
+      error.keyPattern &&
+      typeof error.keyPattern === "object" &&
+      "email" in error.keyPattern
+    ) {
+      return Response.json(
+        {
+          code: "EMAIL_ALREADY_REGISTERED",
+          error: "This email is already registered. Please log in or use a different email.",
+        },
+        { status: 409 }
+      );
+    }
+
     console.error("Registration failed:", error);
 
     return Response.json(

@@ -27,7 +27,7 @@ export async function getCurrentUser(req?: NextRequest) {
         await connectToDatabase();
         const user = await User.findById(session.userId);
 
-        if (user && user.isActive && user.status !== "SUSPENDED") {
+        if (user && user.isActive !== false && user.status !== "SUSPENDED") {
           return {
             id: user._id.toString(),
             name: user.name,
@@ -67,6 +67,12 @@ export async function getCurrentUser(req?: NextRequest) {
   }
 
   return null;
+}
+
+/** Resolve either supported signed session format to the app's stable identity shape. */
+export async function getCurrentSession(req?: NextRequest) {
+  const user = await getCurrentUser(req);
+  return user ? { userId: user.id, role: user.role } : null;
 }
 
 export async function getCurrentAdmin() {
