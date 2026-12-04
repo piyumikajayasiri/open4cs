@@ -43,3 +43,7 @@ next-env.d.ts
 # archives
 *.zip
 !.env.example
+
+# python
+__pycache__/
+*.pyc

@@ -8,6 +8,8 @@ export interface IGemstone extends Document {
   name?: string;
   species?: string;
   supportedShapes?: string[];
+  supportedHues?: string[];
+  evaluationVariety?: string;
   supportedOrigin?: string;
   description?: string;
   status?: GemstoneStatus | string;
@@ -174,6 +176,7 @@ const gemstoneSchema = new Schema<IGemstone>(
 );
 
 gemstoneSchema.index({ userId: 1, createdAt: -1 });
+gemstoneSchema.index({ code: 1 }, { unique: true, sparse: true });
 
 const Gemstone: Model<IGemstone> =
   mongoose.models.Gemstone ||

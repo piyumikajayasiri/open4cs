@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/auth/currentUser";
 import { evaluateMock, EvaluationValidationError, MockDataError, validateEvaluation } from "@/lib/evaluation/engine";
 import { loadMockData } from "@/lib/evaluation/load-mock-data";
 
 export async function GET() {
-  if (!(await auth())?.user?.id) return NextResponse.json({ message: "Sign in to preview evaluation rules." }, { status: 401 });
+  if (!(await getCurrentUser())?.id) return NextResponse.json({ message: "Sign in to preview evaluation rules." }, { status: 401 });
   try {
     const { records, rules } = await loadMockData();
     return NextResponse.json({ rules, recordCount: records.length });
@@ -14,8 +14,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ message: "Sign in to preview an evaluation." }, { status: 401 });
+  if (!(await getCurrentUser())?.id) return NextResponse.json({ message: "Sign in to preview an evaluation." }, { status: 401 });
   let input: unknown;
   try { input = await request.json(); } catch {
     return NextResponse.json({ message: "Invalid JSON request body." }, { status: 400 });

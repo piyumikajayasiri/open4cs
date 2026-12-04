@@ -60,7 +60,7 @@ export default function Footer() {
 
         {/* Copyright */}
         <p className="text-xs text-slate-400">
-          © 2026 Open 4Cs + CAGS
+          © 2026 Open 4Cs · Gemstone Evaluation &amp; Pricing System
         </p>
       </div>
     </footer>

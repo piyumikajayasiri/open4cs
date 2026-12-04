@@ -1,5 +1,5 @@
 import type { EvaluationInput } from "../evaluation/types";
-import { validateEvaluation } from "../evaluation/engine.ts";
+import { validateEvaluation } from "../evaluation/engine";
 
 export type Dataset = "MOCK" | "REFERENCE";
 export interface ManagedRecord {

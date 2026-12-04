@@ -173,15 +173,22 @@ export default function BasicInformation({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {GEMSTONE_VARIETIES.map((item) => {
             const isSelected = selectedVarietyObj.id === item.id;
+            const isSupported = item.isSupported;
 
             return (
               <div
                 key={item.id}
-                onClick={() => onVarietyChange(item.name)}
-                className={`group relative rounded-2xl overflow-hidden cursor-pointer bg-white border transition duration-150 flex flex-col justify-between ${
-                  isSelected
-                    ? "border-2 border-blue-600 ring-4 ring-blue-500/10 shadow-md"
-                    : "border-slate-200/90 hover:border-slate-300 hover:shadow-2xs"
+                onClick={() => {
+                  if (!isSupported) return;
+                  onVarietyChange(item.name);
+                }}
+                aria-disabled={!isSupported}
+                className={`relative rounded-2xl overflow-hidden flex flex-col justify-between transition duration-150 ${
+                  !isSupported
+                    ? "cursor-not-allowed bg-slate-100/80 border border-slate-200 opacity-60 select-none"
+                    : isSelected
+                    ? "cursor-pointer border-2 border-blue-600 ring-4 ring-blue-500/10 shadow-md bg-white"
+                    : "cursor-pointer border border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-2xs group"
                 }`}
               >
                 {/* Thumbnail */}
@@ -189,19 +196,19 @@ export default function BasicInformation({
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    className={`w-full h-full object-cover transition duration-300 ${isSupported ? "group-hover:scale-105" : "grayscale-50"}`}
                   />
 
                   {/* Badges Top */}
                   <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between">
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs ${
-                        item.isSupported
+                        isSupported
                           ? "bg-emerald-600 text-white"
-                          : "bg-slate-900/80 text-slate-200 backdrop-blur-xs"
+                          : "bg-slate-900/90 text-amber-300 border border-amber-400/30 backdrop-blur-xs"
                       }`}
                     >
-                      {item.isSupported ? "Supported" : "In Development"}
+                      {isSupported ? "Supported" : "Coming soon"}
                     </span>
 
                     {isSelected && (
@@ -214,11 +221,18 @@ export default function BasicInformation({
 
                 {/* Info Footer */}
                 <div className="p-3.5 space-y-1">
-                  <h3 className="font-bold text-slate-900 text-xs sm:text-sm">
-                    {item.name}
-                  </h3>
+                  <div className="flex items-center justify-between gap-1">
+                    <h3 className={`font-bold text-xs sm:text-sm ${isSupported ? "text-slate-900" : "text-slate-500"}`}>
+                      {item.name}
+                    </h3>
+                    {!isSupported && (
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                        In Dev
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[11px] text-slate-400 leading-snug line-clamp-2">
-                    {item.subtext}
+                    {isSupported ? item.subtext : "CAGS evaluation & pricing rules in development. Not available for new evaluations."}
                   </p>
                 </div>
               </div>

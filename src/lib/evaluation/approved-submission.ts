@@ -1,5 +1,5 @@
-import { canonicalInput } from "./submission.ts";
-import { requireActiveApproval, requireCatalogueInput, referenceEligibility, type RuleReview, type CatalogueEntry, type ReferenceQuote, type evaluateApproved } from "./approved-policy.ts";
+import { canonicalInput } from "./submission";
+import { requireActiveApproval, requireCatalogueInput, referenceEligibility, type RuleReview, type CatalogueEntry, type ReferenceQuote, type evaluateApproved } from "./approved-policy";
 import type { EvaluationInput } from "./types";
 export function snapshotApprovedEvaluation(input: EvaluationInput, result: ReturnType<typeof evaluateApproved>, rule: RuleReview, records: readonly ReferenceQuote[], catalogue: CatalogueEntry, now = new Date()) {
   requireActiveApproval(rule); requireCatalogueInput(catalogue,rule,input);

@@ -80,11 +80,13 @@ export default function DashboardPage() {
 
   async function handleLogout() {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (response.ok) {
+        router.replace("/login");
+        router.refresh();
+      }
     } catch {
-      router.push("/login");
+      // Keep the current session visible if the server could not clear it.
     }
   }
 

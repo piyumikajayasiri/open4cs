@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import mongoose from "mongoose";
 
-import { verifySessionToken } from "@/lib/auth/session";
+import { getCurrentSession } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import Evaluation from "@/models/Evaluation";
 import Gemstone from "@/models/Gemstone";
@@ -22,29 +21,10 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    let sessionToken: string | undefined;
-    try {
-      const cookieStore = await cookies();
-      sessionToken = cookieStore.get("session")?.value;
-    } catch {
-      sessionToken = request.cookies.get("session")?.value;
-    }
-    if (!sessionToken) {
-      sessionToken = request.cookies.get("session")?.value;
-    }
-
-    if (!sessionToken) {
-      return NextResponse.json(
-        { error: "Authentication required." },
-        { status: 401 }
-      );
-    }
-
-    const session = await verifySessionToken(sessionToken);
-
+    const session = await getCurrentSession(request);
     if (!session) {
       return NextResponse.json(
-        { error: "Invalid or expired session." },
+        { error: "Authentication required." },
         { status: 401 }
       );
     }
@@ -172,7 +152,13 @@ export async function GET(
         priceRangeUsd: priceSuggestion?.priceRangeUsd ?? null,
         priceRangePerCaratLkr: priceSuggestion?.priceRangePerCaratLkr ?? null,
         evidenceBasis: priceSuggestion?.evidenceBasis || (priceSuggestion?.status === "COMPLETED" ? "Wholesale Completed Sales" : "None"),
+        sourceMarket: priceSuggestion?.sourceMarket ?? (priceSuggestion?.pricingSnapshot as { sourceMarket?: string })?.sourceMarket ?? null,
+        marketBasis: priceSuggestion?.marketBasis ?? (priceSuggestion?.pricingSnapshot as { marketBasis?: string })?.marketBasis ?? null,
+        activeEstimateState: priceSuggestion?.activeEstimateState ?? (priceSuggestion?.pricingSnapshot as { activeEstimateState?: string })?.activeEstimateState ?? null,
+        basisExplanation: priceSuggestion?.basisExplanation ?? (priceSuggestion?.pricingSnapshot as { basisExplanation?: string })?.basisExplanation ?? null,
+        evidenceGapMessage: priceSuggestion?.evidenceGapMessage || evaluation.referenceDataSufficiency?.evidenceGapMessage || priceSuggestion?.reason || "",
         comparablesCount: priceSuggestion?.comparablesUsedCount ?? 0,
+        contributingComparables: ((priceSuggestion?.pricingSnapshot as { contributingComparables?: unknown[] })?.contributingComparables || (priceSuggestion as { contributingComparables?: unknown[] })?.contributingComparables || []) as any,
         pricingSnapshot: priceSuggestion?.pricingSnapshot ?? null,
         exchangeRate: evaluation.exchangeRate || priceSuggestion?.exchangeRate || null,
         isRealMarketData: priceSuggestion?.evidenceBasis ? priceSuggestion.evidenceBasis !== "Demonstration Data" : true,

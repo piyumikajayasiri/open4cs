@@ -1,11 +1,21 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function LoginPage() {
+function safeRedirectPath(target: string | null): string {
+  if (!target) return "/dashboard";
+  // Safe relative paths only (starts with a single slash, not protocol-relative or backslash)
+  if (target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")) {
+    return target;
+  }
+  return "/dashboard";
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,8 +51,10 @@ export default function LoginPage() {
         return;
       }
 
-      // Successful login -> Redirect to dashboard
-      router.push("/dashboard");
+      // Safe return destination
+      const callback = searchParams.get("callbackUrl") || searchParams.get("returnUrl") || searchParams.get("redirect");
+      const destination = safeRedirectPath(callback);
+      router.push(destination);
       router.refresh();
     } catch {
       setError("An error occurred during login. Please try again.");
@@ -257,5 +269,13 @@ export default function LoginPage() {
 
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-slate-400">Loading sign in...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

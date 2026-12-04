@@ -19,7 +19,7 @@ export interface GuidanceSnapshot {
   statements: Record<StatementCategory, PersonalisedStatement>;
   disclaimer: string; methodology: string;
 }
-const words = (value: string) => value.toLowerCase().replaceAll("_", " ");
+const words = (value?: string | null) => (value || "").toLowerCase().replaceAll("_", " ");
 const disclaimer = "This is an estimated decision-support result, not a laboratory valuation, gemstone certification, authentication, legally binding valuation or guaranteed selling price.";
 export function buildGuidance(input: EvaluationInput, result: EngineResult, rule: RuleSet, userCategory: string, catalogueName?: string): GuidanceSnapshot {
   if (rule.version !== result.ruleVersion || rule.variety !== input.variety || result.variety !== input.variety) throw new Error("Guidance must use the saved evaluation's rules and observations.");
@@ -49,7 +49,8 @@ export function buildGuidance(input: EvaluationInput, result: EngineResult, rule
       STUDENT:"Review the observations with an instructor; record inclusion type and location separately.",TRADER:"Seek professional clarification before making clarity or durability assurances.",GEMOLOGIST:"Assess inclusion type, location and potential durability implications directly.",PROFESSIONAL:"Obtain qualified assessment where inclusion observations affect the intended use."});
   const denominator = input.shape === "ROUND" ? (input.cut.length+input.cut.width)/2 : input.cut.width;
   const rawDepth = input.cut.depth/denominator*100;
-  const [minimum,maximum] = rule.depthRanges[input.shape];
+  const shapeKey = (input.shape as string) || "OVAL";
+  const [minimum,maximum] = rule.depthRanges[shapeKey] || [55, 75];
   const depthOutside = rawDepth < minimum-1e-9 || rawDepth > maximum+1e-9;
   const cutConcerns = ["windowing","extinction","bulging"] as const;
   if (depthOutside || cutConcerns.some((key)=>input.cut[key] !== "NONE"))

@@ -1,12 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { ClientSession } from "mongoose";
 import { Types } from "mongoose";
-import Evaluation from "../../models/Evaluation.ts";
-import { buildGuidance } from "./guidance.ts";
-import { evaluateMock } from "./engine.ts";
-import { snapshotApprovedEvaluation } from "./approved-submission.ts";
+import Evaluation from "../../models/Evaluation";
+import { buildGuidance } from "./guidance";
+import { evaluateMock } from "./engine";
+import { snapshotApprovedEvaluation } from "./approved-submission";
+import type { CatalogueEntry } from "./approved-policy";
 import type { loadApprovedEvaluation } from "./approved-data";
-import { canonicalInput, ownedEvaluationFilter, snapshotEvaluation, sriLankanMonthStart } from "./submission.ts";
+import { canonicalInput, ownedEvaluationFilter, snapshotEvaluation, sriLankanMonthStart } from "./submission";
 import type { EvaluationInput, MockGemstoneRecord, RuleSet, Variety } from "./types";
 
 export class SubmissionConflict extends Error {}
@@ -24,9 +25,9 @@ export async function persistEvaluation({ userId, userCategory, submissionKey, i
   if (existing) return { document: existing, replayed: true };
   if (!approved && (!records || !rules)) throw new Error("Evaluation evidence is required.");
   const result = approved?.result || evaluateMock(input, records!, rules!);
-  const snapshot = approved ? snapshotApprovedEvaluation(input, approved.result, approved.rule, approved.records, approved.catalogueSnapshot)
-    : snapshotEvaluation(input, result, rules![input.variety], records!);
-  const guidanceSnapshot = buildGuidance(input, result, approved?.rule.definition || rules![input.variety], userCategory, approved?.catalogueSnapshot.name);
+  const snapshot = approved ? snapshotApprovedEvaluation(input, approved.result, approved.rule, approved.records, approved.catalogueSnapshot as unknown as CatalogueEntry)
+    : snapshotEvaluation(input, result, rules![input.variety as Variety], records!);
+  const guidanceSnapshot = buildGuidance(input, result, approved?.rule.definition || rules![input.variety as Variety], userCategory, approved?.catalogueSnapshot.name);
   const [saved] = await Evaluation.create([{ ...snapshot, guidanceSnapshot, userId: ownedEvaluationFilter(userId).userId, userCategory,
     submissionKey, inputHash: hashInput(input), evaluationId: `EVAL-${randomUUID()}` }], { session });
   return { document: saved.toObject(), replayed: false };

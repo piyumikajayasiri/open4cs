@@ -1,6 +1,6 @@
-import { evaluationDetail, SubmissionError } from "./submission.ts";
-import { referenceEligibility, type ApprovedDefinition, type ReferenceQuote } from "./approved-policy.ts";
-import { validateEvaluation } from "./engine.ts";
+import { evaluationDetail, SubmissionError } from "./submission";
+import { referenceEligibility, type ApprovedDefinition, type ReferenceQuote } from "./approved-policy";
+import { validateEvaluation } from "./engine";
 import type { RuleSet, Variety } from "./types";
 export function parseComparisonIds(value:string|null):string[]{
   const ids=(value||"").split(",").filter(Boolean).map((id)=>id.toLowerCase());

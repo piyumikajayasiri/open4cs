@@ -64,11 +64,15 @@ export default function AdditionalStepPage() {
               treatmentType={draft.treatmentType}
               originValue={draft.originValue}
               originReliability={draft.originReliability}
+              recutPotential={draft.recutPotential}
+              otherCharacteristics={draft.otherCharacteristics}
               informationReliability={draft.informationReliability}
               onTreatmentStatusChange={(val) => updateDraft({ treatmentStatus: val })}
               onTreatmentTypeChange={(val) => updateDraft({ treatmentType: val })}
               onOriginValueChange={(val) => updateDraft({ originValue: val })}
               onOriginReliabilityChange={(val) => updateDraft({ originReliability: val })}
+              onRecutPotentialChange={(val) => updateDraft({ recutPotential: val })}
+              onOtherCharacteristicsChange={(val) => updateDraft({ otherCharacteristics: val })}
               onInformationReliabilityChange={handleReliabilityChange}
             />
 

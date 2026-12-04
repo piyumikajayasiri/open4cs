@@ -1,0 +1,343 @@
+Total Review Comments: 22
+Total Issue Comments: 1
+
+=================== ISSUE COMMENTS ===================
+[PR/Issue 56] Date: 2026-11-28T13:30:48Z
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#issuecomment-7239988447
+Comment:
+`/admin/reference-gemstones/new` is now unreachable: "Add Record" opens a modal instead, but the full create page still exists under that route. Please pick one in this PR — link it ("Open full form" next to Add Record) or delete the route.
+
+----------------------------------------------------
+
+=================== PR REVIEW COMMENTS ===================
+[PR 56] Date: 2026-11-28T13:25:53Z
+File: src/app/admin/reference-gemstones/page.tsx (line 26)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727190361
+Comment:
+These five records (REF-1207, REF-1182, REF-0934, REF-1099, HIST-Q2-31) and their certificates ("GIA Report #64829104", "SSEF Report #119402") are invented, but the UI presents them as verified evidence with named signatories. Combined with `handleVerify`, which only mutates local state, "Sign Off as Verified" reports success and is then silently lost on refresh.
+
+Seeded fixtures are fine for a visual milestone — but they should be marked as sample data until they come from the API.
+
+```suggestion
+// Sample data only: not loaded from the API and not persisted — "Sign Off" edits are lost on refresh.
+// Replace with GET /api/admin/reference-gemstones before this page is used for real evidence.
+const INITIAL_RECORDS: EvidenceRecord[] = [
+```
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:26:48Z
+File: src/app/admin/reference-gemstones/page.tsx (line 69)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727193122
+Comment:
+Deleting this removes the only connection this screen has to real data. It also takes `loading`, `error` and the "Showing X of Y" footer with it, so a failed `/api/admin/reference-gemstones` call now looks identical to an empty database.
+
+`src/app/api/admin/reference-gemstones/route.ts` still does admin auth + Mongo and is now called by nothing. If mock data is deliberate for this UI pass, please keep the real data path behind a flag or open a follow-up issue rather than dropping it silently — otherwise this is a functional regression on a page that already worked.
+
+Suggested next step, if you want to keep the new layout and restore live data:
+
+```tsx
+const [records, setRecords] = useState<EvidenceRecord[]>([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:27:40Z
+File: src/app/admin/reference-gemstones/page.tsx (line 127)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727195575
+Comment:
+`setNewSource` / `setNewSourceType` are never called — the Add Record form has no Source field — so every manually created record is stamped `"Heated · Desk"` / `Desk` regardless of reality, and the Source filter can never place a new record under Lab or Member. eslint reports both setters as unused.
+
+Suggested fix — add the field to the form (before the Quality / Price Basis row at line 414):
+
+```tsx
+<div className="grid grid-cols-2 gap-3">
+  <div>
+    <label className="block text-xs font-bold text-slate-700 mb-1">Source label</label>
+    <input
+      type="text"
+      value={newSource}
+      onChange={(e) => setNewSource(e.target.value)}
+      placeholder="e.g. Heated · Lab"
+      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800"
+      required
+    />
+  </div>
+  <div>
+    <label className="block text-xs font-bold text-slate-700 mb-1">Source channel</label>
+    <select
+      value={newSourceType}
+      onChange={(e) => setNewSourceType(e.target.value as EvidenceRecord["sourceType"])}
+      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800"
+    >
+      <option value="Lab">Lab Verified</option>
+      <option value="Desk">Desk Market Observation</option>
+      <option value="Member">Member Submission</option>
+      <option value="Desk + members">Desk + members</option>
+    </select>
+  </div>
+</div>
+```
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:28:22Z
+File: src/app/admin/reference-gemstones/page.tsx (line 189)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727198036
+Comment:
+The record is built from what the user typed, but `variety` is always `"Ceylon Blue Sapphire"` and carat is scraped by splitting on "·", falling back to a silent `"2.00 ct"`. Typing "Ruby · 3.10 ct" produces a Ceylon Blue Sapphire, and "Padparadscha 3ct" reports 2.00 ct. Better to store the typed text as-is and extract carat only when it is actually present.
+
+```suggestion
+      variety: newStone.trim(),
+      carat: /(\d+(?:\.\d+)?)\s*ct/i.exec(newStone)?.[1] ? `${/(\d+(?:\.\d+)?)\s*ct/i.exec(newStone)![1]} ct` : "—",
+```
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:28:55Z
+File: src/app/admin/reference-gemstones/page.tsx (line 391)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727199800
+Comment:
+Nothing is downloaded — the handler only shows the toast "Sample CSV template downloaded." and no file is produced, so the user gets a success message and nothing on disk. A real template link is one line and removes the lie:
+
+```suggestion
+              <a href={`data:text/csv;charset=utf-8,${encodeURIComponent("recordId,stone,quality,source,priceBasis\n")}`} download="benchmark-import-template.csv" className="text-xs text-blue-600 font-bold hover:underline">Download Template</a>
+```
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:29:09Z
+File: src/app/admin/reference-gemstones/page.tsx (line 395)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727200442
+Comment:
+The "18" is hardcoded, and the drop zone above (line 388) has no `<input type="file">` and no `onDrop`/`onDragOver`, so there is nothing to parse. This tells the user a bulk import succeeded when none happened.
+
+Until it is real, make it visibly not-yet-available rather than fake-success:
+
+```suggestion
+              <button type="button" disabled title="Bulk import is not implemented yet" className="rounded-xl bg-[#0B1528] text-white px-5 py-2 font-bold shadow-xs opacity-50 cursor-not-allowed">Start Ingestion</button>
+```
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:29:26Z
+File: src/app/admin/reference-gemstones/page.tsx (line 302)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727201801
+Comment:
+Opening the inspector is the only way to see a record's detail, but it is bound to a `<tr>` click with no `role`, `tabIndex` or key handler, so keyboard and screen-reader users cannot reach it. The blue mono `recordId` also looks like a link but isn't one.
+
+```suggestion
+                    key={r.id}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setInspectingRecord(r);
+                      }
+                    }}
+```
+(The three dialogs also need an Escape handler and backdrop click-to-close — they currently trap nothing and only close via the X or a button.)
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:29:43Z
+File: src/app/admin/reference-gemstones/page.tsx (line 338)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727202928
+Comment:
+"42 approved", "4 categories", the treatment modifiers (−4 / −22 / −35 / baseline) and "Ceylon +5%" are literals in JSX, while these cards link to the `TRT`, `ORG` and `REC` screens they claim to summarise. They will drift from those rules the moment the rules change.
+
+Lift them into one place at minimum, and ideally read them from the APIs that already exist (`/api/admin/treatment-options`, `/api/admin/origin-options`, `/api/admin/recommendation-rules`):
+
+```tsx
+const EVIDENCE_SUMMARY = {
+  treatmentModifiers: "H -4% · U baseline · Diffusion -22% · BE -35%",
+  originPremiums: "Ceylon +5% verified · +0% capped otherwise",
+  recommendations: "42 approved · 0 free-text · 4 categories",
+} as const;
+```
+then `{EVIDENCE_SUMMARY.recommendations}` here.
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:29:57Z
+File: src/app/admin/reference-gemstones/page.tsx (line 383)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727204054
+Comment:
+`animate-in`, `fade-in-0` and `zoom-in-95` come from `tailwindcss-animate` / `tw-animate-css`, which is not a dependency and is not imported in `globals.css`, so these are dead classes and the modal appears with no transition.
+
+```suggestion
+          <div className="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-4">
+```
+Either add the plugin to `package.json` + `globals.css` and keep the animation, or drop the classes here and at lines 346 and 404.
+
+----------------------------------------------------
+[PR 56] Date: 2026-11-28T13:30:20Z
+File: src/app/admin/AdminSidebar.tsx (line 21)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/56#discussion_r4727205442
+Comment:
+Replacing the icons with `Star` / `Layers` / `Gem` leaves three imports unused — `Sparkles` (here), `BarChart3` (line 6) and `Globe` (line 14). All three were used before this diff, so eslint reports three new warnings in this file.
+
+```suggestion
+```
+(and remove `BarChart3,` and `Globe,` the same way)
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:49:16Z
+File: src/app/admin/page.tsx (line 1)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727259633
+Comment:
+This 2,620-line admin console is unrelated to "Report Preview A4 lab format" and is 77% of the PR's added lines. It also changes product behaviour on its own: `admin/dashboard/page.tsx` now just `redirect("/admin")`, and the console it lands on is a differently-scoped admin tool.
+
+Please move this file to its own PR so the report-preview change can be reviewed and reverted independently.
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:50:39Z
+File: src/app/reports/[id]/page.tsx (line 17)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727263611
+Comment:
+Every report URL renders the same evaluation. `/reports/RG-2026-001` and `/reports/RG-2026-999` both show EV-2026-0847, a 2.45 ct Ceylon Blue Sapphire with 8.6/7.9/8.1/8.2 and LKR 1.42M–1.68M — and a "Lab Verified" badge — regardless of what was evaluated.
+
+There is a real data path available: `src/app/api/evaluations/[id]/report/route.ts` and the existing `/evaluations/[id]` page both load by id.
+
+```tsx
+"use client";
+import { use } from "react"; import useSWR from "swr"; // or a plain useEffect fetch, matching the rest of the app import ReportPreviewView, { ReportDetailData } from "@/components/gemstone/ReportPreviewView";
+
+export default function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) { const { id } = use(params); const { data, error, isLoading } = useSWR<{ report: ReportDetailData }>( /api/reports/${id}, (url: string) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(r))) );
+
+if (isLoading) return <p className="p-10 text-sm text-slate-500">Loading report…</p>; if (error || !data) return <p className="p-10 text-sm text-rose-600">Report {id} could not be loaded.</p>;
+
+return <ReportPreviewView report={data.report} />; }
+If the API does not exist yet, this route should 404 rather than render a fabricated appraisal — a wrong price range on a lab-format document is the worst possible failure mode here.
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:51:26Z
+File: src/app/reports/[id]/page.tsx (line 15)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727265832
+Comment:
+`id.slice(-3)` invents a report number from the last three characters of the URL, so `/reports/abc` becomes `RG-2026-bbc`-style nonsense and `/reports/123456` collides with `/reports/789456`. Either the id is a report id and should be used as-is, or the route needs a 404:
+
+```tsx
+reportId: id,
+```
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:52:01Z
+File: src/components/gemstone/ReportPreviewView.tsx (line 99)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727267392
+Comment:
+"Regenerate Report" waits 800 ms and then toasts *"New snapshot generated for RG-2026-118 under Rule Engine v4.2"* without calling anything — no API, no new snapshot, and `onRegenerate` is never passed by the route. The adjacent copy promises "Regenerating pins a new immutable snapshot — the original stays archived in audit history", which makes this a false claim about an audit trail.
+
+Either wire it to a real regeneration endpoint, or disable it until then:
+
+```tsx
+<button
+  type="button"
+  onClick={handleRegenerateAction}
+  disabled={isRegenerating || !onRegenerate}
+  title={onRegenerate ? undefined : "Regeneration is not available yet"}
+  ...
+```
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:52:28Z
+File: src/components/gemstone/ReportPreviewView.tsx (line 94)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727268691
+Comment:
+Two issues: the promise is not awaited, so the success toast fires even when the copy is rejected (clipboard is unavailable on http origins and in some embedded browsers); and what gets copied is the internal studio URL, which is useless to a customer receiving "Share".
+
+```tsx
+const handleShare = async () => {
+  if (onShare) return onShare();
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    addToast("Report link copied to clipboard!", "success");
+  } catch {
+    addToast("Could not copy the link — copy it from the address bar.", "error");
+  }
+};
+```
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:52:47Z
+File: src/components/gemstone/ReportPreviewView.tsx (line 220)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727270073
+Comment:
+`animate-in fade-in zoom-in-95 duration-150` requires `tailwindcss-animate` / `tw-animate-css`, which is not a dependency here (`package.json` has only `tailwindcss@^4`). These classes generate no CSS, so the modal appears with no transition.
+
+```suggestion
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4">
+```
+(The modals also have no Escape handler, no backdrop click, and no focus trap despite `aria-modal="true"`.)
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:53:10Z
+File: src/components/ui/ToastNotification.tsx (line 28)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727272172
+Comment:
+The dismiss timer is keyed on `toasts` **and** `onDismiss`, and both callers pass an inline arrow (`onDismiss={removeToast}` where `removeToast` is recreated every render). So every parent re-render clears and restarts the 3.5 s timer — on a page that re-renders often, toasts never expire. It also only ever dismisses `toasts[0]`, so a burst of three toasts takes 10.5 s to clear, in order.
+
+Give each toast its own timer and drop the unstable dependency:
+
+```tsx
+export default function ToastNotification({ toasts, onDismiss }: ToastNotificationProps) {
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+useEffect(() => { 
+const timers = toasts.map((toast) => setTimeout(() => 
+onDismissRef.current(toast.id), 3500) ); return () => timers.forEach(clearTimeout); 
+}, [toasts.map((t) => t.id).join(",")]); // only when the set of ids changes
+(eslint will want the map in a variable before the dep array.)
+```
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:54:50Z
+File: src/components/gemstone/ReportsView.tsx (line 83)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727281711
+Comment:
+This replaces a working preview of the actual evaluation report (`/api/evaluations/${item.evaluationId}/report`) with a client page that renders hardcoded data. So the report the user previews is not the report they evaluated or downloaded — the download button beside it still hits the real API, and the two documents will disagree.
+
+Please keep the real preview until `/reports/[id]` reads from the API.
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:55:22Z
+File: src/app/evaluations/[id]/page.tsx (line 190)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727284016
+Comment:
+The previous `alert("Evaluation saved to your profile history!")` was at least honest that nothing persisted. This is a silent no-op: `EvaluationStatementView.handleSave` sees `onSave` defined, calls it, and the Save button does nothing at all — no toast, no state change, no error. `handleSaveClick` in `EvaluationCompleteDashboard` does flip its own label, so the two screens now behave differently for the same action.
+
+Either save for real, or make the absence explicit:
+
+```suggestion
+            onSave={undefined}
+```
+…and let the component's own "not implemented" branch handle it, rather than passing a callback that lies.
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:55:26Z
+File: src/app/evaluations/[id]/page.tsx (line 226)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727284330
+Comment:
+The previous `alert("Evaluation saved to your profile history!")` was at least honest that nothing persisted. This is a silent no-op: `EvaluationStatementView.handleSave` sees `onSave` defined, calls it, and the Save button does nothing at all — no toast, no state change, no error. `handleSaveClick` in `EvaluationCompleteDashboard` does flip its own label, so the two screens now behave differently for the same action.
+
+Either save for real, or make the absence explicit:
+
+```suggestion
+            onSave={undefined}
+```
+…and let the component's own "not implemented" branch handle it, rather than passing a callback that lies.
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:56:05Z
+File: src/components/gemstone/EvaluationStatementView.tsx (line 84)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727286522
+Comment:
+`isSaved` is set here and never read — no button label, badge or class consumes it, so the state is dead and the Save button still gives zero feedback. Note also that line 85 is indented four spaces deeper than its block, which suggests this was pasted from `EvaluationCompleteDashboard` without the render half.
+
+Either render the state (`{isSaved ? "Saved!" : "Save"}` on the trigger, as the dashboard does) or drop the state entirely.
+
+----------------------------------------------------
+[PR 46] Date: 2026-11-28T13:56:25Z
+File: src/app/globals.css (line 3)
+URL: https://github.com/piyumikajayasiri/open4cs/pull/46#discussion_r4727287630
+Comment:
+While adding the new palette tokens, this PR also deletes the `@media (prefers-color-scheme: dark)` block. That is an app-wide appearance change (every page loses dark mode) shipped inside a report-preview PR, and nothing in the description mentions it.
+
+If the redesign intends to lock the app to light mode, say so in the description; otherwise restore the dark block and add the new tokens there too.
+
+----------------------------------------------------

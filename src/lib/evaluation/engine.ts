@@ -1,6 +1,6 @@
-import { MOCK_GEMSTONE_RECORDS } from "./mock-data.ts";
-import { MOCK_RULES } from "./mock-rules.ts";
-import type { EvaluationInput, MockGemstoneRecord, RuleSet } from "./types";
+import { MOCK_GEMSTONE_RECORDS } from "./mock-data";
+import { MOCK_RULES } from "./mock-rules";
+import type { EvaluationInput, Grade, MockGemstoneRecord, RuleSet, Severity } from "./types";
 
 export class EvaluationValidationError extends Error {
   errors: Record<string, string>;
@@ -102,25 +102,36 @@ export function gradeGemstone(input: unknown, catalog: Record<EvaluationInput["v
 
   const colorless = stone.color.hue === "COLORLESS";
   const [toneMin, toneMax] = rules.toneRange;
-  const tonePenalty = Math.max(0, toneMin - stone.color.tone, stone.color.tone - toneMax) * rules.scoring.tonePenaltyPerStep;
+  const toneNum = Number(stone.color.tone);
+  const tonePenalty = Math.max(0, toneMin - toneNum, toneNum - toneMax) * rules.scoring.tonePenaltyPerStep;
   const saturationScore = rules.scoring.saturationScore[stone.color.saturation];
+  const zoningKey = (stone.color.zoning as Severity) || "NONE";
   const color = score((colorless ? 10 : saturationScore - tonePenalty)
-    - (stone.color.distribution === "UNEVEN" ? rules.scoring.unevenDistributionPenalty : 0) - severityPenalty[stone.color.zoning]);
-  record("COLOR", colorless ? "Colourless scoring uses distribution and zoning; coloured-stone tone and saturation preferences are skipped." : `Configured saturation score ${saturationScore}, tone penalty ${tonePenalty}; uneven distribution penalty ${stone.color.distribution === "UNEVEN" ? rules.scoring.unevenDistributionPenalty : 0}, zoning penalty ${severityPenalty[stone.color.zoning]}.`, color);
+    - (stone.color.distribution === "UNEVEN" ? rules.scoring.unevenDistributionPenalty : 0) - severityPenalty[zoningKey]);
+  record("COLOR", colorless ? "Colourless scoring uses distribution and zoning; coloured-stone tone and saturation preferences are skipped." : `Configured saturation score ${saturationScore}, tone penalty ${tonePenalty}; uneven distribution penalty ${stone.color.distribution === "UNEVEN" ? rules.scoring.unevenDistributionPenalty : 0}, zoning penalty ${severityPenalty[zoningKey]}.`, color);
 
-  const clarity = score((rules.scoring.nakedEyeScore[stone.clarity.nakedEye]
-    + rules.scoring.loupeScore[stone.clarity.loupe10x]) / 2 - severityPenalty[stone.clarity.severity]);
+  const nakedEyeKey = (stone.clarity.nakedEye as string) || "CLEAN";
+  const loupeKey = (stone.clarity.loupe10x as string) || "MINOR";
+  const claritySeverityKey = (stone.clarity.severity as Severity) || "NONE";
+  const clarity = score((rules.scoring.nakedEyeScore[nakedEyeKey]
+    + rules.scoring.loupeScore[loupeKey]) / 2 - severityPenalty[claritySeverityKey]);
   record("CLARITY", "Average naked-eye and 10x observation scores, then deduct the configured inclusion severity penalty.", clarity);
 
   const denominator = stone.shape === "ROUND" ? (stone.cut.length + stone.cut.width) / 2 : stone.cut.width;
   const rawDepthPercentage = stone.cut.depth / denominator * 100;
   const depthPercentage = round(rawDepthPercentage);
   const lengthWidthRatio = round(stone.cut.length / stone.cut.width);
-  const [depthMin, depthMax] = rules.depthRanges[stone.shape];
+  const shapeKey = (stone.shape as string) || "OVAL";
+  const [depthMin, depthMax] = rules.depthRanges[shapeKey] || [55, 75];
   // Allow binary floating-point noise at an inclusive boundary, not display rounding.
   const depthPenalty = rawDepthPercentage < depthMin - 1e-9 || rawDepthPercentage > depthMax + 1e-9 ? rules.scoring.depthPenalty : 0;
-  const cut = score((qualityScore[stone.cut.symmetry] + qualityScore[stone.cut.polish]) / 2 - depthPenalty
-    - severityPenalty[stone.cut.windowing] - severityPenalty[stone.cut.extinction] - severityPenalty[stone.cut.bulging]);
+  const symmetryKey = (stone.cut.symmetry as Grade) || "GOOD";
+  const polishKey = (stone.cut.polish as Grade) || "GOOD";
+  const windowingKey = (stone.cut.windowing as Severity) || "NONE";
+  const extinctionKey = (stone.cut.extinction as Severity) || "NONE";
+  const bulgingKey = (stone.cut.bulging as Severity) || "NONE";
+  const cut = score((qualityScore[symmetryKey] + qualityScore[polishKey]) / 2 - depthPenalty
+    - severityPenalty[windowingKey] - severityPenalty[extinctionKey] - severityPenalty[bulgingKey]);
   record("CUT", `Depth is ${depthPercentage}% (${stone.shape === "ROUND" ? "average face-up diameter" : "width"} denominator); configured preferred range ${depthMin}-${depthMax}%. Depth penalty ${depthPenalty}; visible cut concerns apply additional penalties.`, cut);
   record("DIMENSIONS", "Length divided by width; dimensions are in millimetres.", lengthWidthRatio);
 

@@ -13,8 +13,14 @@ export default function CutStepPage() {
   const router = useRouter();
   const { draft, updateDraft } = useEvaluationDraft();
 
+  const hasValidDimensions =
+    Number(draft.length) > 0 && Number(draft.width) > 0 && Number(draft.depth) > 0;
+
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hasValidDimensions) {
+      return;
+    }
     router.push("/evaluate/carat");
   };
 
@@ -88,7 +94,12 @@ export default function CutStepPage() {
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-blue-700 shadow-md shadow-blue-500/20 transition cursor-pointer"
+            disabled={!hasValidDimensions}
+            className={`inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs sm:text-sm font-bold text-white transition ${
+              hasValidDimensions
+                ? "bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/20 cursor-pointer"
+                : "bg-slate-300 text-slate-500 cursor-not-allowed shadow-none"
+            }`}
           >
             <span>Continue to Carat Evaluation</span>
             <ArrowRight className="w-3.5 h-3.5" />

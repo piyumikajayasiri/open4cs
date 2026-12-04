@@ -13,8 +13,15 @@ export default function ColorStepPage() {
   const router = useRouter();
   const { draft, updateDraft } = useEvaluationDraft();
 
+  const isColorValid = Boolean(
+    (draft.hue || "Royal Blue") &&
+    (draft.tone || "6") &&
+    (draft.saturation || "Vivid")
+  );
+
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isColorValid) return;
     router.push("/evaluate/clarity");
   };
 

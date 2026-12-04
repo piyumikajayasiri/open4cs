@@ -1,34 +1,17 @@
-import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 
-import { verifySessionToken } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get("session")?.value;
-
-    if (!sessionToken) {
-      return Response.json(
-        { error: "Not authenticated." },
-        { status: 401 }
-      );
-    }
-
-    const session = await verifySessionToken(sessionToken);
-
-    if (!session) {
-      return Response.json(
-        { error: "Invalid or expired session." },
-        { status: 401 }
-      );
-    }
+    const currentUser = await getCurrentUser();
+    if (!currentUser) return Response.json({ error: "Not authenticated." }, { status: 401 });
 
     await connectToDatabase();
 
-    const user = await User.findById(session.userId);
+    const user = await User.findById(currentUser.id);
 
     if (!user || !user.isActive || user.status === "SUSPENDED") {
       return Response.json(
@@ -67,24 +50,8 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get("session")?.value;
-
-    if (!sessionToken) {
-      return Response.json(
-        { error: "Not authenticated." },
-        { status: 401 }
-      );
-    }
-
-    const session = await verifySessionToken(sessionToken);
-
-    if (!session) {
-      return Response.json(
-        { error: "Invalid or expired session." },
-        { status: 401 }
-      );
-    }
+    const currentUser = await getCurrentUser();
+    if (!currentUser) return Response.json({ error: "Not authenticated." }, { status: 401 });
 
     const body = await request.json();
     const {
@@ -101,7 +68,7 @@ export async function PATCH(request: Request) {
     await connectToDatabase();
 
     // In PATCH, select passwordHash to allow password change verification
-    let userQuery = User.findById(session.userId);
+    let userQuery = User.findById(currentUser.id);
     if (newPassword) {
       userQuery = userQuery.select("+passwordHash");
     }
