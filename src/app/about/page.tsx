@@ -70,30 +70,30 @@ const referenceGallery = [
 
 export default function AboutPage() {
   return (
-    <main className="bg-[#FAF8F4] text-[#121824]">
-      {/* 1. EDITORIAL MASTHEAD HERO (Light Parchment Contrast vs Home's Dark Hero) */}
-      <section className="border-b border-[#E4DDD1] bg-[#FAF8F4] py-14 sm:py-18 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="animate-atelier-rise space-y-6 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 border-l-2 border-[#B8532E] pl-3 text-xs font-bold uppercase tracking-[0.18em] text-[#B8532E]">
-                Individual Software Engineering &amp; Gemmological Research Project
-              </div>
+    <main className="bg-[#F8FAFC] text-slate-900">
+      <section
+        className="border-b border-slate-200 bg-cover bg-center lg:min-h-dvh py-12 lg:py-20"
+        style={{
+          backgroundImage:
+            "linear-gradient(110deg, rgba(248, 250, 252, 0.89) 0%, rgba(248, 250, 252, 0.32) 45%, rgba(11, 21, 48, 0.5) 100%), url('/images/gemstones/Sri Lankan Sapphire Evaluation Lab.png')",
+        }}
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="space-y-6 lg:col-span-7">
+            <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl">
+              About Us
+            </h1>
 
-              <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#0E1A2B] sm:text-5xl lg:text-6xl">
-                About Open 4Cs
-              </h1>
-
-              <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#475162]">
-                Open 4Cs is an independent software engineering and gemmological decision-support platform designed to bring transparent, reproducible, and explainable 4Cs assessment to Sri Lankan corundum.
+              <p className="max-w-2xl text-base sm:text-lg leading-relaxed ">
+                The Ceylon Academy of Gemmological Science (CAGS) offers practical <br /> gemmology training for students, enthusiasts, and trade professionals <br /> in Sri Lanka.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
-                  href="/evaluate/gemstone"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0E1A2B] px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#183B74]"
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0B1530] px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-slate-800"
                 >
-                  Start an Evaluation
+                  Contact Us
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </Link>
                 <Link
@@ -105,7 +105,7 @@ export default function AboutPage() {
               </div>
             </div>
           </div>
-        </div>
+        
       </section>
 
       {/* 2. Get to know CAGS Section */}
