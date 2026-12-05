@@ -164,37 +164,40 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="p-6 lg:p-10 space-y-8 max-w-7xl mx-auto">
+    <div className="p-5 sm:p-6 lg:p-10 space-y-8 max-w-7xl mx-auto">
       {/* Toast notifications */}
       <ToastNotification toasts={toasts} onDismiss={dismissToast} />
 
       {/* ================= PAGE HEADER ================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
         <div>
-          <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.18em] text-[#183B74]">
+            Governance Overview
+          </span>
+          <h1 className="font-display text-3xl lg:text-4xl font-bold text-[#0E1A2B] tracking-tight mt-1">
             CAGS Administration
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <p className="mt-1 text-xs sm:text-sm text-[#5B6474]">
             Real-time database metrics, reference health, and audit trail at a glance
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => setShowRuleVersionsModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#D6CEC0] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#3B4252] shadow-2xs hover:bg-[#F4F0E8] transition cursor-pointer"
           >
-            <GitFork className="w-4 h-4 text-slate-500" />
+            <GitFork className="w-4 h-4 text-[#5B6474]" />
             <span>Rule Versions ({ruleVersions.length})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowProposeModal(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0B1528] hover:bg-slate-800 text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xs transition duration-150 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0E1A2B] hover:bg-[#183B74] text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xs transition duration-150 cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 text-[#E5C271]" />
             <span>Propose Rule Version Draft</span>
           </button>
         </div>

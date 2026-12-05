@@ -33,16 +33,16 @@ export const pretty = (text: string) => displayText(text).replaceAll("_", " ").t
 export function StatusBadge({ status }: { status: string }) {
   const positive = ["ACTIVE", "VERIFIED"].includes(status);
   const negative = ["INACTIVE", "REJECTED"].includes(status);
-  return <Badge variant="outline" className={positive ? "border-emerald-200 bg-emerald-50 text-emerald-700" : negative ? "border-rose-200 bg-rose-50 text-rose-700" : status === "PENDING" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-slate-200 bg-slate-50 text-slate-600"}>{pretty(status)}</Badge>;
+  return <Badge variant="outline" className={positive ? "border-[#16654B]/30 bg-[#EBF6F1] text-[#16654B]" : negative ? "border-[#8B1D3B]/30 bg-[#FBECEF] text-[#8B1D3B]" : status === "PENDING" ? "border-[#9A7222]/35 bg-[#FBF5E6] text-[#7A5915]" : "border-[#E4DDD1] bg-[#FAF8F4] text-[#5B6474]"}>{pretty(status)}</Badge>;
 }
 export function PageHeader({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
-  return <header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-bold tracking-tight text-slate-900">{displayText(title)}</h1><p className="mt-1 text-sm text-slate-500">{displayText(description)}</p></div><div className="flex flex-wrap gap-2">{children}</div></header>;
+  return <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4DDD1] pb-5"><div><h1 className="font-display text-3xl font-bold tracking-tight text-[#0E1A2B]">{displayText(title)}</h1><p className="mt-1 text-sm text-[#5B6474]">{displayText(description)}</p></div><div className="flex flex-wrap gap-2">{children}</div></header>;
 }
 export function Panel({ children, className = "" }: { children?: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-[#E4DDD1] bg-white p-5 shadow-2xs ${className}`}>{children}</section>;
 }
 export function Notice({ message, error = false }: { message: string; error?: boolean }) {
-  return message ? <p role={error ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-sm ${error ? "border-red-200 bg-red-50 text-red-800" : "border-blue-100 bg-blue-50 text-blue-900"}`}>{displayText(message)}</p> : null;
+  return message ? <p role={error ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-sm ${error ? "border-[#8B1D3B]/30 bg-[#FBECEF] text-[#8B1D3B]" : "border-[#183B74]/25 bg-[#EDF2FA] text-[#183B74]"}`}>{displayText(message)}</p> : null;
 }
 export function Choice({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
   return <div className="space-y-1"><span className="sr-only">{label}</span><Select value={value} onValueChange={(next) => { if (next !== null) onChange(next); }}><SelectTrigger className="h-9 w-full min-w-36" aria-label={label}><SelectValue>{displayText(options.find((option) => option.value === value)?.label || "Choose...")}</SelectValue></SelectTrigger><SelectContent>{options.map((option) => <SelectItem key={option.value} value={option.value}>{displayText(option.label)}</SelectItem>)}</SelectContent></Select></div>;

@@ -146,13 +146,13 @@ function CompareContent() {
   }, [searchParams]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-slate-900">
+    <div className="min-h-screen bg-[#FAF8F4] flex flex-col md:flex-row font-sans text-[#121824]">
       <PortalSidebar activeItem="compare" />
 
-      <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto space-y-6 overflow-y-auto">
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto min-w-0">
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-16 text-slate-400">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-2" />
+          <div className="flex flex-col items-center justify-center p-16 text-[#5B6474]">
+            <Loader2 className="w-8 h-8 animate-spin text-[#183B74] mb-2" />
             <p className="text-sm">Loading your saved evaluations...</p>
           </div>
         ) : (

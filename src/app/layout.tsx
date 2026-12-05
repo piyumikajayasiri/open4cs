@@ -1,20 +1,34 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
-const geistSans = {
-  variable: "--font-geist-sans",
-};
+const displaySerif = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
 
-const geistMono = {
-  variable: "--font-geist-mono",
-};
+const bodySans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const dataMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Open 4Cs | Gemstone Evaluation & B2B Price Suggestion",
+  title: "Open 4Cs | Ceylon Gemstone Evaluation & Market Evidence",
   description:
-    "An educational gemstone evaluation and price suggestion system based on the 4Cs: Color, Clarity, Cut, and Carat Weight.",
+    "Structured 4Cs gemstone assessment and evidence-based price guidance for natural Ceylon corundum—built for gemmologists, traders, and collectors.",
 };
 
 export default function RootLayout({
@@ -26,11 +40,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${displaySerif.variable} ${bodySans.variable} ${dataMono.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)]"
+        className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] font-sans selection:bg-[#183B74]/15 selection:text-[#0E1A2B]"
       >
         <Header />
         <div className="flex-1">{children}</div>

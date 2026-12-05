@@ -267,12 +267,12 @@ export default function EvaluationResultPage({
     (evaluation.bestReferenceMatch ? 1 : 0);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-slate-900">
+    <div className="min-h-screen bg-[#FAF8F4] flex font-sans text-[#121824]">
       {/* Left Portal Sidebar */}
       <PortalSidebar activeItem="my_evaluations" />
 
       {/* Main Content Area */}
-      <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto space-y-6 overflow-y-auto">
+      <main className="flex-1 p-5 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-6 overflow-y-auto min-w-0">
         <EvaluationCompleteDashboard
           stoneId={stoneCode}
           variety={gem?.variety || "Ceylon Blue Sapphire"}

@@ -2,11 +2,11 @@
 
 import { FormEvent, useState, Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 
 function safeRedirectPath(target: string | null): string {
   if (!target) return "/dashboard";
-  // Safe relative paths only (starts with a single slash, not protocol-relative or backslash)
   if (target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")) {
     return target;
   }
@@ -51,7 +51,6 @@ function LoginForm() {
         return;
       }
 
-      // Safe return destination
       const callback = searchParams.get("callbackUrl") || searchParams.get("returnUrl") || searchParams.get("redirect");
       const destination = safeRedirectPath(callback);
       router.push(destination);
@@ -64,49 +63,40 @@ function LoginForm() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-80px)] bg-[#F8FAFC] py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-xl overflow-hidden grid lg:grid-cols-2 border border-slate-100 min-h-[580px]">
-        
+    <main className="min-h-[calc(100vh-80px)] bg-[#FAF8F4] py-10 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden grid lg:grid-cols-12 border border-[#E4DDD1] min-h-[580px]">
         {/* Left Column: Form Panel */}
-        <div className="p-8 sm:p-10 flex flex-col justify-between">
+        <div className="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-between">
           <div>
-            {/* Logo & Brand Header */}
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-9 h-9 rounded-xl bg-[#0B132B] flex items-center justify-center text-sky-400 shadow-md">
-                <svg
-                  className="w-5 h-5 fill-current"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 2L2 9l10 13L22 9L12 2zm0 3.2L18.6 9 12 18.2 5.4 9 12 5.2z" />
+            <div className="flex items-center gap-3 mb-7">
+              <div className="w-9 h-9 rounded-xl border border-[#E5C271]/30 bg-[#0E1A2B] flex items-center justify-center text-[#E5C271]">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 4h12l4 5-10 11L2 9l4-5z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2 9h20" />
                 </svg>
               </div>
               <div>
-                <span className="font-bold text-slate-900 text-lg leading-none block">
+                <span className="font-display font-bold text-[#0E1A2B] text-xl leading-none block">
                   Open 4Cs
                 </span>
-                <span className="text-[10px] font-extrabold tracking-widest text-slate-400 uppercase block mt-0.5">
-                  GEMSTONE EVALUATION
+                <span className="text-[10px] font-semibold tracking-[0.2em] text-[#5B6474] uppercase block mt-1">
+                  Ceylon Appraisal Studio
                 </span>
               </div>
             </div>
 
-            {/* Title & Subtitle */}
             <div className="mb-6">
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                Welcome back
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0E1A2B] tracking-tight">
+                Sign in to your workbench
               </h1>
-              <p className="text-sm text-slate-500 mt-1">
-                Sign in to continue your gemstone evaluations.
+              <p className="text-sm text-[#5B6474] mt-1.5">
+                Access saved 4Cs assessments, market comparables, and PDF report downloads.
               </p>
             </div>
 
-            {/* Login Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label
-                  htmlFor="email"
-                  className="block text-xs font-semibold text-slate-700 mb-1.5"
-                >
+                <label htmlFor="email" className="block text-xs font-semibold text-[#3B4252] mb-1.5">
                   Email
                 </label>
                 <input
@@ -116,15 +106,12 @@ function LoginForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nimal@traders.lk"
                   required
-                  className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400"
+                  className="w-full rounded-xl border border-[#D6CEC0] bg-[#FAF8F4]/50 px-4 py-2.5 text-sm text-[#121824] outline-none transition focus:border-[#183B74] focus:bg-white focus:ring-2 focus:ring-[#183B74]/15 placeholder:text-[#8D99AC]"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="password"
-                  className="block text-xs font-semibold text-slate-700 mb-1.5"
-                >
+                <label htmlFor="password" className="block text-xs font-semibold text-[#3B4252] mb-1.5">
                   Password
                 </label>
                 <div className="relative">
@@ -135,12 +122,12 @@ function LoginForm() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
                     required
-                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-10 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 placeholder:text-slate-400"
+                    className="w-full rounded-xl border border-[#D6CEC0] bg-[#FAF8F4]/50 px-4 py-2.5 pr-10 text-sm text-[#121824] outline-none transition focus:border-[#183B74] focus:bg-white focus:ring-2 focus:ring-[#183B74]/15 placeholder:text-[#8D99AC]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5B6474] hover:text-[#0E1A2B] cursor-pointer"
                     title={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
@@ -157,14 +144,13 @@ function LoginForm() {
                 </div>
               </div>
 
-              {/* Options Row */}
-              <div className="flex items-center justify-between text-xs sm:text-sm pt-1">
-                <label className="flex items-center gap-2 cursor-pointer text-slate-700 font-medium select-none">
+              <div className="flex items-center justify-between text-xs pt-1">
+                <label className="flex items-center gap-2 cursor-pointer text-[#475162] font-medium select-none">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    className="h-4 w-4 rounded border-[#D6CEC0] text-[#183B74] focus:ring-[#183B74]"
                   />
                   <span>Remember me</span>
                 </label>
@@ -172,101 +158,82 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowContactAdmin(true)}
-                  className="font-semibold text-blue-600 hover:text-blue-700 transition cursor-pointer"
+                  className="font-semibold text-[#183B74] hover:underline transition cursor-pointer"
                 >
                   Contact administrator
                 </button>
               </div>
 
               {showContactAdmin && (
-                <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-2 text-xs text-blue-900">
+                <div className="rounded-xl border border-[#183B74]/25 bg-[#EDF2FA] p-4 space-y-1.5 text-xs text-[#0E1A2B]">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold">Password Reset & Account Assistance</span>
+                    <span className="font-bold">Account Assistance</span>
                     <button
                       type="button"
                       onClick={() => setShowContactAdmin(false)}
-                      className="text-slate-400 hover:text-slate-700 font-bold"
+                      className="text-[#5B6474] hover:text-[#0E1A2B] font-bold"
                     >
                       ✕
                     </button>
                   </div>
-                  <p className="leading-relaxed">
-                    To maintain strict laboratory security and student privacy, passwords can be reset by a certified CAGS administrator. Please email <strong>admin@open4cs.app</strong> with your registered email and institution ID.
+                  <p className="leading-relaxed text-[#3B4252]">
+                    To keep accounts secure, password resets are handled by an administrator. Contact <strong>admin@open4cs.local</strong> with your registered email.
                   </p>
                 </div>
               )}
 
-              {/* Error Message */}
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                <div className="rounded-xl border border-[#8B1D3B]/30 bg-[#FBECEF] p-3 text-xs text-[#8B1D3B]">
                   {error}
                 </div>
               )}
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#0B132B] hover:bg-[#1C2A4D] text-white font-semibold py-3 rounded-xl shadow-md text-sm transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                className="w-full bg-[#0E1A2B] hover:bg-[#183B74] text-white font-semibold py-3 rounded-xl shadow-sm text-sm transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed mt-2 cursor-pointer"
               >
                 {loading ? "Signing in..." : "Login"}
               </button>
             </form>
 
-            {/* Create Account Link */}
-            <div className="text-center text-xs sm:text-sm text-slate-500 mt-5">
+            <div className="text-center text-xs sm:text-sm text-[#5B6474] mt-5">
               New to Open 4Cs?{" "}
-              <Link
-                href="/register"
-                className="font-semibold text-blue-600 hover:underline"
-              >
+              <Link href="/register" className="font-semibold text-[#183B74] hover:underline">
                 Create Account
               </Link>
             </div>
           </div>
 
-          {/* Yellow Amber Disclaimer Banner */}
-          <div className="mt-6 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-3 text-xs leading-relaxed text-[#92400E] flex items-start gap-2.5">
-            <svg
-              className="w-4 h-4 text-[#D97706] shrink-0 mt-0.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <circle cx="12" cy="12" r="10" strokeWidth="2" />
-              <path strokeWidth="2" d="M12 8v4m0 4h.01" />
-            </svg>
-            <span>
-              Outputs are suggested B2B market price ranges for valuation and reference — not certifications or guaranteed prices.
-            </span>
+          <div className="mt-6 rounded-xl bg-[#FBF5E6] border border-[#E5C271]/50 p-3 text-[11px] leading-relaxed text-[#7A5915]">
+            Benchmark ranges are decision-support estimates based on recorded rules and reviewed comparables—not laboratory certificates.
           </div>
         </div>
 
-        {/* Right Column: Dark Visual Branding Panel */}
-        <div className="bg-[#070D1E] p-8 sm:p-10 flex-col justify-end text-white relative overflow-hidden hidden lg:flex">
-          {/* Subtle Background Graphics Watermark */}
-          <div className="absolute inset-0 opacity-10 pointer-events-none flex items-center justify-center">
-            <svg className="w-80 h-80 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeWidth="0.5" d="M12 2L2 9l10 13L22 9L12 2zm0 3.2L18.6 9 12 18.2 5.4 9 12 5.2z" />
-            </svg>
-          </div>
+        {/* Right Column: Editorial Photographic Panel */}
+        <div className="lg:col-span-6 relative hidden lg:flex flex-col justify-end bg-[#0E1A2B] text-white overflow-hidden">
+          <Image
+            src="/images/editorial/ceylon-sapphire-ring.jpg"
+            alt="Natural Ceylon sapphire specimen in 18kt gold setting"
+            fill
+            sizes="520px"
+            className="object-cover opacity-85"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0E1A2B] via-[#0E1A2B]/55 to-transparent" />
 
-          {/* Bottom Card Content */}
-          <div className="relative z-10 space-y-4">
-            <div className="inline-block rounded-full bg-blue-950/80 border border-blue-700/40 px-3 py-1 text-[10px] font-bold tracking-widest text-sky-400 uppercase">
-              RULE-BASED · TRANSPARENT · EDUCATIONAL
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
-              “Every score traces back to a published rule and a real reference stone.”
+          <div className="relative z-10 p-10 space-y-4">
+            <span className="inline-block border-l-2 border-[#E5C271] pl-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E5C271]">
+              Rule-Based · Auditable · Transparent
+            </span>
+            <h2 className="font-display text-2xl font-bold text-white leading-snug">
+              Every evaluation traces directly back to published 4Cs weights and verified market evidence.
             </h2>
-
-            <p className="text-xs text-slate-400 font-medium">
-              Prof. CAGS Gemmology Panel · University of Moratuwa
+            <p className="text-xs text-[#C5CEDB]">
+              Deterministic Rule v4.2 · Central Bank of Sri Lanka (CBSL) FX Normalization
             </p>
           </div>
         </div>
-
       </div>
     </main>
   );
@@ -274,7 +241,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-slate-400">Loading sign in...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F4] flex items-center justify-center text-[#5B6474]">Loading sign in...</div>}>
       <LoginForm />
     </Suspense>
   );

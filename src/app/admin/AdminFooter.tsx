@@ -1,13 +1,13 @@
 export default function AdminFooter() {
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white">
-      <div className="flex flex-col gap-2 px-8 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-        <p>Open 4Cs · CAGS Administration</p>
+    <footer className="mt-auto border-t border-[#E4DDD1] bg-[#FAF8F4]">
+      <div className="flex flex-col gap-2 px-6 lg:px-8 py-5 text-xs text-[#5B6474] sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-medium text-[#3B4252]">Open 4Cs · CAGS Governance Console</p>
 
         <div className="flex items-center gap-4">
-          <span>Rule-based evaluation platform</span>
+          <span>Deterministic rule-based governance</span>
           <span>•</span>
-          <span>© {new Date().getFullYear()} CAGS</span>
+          <span>© {new Date().getFullYear()} Open 4Cs</span>
         </div>
       </div>
     </footer>

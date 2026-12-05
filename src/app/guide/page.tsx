@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import PortalSidebar from "@/components/layout/PortalSidebar";
 import {
   Gem,
@@ -126,87 +127,100 @@ export default function GemstoneGuidePage() {
   const [activeTab, setActiveTab] = useState<GuideTab>("categories");
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-slate-900">
+    <div className="min-h-screen bg-[#FAF8F4] flex flex-col md:flex-row font-sans text-[#121824]">
       {/* Left Navigation Sidebar */}
       <PortalSidebar activeItem="guide" />
 
       {/* Main Content Area */}
-      <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto space-y-6 overflow-y-auto min-w-0">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#0E2A47]">
-              Knowledge &amp; Methodology
-            </span>
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-              Gemstone Guide &amp; 4C Methodology
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Evidence-based classification of corundum, honest coverage bounds, and evaluation principles.
-            </p>
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto min-w-0">
+        {/* Museum Exhibition Masthead Banner */}
+        <section className="relative overflow-hidden rounded-3xl border border-[#22324A] bg-[#0E1A2B] text-white shadow-lg">
+          <div className="grid lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7 p-6 sm:p-8 space-y-3">
+              <span className="inline-block border-l-2 border-[#E5C271] pl-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E5C271]">
+                Knowledge &amp; Methodology
+              </span>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                Gemstone Guide &amp; 4C Methodology
+              </h1>
+              <p className="text-xs sm:text-sm text-[#C5CEDB] max-w-xl leading-relaxed">
+                Evidence-based classification of natural corundum, transparent coverage boundaries, and calibrated observation rubrics.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/evaluate/gemstone"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#E5C271] hover:bg-[#DFB759] text-[#0E1A2B] px-5 py-2.5 text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer"
+                >
+                  <span>Evaluate Supported Stone</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+            <div className="lg:col-span-5 relative h-48 sm:h-56 lg:h-full min-h-[210px] border-t lg:border-t-0 lg:border-l border-white/10">
+              <Image
+                src="/images/editorial/corundum-assortment.jpg"
+                alt="Museum showcase of faceted corundum and colored gemstones"
+                fill
+                sizes="(max-width: 1024px) 100vw, 440px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0E1A2B]/65 via-transparent to-transparent" />
+            </div>
           </div>
-
-          <Link
-            href="/evaluate/gemstone"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0E2A47] hover:bg-slate-800 text-white px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition self-start sm:self-auto cursor-pointer"
-          >
-            <span>Evaluate Supported Stone</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+        </section>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-2 scrollbar-none">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 border-b border-[#E4DDD1] pb-3">
           <button
             type="button"
             onClick={() => setActiveTab("categories")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
+            className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
               activeTab === "categories"
-                ? "bg-[#0E2A47] text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-[#0E1A2B] text-white shadow-xs"
+                : "text-[#5B6474] hover:text-[#0E1A2B] hover:bg-[#EFE9DC]"
             }`}
           >
-            <Gem className="w-4 h-4" />
-            <span>Gemstone Categories</span>
+            <Gem className="w-4 h-4 shrink-0" />
+            <span className="truncate">Varieties</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("identification")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
+            className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
               activeTab === "identification"
-                ? "bg-[#0E2A47] text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-[#0E1A2B] text-white shadow-xs"
+                : "text-[#5B6474] hover:text-[#0E1A2B] hover:bg-[#EFE9DC]"
             }`}
           >
-            <Compass className="w-4 h-4" />
-            <span>Identification Guidance</span>
+            <Compass className="w-4 h-4 shrink-0" />
+            <span className="truncate">Identification</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("four_cs")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
+            className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
               activeTab === "four_cs"
-                ? "bg-[#0E2A47] text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-[#0E1A2B] text-white shadow-xs"
+                : "text-[#5B6474] hover:text-[#0E1A2B] hover:bg-[#EFE9DC]"
             }`}
           >
-            <SlidersHorizontal className="w-4 h-4" />
-            <span>4C Evaluation Explanations</span>
+            <SlidersHorizontal className="w-4 h-4 shrink-0" />
+            <span className="truncate">4Cs Rubric</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("treatment_origin")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap cursor-pointer ${
+            className={`flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
               activeTab === "treatment_origin"
-                ? "bg-[#0E2A47] text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-[#0E1A2B] text-white shadow-xs"
+                : "text-[#5B6474] hover:text-[#0E1A2B] hover:bg-[#EFE9DC]"
             }`}
           >
-            <Flame className="w-4 h-4" />
-            <span>Treatment &amp; Origin</span>
+            <Flame className="w-4 h-4 shrink-0" />
+            <span className="truncate">Treatment &amp; Origin</span>
           </button>
         </div>
 
