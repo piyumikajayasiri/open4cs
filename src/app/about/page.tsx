@@ -72,15 +72,40 @@ const referenceGallery = [
 
 export default function AboutPage() {
   return (
+<<<<<<< HEAD
     <main className="bg-[#FAF8F4] text-[#121824]">
       {/* 1. EDITORIAL MASTHEAD HERO (Light Parchment Contrast vs Home's Dark Hero) */}
       <section className="border-b border-[#E4DDD1] bg-[#FAF8F4] py-14 sm:py-18 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+=======
+<<<<<<< HEAD
+    <main className="bg-[#F8FAFC] text-slate-900">
+      <section
+        className="border-b border-slate-200 bg-cover bg-center lg:h-100vh py-12 lg:py-20"
+        style={{
+          backgroundImage:
+            "linear-gradient(110deg, rgba(248, 250, 252, 0.96) 0%, rgba(248, 250, 252, 0.88) 45%, rgba(11, 21, 48, 0.5) 100%), url('/images/gemstones/ceylon-blue-sapphire.jpg')",
+        }}
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="space-y-6 lg:col-span-7">
+            <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl">
+              About Us
+            </h1>
+=======
+    <main className="about-page bg-[#F8FAFC] text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+      {/* Hero Section */}
+      <section className="about-hero relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden border-b border-blue-100 bg-[linear-gradient(135deg,#f8fbff_0%,#fff_50%,#eef5ff_100%)] py-12 sm:py-16 lg:py-20">
+        <div className="about-glow about-glow-one" aria-hidden="true" />
+        <div className="about-glow about-glow-two" aria-hidden="true" />
+        <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+>>>>>>> 1d309637f76a2cf1900f62d181399d595280caf0
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div className="animate-atelier-rise space-y-6 lg:col-span-6">
               <div className="inline-flex items-center gap-2 border-l-2 border-[#B8532E] pl-3 text-xs font-bold uppercase tracking-[0.18em] text-[#B8532E]">
                 Individual Software Engineering &amp; Gemmological Research Project
               </div>
+>>>>>>> 3ba1d9e00c2471ef3d7a8650803a80192da97f94
 
               <h1 className="font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#0E1A2B] sm:text-5xl lg:text-6xl">
                 About Open 4Cs
