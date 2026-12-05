@@ -1,0 +1,2 @@
+_id,approvedAt,approvedBy,createdAt,description,fourCWeights.carat,fourCWeights.clarity,fourCWeights.color,fourCWeights.cut,name,notes,priceRangePercentage,status,updatedAt,version
+6ac29c1d717c87fad5cbb724,,,2026-10-04T18:34:05.381Z,Development prototype rule set for gemstone evaluation and pricing.,0.2,0.25,0.35,0.2,Prototype Version 1,Initial prototype version awaiting expert/CAGS validation.,0.1,DRAFT,2026-10-04T18:34:05.381Z,prototype-v1
