@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 
 import { connectToDatabase } from "@/lib/mongodb";
 import User, { toSafeUserDTO } from "@/models/User";
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!user.isActive || user.status === "SUSPENDED") {
+    if (user.isActive === false || user.status === "SUSPENDED") {
       return Response.json(
         {
           error: "This account is inactive or suspended.",
@@ -59,12 +59,15 @@ export async function POST(request: Request) {
 
     const sessionToken = await createSessionToken({
       userId: user._id.toString(),
-      role: user.role,
+      role: user.role === "ADMIN" ? "CAGS_ADMIN" : user.role,
     });
 
-    const cookieStore = await cookies();
+    const response = NextResponse.json({
+      message: "Login successful.",
+      user: toSafeUserDTO(user),
+    });
 
-    cookieStore.set("session", sessionToken, {
+    response.cookies.set("session", sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
@@ -72,10 +75,7 @@ export async function POST(request: Request) {
       maxAge: 60 * 60 * 24 * 7,
     });
 
-    return Response.json({
-      message: "Login successful.",
-      user: toSafeUserDTO(user),
-    });
+    return response;
   } catch (error) {
     console.error("Login failed:", error);
 

@@ -46,45 +46,86 @@ const EXCLUDED_SOURCE_PRODUCT_IDS = new Set([
   "10522275741995",
 ]);
 
+function normalizeCsvHeader(header: string): string {
+  const key = header.replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  const aliases: Record<string, string> = {
+    referenceid: "reference_id",
+    refid: "refId",
+    sourceproductid: "source_product_id",
+    variety: "variety",
+    category: "category",
+    categoryaslisted: "category_as_listed",
+    carat: "carat",
+    caratct: "carat",
+    caratweight: "carat_weight",
+    referenceprice: "referencePrice",
+    price: "price",
+    pricelkr: "price",
+    priceinr: "price",
+    priceamount: "priceAmount",
+    pricetotalinr: "price_total_inr",
+    pricetotallkr: "price_total_lkr",
+    pricepercarat: "pricePerCarat",
+    pricepercaratlkr: "pricePerCarat",
+    pricepercaratinr: "price_per_carat_inr",
+    priceperct: "pricePerCt",
+    priceperctlkr: "pricePerCt",
+    priceperctinr: "pricePerCt",
+    currency: "currency",
+  };
+  return aliases[key] || header.replace(/^\uFEFF/, "").trim();
+}
+
 function parseCsv(csvText: string): ImportRow[] {
-  const lines = csvText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+  // Parse records with quote awareness so commas and line breaks inside quoted
+  // spreadsheet cells do not shift the values into the wrong columns.
+  const text = csvText.replace(/^\uFEFF/, "");
+  const records: string[][] = [];
+  let record: string[] = [];
+  let field = "";
+  let insideQuotes = false;
 
-  if (lines.length < 2) return [];
-
-  const headers = lines[0].split(",").map((h) => h.trim().replace(/^["']|["']$/g, ""));
-  const rows: ImportRow[] = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const values: string[] = [];
-    let current = "";
-    let insideQuotes = false;
-
-    for (let c = 0; c < lines[i].length; c++) {
-      const char = lines[i][c];
-      if (char === '"' || char === "'") {
-        insideQuotes = !insideQuotes;
-      } else if (char === "," && !insideQuotes) {
-        values.push(current.trim().replace(/^["']|["']$/g, ""));
-        current = "";
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"') {
+      if (insideQuotes && text[i + 1] === '"') {
+        field += '"';
+        i++;
       } else {
-        current += char;
+        insideQuotes = !insideQuotes;
       }
+    } else if (char === "," && !insideQuotes) {
+      record.push(field.trim());
+      field = "";
+    } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+      if (char === "\r" && text[i + 1] === "\n") i++;
+      record.push(field.trim());
+      if (record.some((value) => value !== "")) records.push(record);
+      record = [];
+      field = "";
+    } else {
+      field += char;
     }
-    values.push(current.trim().replace(/^["']|["']$/g, ""));
-
-    const rowObj: ImportRow = {};
-    for (let h = 0; h < headers.length; h++) {
-      const header = headers[h];
-      const val = values[h] ?? "";
-      rowObj[header] = val;
-    }
-    rows.push(rowObj);
   }
 
-  return rows;
+  record.push(field.trim());
+  if (record.some((value) => value !== "")) records.push(record);
+  if (records.length < 2) return [];
+
+  const headers = records[0].map(normalizeCsvHeader);
+  return records.slice(1).map((values) => {
+    const row: ImportRow = {};
+    headers.forEach((header, index) => {
+      row[header] = values[index] ?? "";
+    });
+    return row;
+  });
+}
+
+function parseImportNumber(value: unknown): number {
+  if (typeof value === "number") return value;
+  const normalized = String(value ?? "").trim().replace(/,/g, "");
+  return normalized === "" ? 0 : Number(normalized);
 }
 
 export async function POST(request: NextRequest) {
@@ -189,23 +230,27 @@ export async function POST(request: NextRequest) {
         r.category_as_listed || r.variety || r.category || "Blue Sapphire"
       ).trim();
 
-      const carat = Number(r.carat_weight ?? r.caratWeight ?? r.carat ?? 0);
+      const carat = parseImportNumber(r.carat_weight ?? r.caratWeight ?? r.carat ?? 0);
       const rawCurrency = String(r.currency || "INR").toUpperCase().trim();
 
-      let rawTotal = Number(r.price_total_inr ?? r.referencePrice ?? r.price ?? r.priceAmount ?? 0);
-      let rawPerCarat = Number(r.price_per_carat_inr ?? r.pricePerCarat ?? r.pricePerCt ?? 0);
+      let rawTotal = parseImportNumber(
+        r.price_total_inr ?? r.price_total_lkr ?? r.referencePrice ?? r.price ?? r.priceAmount ?? 0
+      );
+      let rawPerCarat = parseImportNumber(
+        r.price_per_carat_inr ?? r.price_per_carat_lkr ?? r.pricePerCarat ?? r.pricePerCt ?? 0
+      );
 
-      if (isNaN(carat) || carat <= 0) {
+      if (!Number.isFinite(carat) || carat <= 0) {
         rowErrors.push("Carat weight must be a positive number.");
       }
 
-      if (rawTotal <= 0 && rawPerCarat > 0 && carat > 0) {
+      if ((!Number.isFinite(rawTotal) || rawTotal <= 0) && Number.isFinite(rawPerCarat) && rawPerCarat > 0 && carat > 0) {
         rawTotal = Math.round(rawPerCarat * carat);
-      } else if (rawPerCarat <= 0 && rawTotal > 0 && carat > 0) {
+      } else if ((!Number.isFinite(rawPerCarat) || rawPerCarat <= 0) && Number.isFinite(rawTotal) && rawTotal > 0 && carat > 0) {
         rawPerCarat = Math.round(rawTotal / carat);
       }
 
-      if (rawTotal <= 0) {
+      if (!Number.isFinite(rawTotal) || rawTotal <= 0) {
         rowErrors.push("Reference price or price per carat is required and must be positive.");
       }
 

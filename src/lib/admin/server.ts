@@ -12,13 +12,15 @@ export type AdminActor = { id: string; name: string };
 
 export async function adminRoute(request: Request, handler: (actor: AdminActor) => Promise<Response>) {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser(request);
     if (!user?.id) throw new AdminError("Sign in to continue.", 401);
     if (user.role !== "CAGS_ADMIN") throw new AdminError("Administrator access required.", 403);
     if (request.method !== "GET" && request.headers.get("origin") && request.headers.get("origin") !== new URL(request.url).origin) throw new AdminError("This request must come from the administration site.", 403);
     await connectDB();
     const current = await User.findById(user.id).select("role status isActive deletedAt").lean();
-    if (!current || current.deletedAt || current.isActive === false || current.role !== "CAGS_ADMIN" || current.status !== "ACTIVE") throw new AdminError("Your administrator access is no longer active. Sign in again.", 403);
+    const currentRole = current?.role === "ADMIN" ? "CAGS_ADMIN" : current?.role;
+    const currentStatus = current?.status ?? "ACTIVE";
+    if (!current || current.deletedAt || current.isActive === false || currentRole !== "CAGS_ADMIN" || currentStatus !== "ACTIVE") throw new AdminError("Your administrator access is no longer active. Sign in again.", 403);
     return await handler({ id: user.id, name: user.name || "Administrator" });
   } catch (error) {
     if (error instanceof AdminError) return NextResponse.json({ message: error.message, errors: error.errors }, { status: error.status });

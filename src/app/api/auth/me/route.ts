@@ -1,19 +1,20 @@
 import bcrypt from "bcryptjs";
+import type { NextRequest } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await getCurrentUser(request);
     if (!currentUser) return Response.json({ error: "Not authenticated." }, { status: 401 });
 
     await connectToDatabase();
 
     const user = await User.findById(currentUser.id);
 
-    if (!user || !user.isActive || user.status === "SUSPENDED") {
+    if (!user || user.isActive === false || user.status === "SUSPENDED") {
       return Response.json(
         { error: "User account is unavailable or suspended." },
         { status: 401 }
@@ -26,7 +27,7 @@ export async function GET() {
         name: user.name,
         email: user.email,
         category: user.category,
-        role: user.role,
+        role: user.role === "ADMIN" ? "CAGS_ADMIN" : user.role,
         organization: user.organization || "Perera Gems · Beruwala",
         preferredLanguage: user.preferredLanguage || "English",
         reportCurrency: user.reportCurrency || "LKR — Sri Lankan Rupee",
@@ -48,9 +49,9 @@ export async function GET() {
   }
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await getCurrentUser(request);
     if (!currentUser) return Response.json({ error: "Not authenticated." }, { status: 401 });
 
     const body = await request.json();
@@ -74,7 +75,7 @@ export async function PATCH(request: Request) {
     }
     const user = await userQuery;
 
-    if (!user || !user.isActive || user.status === "SUSPENDED") {
+    if (!user || user.isActive === false || user.status === "SUSPENDED") {
       return Response.json(
         { error: "User account is unavailable or suspended." },
         { status: 401 }
@@ -118,7 +119,7 @@ export async function PATCH(request: Request) {
         name: user.name,
         email: user.email,
         category: user.category,
-        role: user.role,
+        role: user.role === "ADMIN" ? "CAGS_ADMIN" : user.role,
         organization: user.organization,
         preferredLanguage: user.preferredLanguage,
         reportCurrency: user.reportCurrency,

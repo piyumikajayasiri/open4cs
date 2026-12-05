@@ -37,7 +37,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         await connectDB();
 
-        const email = String(credentials.email).toLowerCase();
+        const email = String(credentials.email).trim().toLowerCase();
 
         const user = await User.findOne({ email }).select("+passwordHash");
 
@@ -62,7 +62,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           id: user._id.toString(),
           name: user.name,
           email: user.email,
-          role: user.role,
+          role: user.role === "ADMIN" ? "CAGS_ADMIN" : user.role,
           category: user.category,
         };
       },

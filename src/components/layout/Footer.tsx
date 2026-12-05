@@ -7,6 +7,7 @@ export default function Footer() {
   const pathname = usePathname();
 
   if (
+    pathname?.startsWith("/register") ||
     pathname?.startsWith("/dashboard") ||
     pathname?.startsWith("/admin") ||
     pathname?.startsWith("/evaluate") ||

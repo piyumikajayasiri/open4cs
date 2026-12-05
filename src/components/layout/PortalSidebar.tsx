@@ -135,7 +135,7 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
     <div className="flex h-full flex-col justify-between p-4">
       <div>
         <Link
-          href="/dashboard"
+          href="/"
           onClick={() => setMobileOpen(false)}
           className="mb-5 flex items-center gap-3 px-2 py-3 border-b border-white/10"
         >

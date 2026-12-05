@@ -127,6 +127,17 @@ export interface FullReferenceRecord {
   isAvailableStock?: boolean;
 }
 
+function normalizeReferenceRecord(record: FullReferenceRecord): FullReferenceRecord {
+  return {
+    ...record,
+    referenceId: typeof record?.referenceId === "string" ? record.referenceId : "",
+    variety:
+      typeof record?.variety === "string" && record.variety.trim()
+        ? record.variety
+        : "Unspecified",
+  };
+}
+
 export default function ReferenceGemstonesPage() {
   const [references, setReferences] = useState<FullReferenceRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -218,7 +229,7 @@ export default function ReferenceGemstonesPage() {
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.references)) {
-          setReferences(data.references);
+          setReferences(data.references.map(normalizeReferenceRecord));
         }
       } else {
         showToast("Failed to fetch reference database records.", "error");
@@ -237,7 +248,7 @@ export default function ReferenceGemstonesPage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (isMounted && data && Array.isArray(data.references)) {
-          setReferences(data.references);
+          setReferences(data.references.map(normalizeReferenceRecord));
         }
       })
       .catch((err) => {
@@ -1693,7 +1704,7 @@ export default function ReferenceGemstonesPage() {
                               </span>
                             ) : (
                               <span className="text-rose-700 font-semibold" title={vr.errors.join("; ")}>
-                                Error: {vr.errors[0]}
+                                Error: {vr.errors.join("; ")}
                               </span>
                             )}
                           </td>
