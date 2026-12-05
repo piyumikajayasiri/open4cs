@@ -31,6 +31,7 @@ type UserProfile = {
 export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalSidebarProps) {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     async function loadUser() {
@@ -98,6 +99,16 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
       ),
     },
     {
+      id: "compare",
+      label: "Compare Stones",
+      href: "/compare",
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7" />
+        </svg>
+      ),
+    },
+    {
       id: "guide",
       label: "Gemstone Guide",
       href: "/guide",
@@ -120,27 +131,30 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
     },
   ];
 
-  return (
-    <aside className="w-64 bg-[#070D1E] text-white flex flex-col justify-between p-4 flex-shrink-0 min-h-screen sticky top-0 h-screen border-r border-slate-800 hidden md:flex">
+  const sidebarContent = (
+    <div className="flex h-full flex-col justify-between p-4">
       <div>
-        {/* Brand Header */}
-        <Link href="/dashboard" className="flex items-center gap-3 px-3 py-4 mb-4">
-          <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md">
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-              <path d="M12 2L2 9l10 13L22 9L12 2zm0 3.2L18.6 9 12 18.2 5.4 9 12 5.2z" />
+        <Link
+          href="/dashboard"
+          onClick={() => setMobileOpen(false)}
+          className="mb-5 flex items-center gap-3 px-2 py-3 border-b border-white/10"
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5C271]/30 bg-[#13233A] text-white">
+            <svg className="h-4 w-4 text-[#E5C271]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 4h12l4 5-10 11L2 9l4-5z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2 9h20" />
             </svg>
           </div>
           <div>
-            <span className="font-bold text-white text-base leading-none block">
+            <span className="font-display text-lg font-bold text-white leading-none block">
               Open 4Cs
             </span>
-            <span className="text-[9px] font-extrabold tracking-widest text-slate-400 uppercase block mt-1">
-              Gemstone Evaluation
+            <span className="text-[9px] font-semibold tracking-[0.2em] text-[#9AA6B8] uppercase block mt-1">
+              Appraisal Studio
             </span>
           </div>
         </Link>
 
-        {/* Navigation Items */}
         <nav className="space-y-1">
           {navItems.map((item) => {
             const isActive = activeItem === item.id;
@@ -148,13 +162,14 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
               <Link
                 key={item.id}
                 href={item.href}
+                onClick={() => setMobileOpen(false)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
                   isActive
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-300 hover:bg-slate-800/60 hover:text-white"
+                    ? "bg-[#FAF8F4] text-[#0E1A2B] shadow-xs"
+                    : "text-[#C5CEDB] hover:bg-white/8 hover:text-white"
                 }`}
               >
-                <span className={isActive ? "text-slate-900" : "text-slate-400"}>
+                <span className={isActive ? "text-[#183B74]" : "text-[#8D99AC]"}>
                   {item.icon}
                 </span>
                 <span>{item.label}</span>
@@ -163,15 +178,16 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
           })}
 
           {user?.role === "CAGS_ADMIN" && (
-            <div className="pt-3 border-t border-slate-800/80">
-              <div className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="pt-3 mt-3 border-t border-white/10">
+              <div className="px-3.5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8D99AC]">
                 Governance
               </div>
               <Link
                 href="/admin/reference-gemstones"
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white transition"
+                onClick={() => setMobileOpen(false)}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#CBD2DE] hover:bg-white/8 hover:text-white transition"
               >
-                <span className="text-amber-400">
+                <span className="text-[#E5C271]">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
@@ -183,37 +199,99 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
         </nav>
       </div>
 
-      {/* User Profile Card in Footer */}
-      <div className="bg-[#121B36] rounded-2xl p-3 flex items-center justify-between border border-slate-700/50">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 shadow">
-            {userInitials}
+      <div className="rounded-2xl border border-white/10 bg-[#13233A] p-3 flex items-center justify-between gap-2">
+        {user ? (
+          <>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-[#E5C271] text-[#0E1A2B] font-bold text-xs flex items-center justify-center shrink-0">
+                {userInitials}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-white truncate">
+                  {user.name}
+                </p>
+                <p className="text-[10px] text-[#9AA6B8] truncate">
+                  {user.category}
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={handleLogout}
+              className="text-[#9AA6B8] hover:text-rose-300 p-1.5 rounded-lg transition cursor-pointer"
+              title="Sign out"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                />
+              </svg>
+            </button>
+          </>
+        ) : (
+          <div className="flex items-center justify-between gap-2 w-full">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-white truncate">Guest Visitor</p>
+              <p className="text-[10px] text-[#9AA6B8] truncate">Public reference mode</p>
+            </div>
+            <Link
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg bg-[#E5C271] hover:bg-[#DFB759] px-2.5 py-1 text-[11px] font-bold text-[#0E1A2B] transition shrink-0"
+            >
+              Sign In
+            </Link>
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-white truncate">
-              {user?.name || "Nimal Perera"}
-            </p>
-            <p className="text-[10px] text-slate-400 truncate">
-              {user?.category || "Trader · Colombo"}
-            </p>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-64 bg-[#0E1A2B] text-white flex-col flex-shrink-0 min-h-screen sticky top-0 h-screen border-r border-[#1F314A]">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Top Studio Bar (in normal flow above content so it never overlaps cards) */}
+      <div className="md:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#1F314A] bg-[#0E1A2B] px-4 py-3 text-white w-full">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5C271]/35 bg-[#13233A]">
+            <svg className="h-4 w-4 text-[#E5C271]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 4h12l4 5-10 11L2 9l4-5z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2 9h20" />
+            </svg>
           </div>
-        </div>
+          <span className="font-display text-base font-bold text-white">Open 4Cs Studio</span>
+        </Link>
 
         <button
-          onClick={handleLogout}
-          className="text-slate-400 hover:text-red-400 p-1.5 rounded-lg transition"
-          title="Sign out"
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-label="Open portal navigation"
+          className="flex items-center gap-2 rounded-lg border border-[#E5C271]/40 bg-[#13233A] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-            />
-          </svg>
+          <span>{mobileOpen ? "Close" : "Menu"}</span>
         </button>
       </div>
-    </aside>
+
+      {mobileOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 flex bg-[#0E1A2B]/60 backdrop-blur-xs"
+          onClick={() => setMobileOpen(false)}
+        >
+          <aside
+            className="w-64 bg-[#0E1A2B] text-white h-full border-r border-[#1F314A]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

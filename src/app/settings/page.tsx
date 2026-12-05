@@ -174,7 +174,7 @@ export default function SettingsPage() {
     .slice(0, 2) || "NP";
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#FAF8F4] text-[#121824]">
       {/* Toast Notification Container */}
       <ToastNotification toasts={toasts} onDismiss={dismissToast} />
 
@@ -182,16 +182,19 @@ export default function SettingsPage() {
       <PortalSidebar activeItem="settings" />
 
       {/* Main Settings Content */}
-      <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto space-y-8">
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-8 min-w-0">
         
         {/* Title Header with Save Button */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.18em] text-[#183B74]">
+              Account &amp; Preferences
+            </span>
+            <h1 className="font-display text-3xl lg:text-4xl font-bold text-[#0E1A2B] tracking-tight mt-1">
               Settings
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Profile, category, security and notifications
+            <p className="text-xs sm:text-sm text-[#5B6474] mt-1">
+              Profile, evaluator category, security and notifications
             </p>
           </div>
 
@@ -200,9 +203,9 @@ export default function SettingsPage() {
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="rounded-xl bg-[#070D1E] hover:bg-[#152347] text-white text-xs sm:text-sm font-bold px-4 py-2.5 flex items-center gap-2 shadow-xs transition duration-150 cursor-pointer disabled:opacity-50"
+              className="rounded-xl bg-[#0E1A2B] hover:bg-[#183B74] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 flex items-center gap-2 shadow-xs transition duration-150 cursor-pointer disabled:opacity-50"
             >
-              <Check className="w-4 h-4" />
+              <Check className="w-4 h-4 text-[#E5C271]" />
               <span>{isSaving ? "Saving..." : "Save Changes"}</span>
             </button>
           </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import EvaluationComparison from "@/components/gemstone/EvaluationComparison";
+import PortalSidebar from "@/components/layout/PortalSidebar";
 
 type UserProfile = {
   id: string;
@@ -78,18 +79,6 @@ export default function DashboardPage() {
     loadDashboardData();
   }, [router]);
 
-  async function handleLogout() {
-    try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-      if (response.ok) {
-        router.replace("/login");
-        router.refresh();
-      }
-    } catch {
-      // Keep the current session visible if the server could not clear it.
-    }
-  }
-
   function handleDownloadReport(id: string) {
     window.open(`/api/evaluations/${id}/report`, "_blank");
   }
@@ -110,211 +99,55 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAF8F4] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-semibold text-slate-600">Loading your dashboard...</p>
+          <div className="w-10 h-10 border-4 border-[#183B74] border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-sm font-semibold text-[#475162]">Loading your dashboard...</p>
         </div>
       </div>
     );
   }
 
-  // Format initials from user name
-  const userInitials = user?.name
-    ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
-    : "NP";
-
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-slate-900">
-      
-      {/* ================= LEFT SIDEBAR ================= */}
-      <aside className="w-64 bg-[#070D1E] text-white flex flex-col justify-between p-4 flex-shrink-0 min-h-screen sticky top-0 h-screen border-r border-slate-800">
-        <div>
-          {/* Logo Brand Header */}
-          <div className="flex items-center gap-3 px-3 py-4 mb-4">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M12 2L2 9l10 13L22 9L12 2zm0 3.2L18.6 9 12 18.2 5.4 9 12 5.2z" />
-              </svg>
-            </div>
-            <div>
-              <span className="font-bold text-white text-base leading-none block">
-                Open 4Cs
-              </span>
-              <span className="text-[9px] font-extrabold tracking-widest text-slate-400 uppercase block mt-1">
-                Gemstone Evaluation
-              </span>
-            </div>
-          </div>
-
-          {/* Navigation Menu */}
-          <nav className="space-y-1">
-            <button
-              onClick={() => { setActiveTab("dashboard"); setIsComparing(false); }}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
-                activeTab === "dashboard" && !isComparing
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-300 hover:bg-slate-800/60 hover:text-white"
-              }`}
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-              </svg>
-              <span>Dashboard</span>
-            </button>
-
-            <Link
-              href="/evaluate/gemstone"
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white transition"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>New Evaluation</span>
-            </Link>
-
-            <Link
-              href="/history"
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white transition"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Evaluation History</span>
-            </Link>
-
-            <Link
-              href="/compare"
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white transition"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              <span>Compare Gemstones</span>
-            </Link>
-
-            <button
-              onClick={() => router.push("/evaluations")}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white transition cursor-pointer"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>Reports</span>
-            </button>
-
-            <Link
-              href="/#evaluation"
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white transition"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-              <span>Gemstone Catalogue</span>
-            </Link>
-
-            <Link
-              href="/learn"
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/60 hover:text-white transition"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-              <span>Learning / 4Cs Guide</span>
-            </Link>
-
-            {user?.role === "CAGS_ADMIN" && (
-              <>
-                <Link
-                  href="/admin"
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-amber-300 hover:bg-amber-950/40 transition"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  </svg>
-                  <span>CAGS Admin Portal</span>
-                </Link>
-
-                <Link
-                  href="/admin/reference-gemstones"
-                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-blue-300 hover:bg-blue-950/40 transition"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                  </svg>
-                  <span>Reference Register</span>
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-
-        {/* User Profile Card Footer */}
-        <div className="bg-[#121B36] rounded-2xl p-3 flex items-center justify-between border border-slate-700/50">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0 shadow">
-              {userInitials}
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-white truncate">
-                {user?.name || "Nimal Perera"}
-              </p>
-              <p className="text-[10px] text-slate-400 truncate">
-                {user?.category || "Trader · Colombo"}
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={handleLogout}
-            className="text-slate-400 hover:text-red-400 p-1.5 rounded-lg transition"
-            title="Sign out"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </button>
-        </div>
-      </aside>
+    <div className="min-h-screen bg-[#FAF8F4] flex flex-col md:flex-row font-sans text-[#121824]">
+      <PortalSidebar activeItem="dashboard" />
 
       {/* ================= MAIN CONTENT AREA ================= */}
-      <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto space-y-8">
-        
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-8 min-w-0">
         {/* Header & Greetings */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight">
-              Good Morning, {user?.name?.split(" ")[0] || "Nimal"}
+            <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.18em] text-[#183B74]">
+              Evaluator Workbench
+            </span>
+            <h1 className="font-display text-3xl lg:text-4xl font-bold text-[#0E1A2B] tracking-tight mt-1">
+              Welcome, {user?.name?.split(" ")[0] || "Evaluator"}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Tuesday, September 24 · Rule version 4.2 active · 6 reference records updated this week
+            <p className="text-xs sm:text-sm text-[#5B6474] mt-1">
+              Rule version 4.2 active · Saved gemstone evaluations &amp; benchmark history
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setActiveTab("history")}
-              className="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-xs transition"
+              className="border border-[#D6CEC0] bg-white hover:bg-[#F4F0E8] text-[#3B4252] text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
             >
-              <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#5B6474]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>History</span>
             </button>
 
             <Link
-              href="/#evaluation"
-              className="bg-[#070D1E] hover:bg-[#152347] text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-md transition"
+              href="/evaluate/gemstone"
+              className="bg-[#0E1A2B] hover:bg-[#183B74] text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-xs transition"
             >
-              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#E5C271]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
               </svg>
-              <span>+ New Evaluation</span>
+              <span>New Evaluation</span>
             </Link>
           </div>
         </div>
@@ -500,8 +333,26 @@ export default function DashboardPage() {
                         <th className="py-3 px-2 text-right">ACTIONS</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
-                      {displayEvaluations.map((item) => {
+                    <tbody className="divide-y divide-slate-100">
+                      {displayEvaluations.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-10 text-center">
+                            <p className="text-xs font-semibold text-[#0E1A2B]">
+                              No evaluations recorded yet
+                            </p>
+                            <p className="mt-1 text-xs text-[#5B6474]">
+                              Start your first natural Ceylon corundum assessment to generate scores and price guidance.
+                            </p>
+                            <Link
+                              href="/evaluate/gemstone"
+                              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0E1A2B] hover:bg-[#183B74] px-4 py-2 text-xs font-semibold text-white transition"
+                            >
+                              <span>Start New Evaluation</span>
+                            </Link>
+                          </td>
+                        </tr>
+                      ) : (
+                        displayEvaluations.map((item) => {
                         const evalId = item._id.startsWith("EV-") ? item._id : `EV-2026-${item._id.slice(-4)}`;
                         const variety =
                           typeof item.gemstoneId === "object"
@@ -571,7 +422,8 @@ export default function DashboardPage() {
                             </td>
                           </tr>
                         );
-                      })}
+                      })
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -581,83 +433,88 @@ export default function DashboardPage() {
               <div className="lg:col-span-4 space-y-6">
                 
                 {/* Quick Start Card */}
-                <div className="bg-[#070D1E] text-white rounded-2xl p-5 border border-slate-800 shadow-md">
-                  <h3 className="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase mb-3.5">
+                <div className="bg-[#0E1A2B] text-white rounded-2xl p-5 border border-[#1F314A] shadow-md">
+                  <h3 className="text-[10px] font-extrabold tracking-wider text-[#9AA6B8] uppercase mb-3.5">
                     QUICK START
                   </h3>
 
                   <div className="space-y-2">
                     <Link
-                      href="/#evaluation"
-                      className="w-full bg-[#121B36] hover:bg-[#1A264B] text-slate-100 font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-slate-700/40"
+                      href="/evaluate/gemstone"
+                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10"
                     >
-                      <span className="text-blue-400 text-xs">▶</span>
+                      <span className="text-[#E5C271] text-xs">▶</span>
                       <span>Start New Evaluation</span>
                     </Link>
 
                     <button
+                      type="button"
                       onClick={() => setActiveTab("history")}
-                      className="w-full bg-[#121B36] hover:bg-[#1A264B] text-slate-100 font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-slate-700/40 text-left"
+                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10 text-left cursor-pointer"
                     >
-                      <span className="text-blue-400 text-xs">🕒</span>
+                      <span className="text-[#E5C271] text-xs">🕒</span>
                       <span>View History</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => setIsComparing(true)}
-                      className="w-full bg-[#121B36] hover:bg-[#1A264B] text-slate-100 font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-slate-700/40 text-left"
+                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10 text-left cursor-pointer"
                     >
-                      <span className="text-blue-400 text-xs">📊</span>
+                      <span className="text-[#E5C271] text-xs">📊</span>
                       <span>Compare Gemstones</span>
                     </button>
 
                     <Link
-                      href="/learn"
-                      className="w-full bg-[#121B36] hover:bg-[#1A264B] text-slate-100 font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-slate-700/40"
+                      href="/guide"
+                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10"
                     >
-                      <span className="text-blue-400 text-xs">📖</span>
-                      <span>Learn 4Cs</span>
+                      <span className="text-[#E5C271] text-xs">📖</span>
+                      <span>Gemstone Guide</span>
                     </Link>
                   </div>
                 </div>
 
-                {/* Recent Activity Card */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs space-y-4">
-                  <h3 className="text-[10px] font-extrabold tracking-wider text-slate-800 uppercase">
+                {/* Recent Activity Card (Derived strictly from real loaded evaluations) */}
+                <div className="bg-white rounded-2xl border border-[#E4DDD1] p-5 shadow-xs space-y-4">
+                  <h3 className="text-[10px] font-extrabold tracking-wider text-[#0E1A2B] uppercase">
                     RECENT ACTIVITY
                   </h3>
 
-                  <div className="space-y-3.5 text-xs">
-                    <div className="flex items-start gap-3">
-                      <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
-                        ✓
-                      </div>
-                      <div>
-                        <p className="font-semibold text-slate-800">EV-2026-0847 finalised</p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">2h ago</p>
-                      </div>
+                  {evaluations.length === 0 ? (
+                    <p className="text-xs text-[#5B6474] leading-relaxed">
+                      Your saved appraisal events and completed benchmark records will appear here after your first evaluation.
+                    </p>
+                  ) : (
+                    <div className="space-y-3.5 text-xs">
+                      {evaluations.slice(0, 3).map((ev) => {
+                        const evalCode = `EV-${ev._id.slice(-6).toUpperCase()}`;
+                        const variety =
+                          typeof ev.gemstoneId === "object"
+                            ? ev.gemstoneId?.variety ?? "Corundum"
+                            : "Corundum";
+                        const evDate = ev.createdAt
+                          ? new Date(ev.createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })
+                          : "Recent";
+                        return (
+                          <div key={ev._id} className="flex items-start gap-3">
+                            <div className="w-5 h-5 rounded-full bg-[#EBF6F1] text-[#16654B] flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
+                              ✓
+                            </div>
+                            <div>
+                              <p className="font-semibold text-[#0E1A2B]">
+                                {evalCode} · {variety}
+                              </p>
+                              <p className="text-[10px] text-[#5B6474] mt-0.5">{evDate}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-
-                    <div className="flex items-start gap-3">
-                      <div className="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
-                        📄
-                      </div>
-                      <div>
-                        <p className="font-semibold text-slate-800">Draft saved · Pink Sapphire</p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Yesterday</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <div className="w-5 h-5 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
-                        📥
-                      </div>
-                      <div>
-                        <p className="font-semibold text-slate-800">Report RG-118 downloaded</p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Sep 21</p>
-                      </div>
-                    </div>
-                  </div>
+                  )}
                 </div>
 
               </div>

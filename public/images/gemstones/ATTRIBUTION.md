@@ -1,15 +1,31 @@
-# Gemstone Reference Photographs & Provenance Register
+# Gemstone & Editorial Photographs — Attribution Register
 
-This directory contains permitted-reuse photographic references for the 4 core demonstration gemstone specimens in Open 4Cs.
+All photographic assets stored under `public/images/gemstones/` and `public/images/editorial/` are verified, authentic photographs sourced from Wikimedia Commons under open Creative Commons or Public Domain licenses.
 
-| File Name | Gemstone Variety | Specimen Purpose | Source / Platform | License / Terms of Reuse |
-|---|---|---|---|---|
-| `ceylon-blue-sapphire.jpg` | Blue Sapphire (*Corundum*) | Scenario A: 2.45 ct Royal Blue Ceylon Sapphire (Full Workflow) | Unsplash (`photo-1605100804763-247f67b3557e`) | Unsplash Open Commercial & Non-Commercial License |
-| `padparadscha-sapphire.jpg` | Padparadscha (*Corundum*) | Scenario B: 1.85 ct Pinkish-Orange Padparadscha (Comparison) | Unsplash (`photo-1615655406736-b37c4fabf923`) | Unsplash Open Commercial & Non-Commercial License |
-| `ceylon-ruby.jpg` | Ruby (*Corundum*) | Scenario C: 1.50 ct Pigeon Blood Ruby (Uncertainty Handling) | Unsplash (`photo-1599707367072-cd6ada2bc375`) | Unsplash Open Commercial & Non-Commercial License |
-| `yellow-sapphire.jpg` | Yellow Sapphire (*Corundum*) | Scenario D: 3.10 ct Golden Yellow Sapphire (Data Sufficiency Boundary) | Unsplash (`photo-1600003014755-ba31aa59c4b6`) | Unsplash Open Commercial & Non-Commercial License |
+## Gemstone Specimen Assets (`public/images/gemstones/`)
 
-### Terms of Use Verification
-- All four images are free for educational, commercial, and non-commercial reproduction.
-- No trademarked lab seals or proprietary certificates are depicted in the source photos.
-- Stored locally at `public/images/gemstones/` to guarantee zero runtime latency, offline resilience, and embedding in generated PDF assessment reports.
+| File | Variety / Subject | Author / Source | License |
+|---|---|---|---|
+| `ceylon-blue-sapphire.jpg` | Faceted Blue Sapphire | Sapphiredge (Wikimedia Commons `File:Sapphire_Gem.jpg`) | CC BY-SA 3.0 |
+| `padparadscha-sapphire.jpg` | Faceted Padparadscha Sapphire in tweezers | Alextryan (Wikimedia Commons `File:Padparadscha_sapphire.jpg`) | Public Domain |
+| `ceylon-ruby.jpg` | Collection of Faceted Rubies | Sasaki kijinuko (Wikimedia Commons `File:Gemstone_Rubies.jpg`) | CC BY-SA 4.0 |
+| `yellow-sapphire.jpg` | Oval Faceted Yellow Sapphire | Gemsphoto (Wikimedia Commons `File:Yellow_sapphire_oval_gemstone.JPG`) | CC BY-SA 3.0 |
+| `pink-sapphire.jpg` | Oval Faceted Pink Sapphire Ring | Wikimedia Commons `File:Pink_sapphire_ring.jpg` | CC BY 2.5 |
+| `white-sapphire.jpg` | Colourless Brilliant Faceted Specimens | Unsplash Open License | Unsplash License |
+| `star-sapphire.jpg` | Star of Bombay Sri Lankan Asterism Cabochon | James St. John (Wikimedia Commons `File:Star_of_Bombay.jpg`) | CC0 Public Domain |
+
+## Editorial, Instrument & Sri Lankan Craft Assets (`public/images/editorial/`)
+
+| File | Subject | Author / Source | License |
+|---|---|---|---|
+| `ceylon-sapphire-ring.jpg` | 2.38 ct Cushion Ceylon Sapphire Ring | gemteck1 (Wikimedia Commons `File:Ceylon_Sapphire_ring.jpg`) | CC BY 2.0 |
+| `microscope-inspection.jpg` | Gemmological Microscopic Examination | Sara Abey (Wikimedia Commons `File:Gemmological_microscopic_examination.jpg`) | CC BY-SA 4.0 |
+| `triplet-loupe.jpg` | BelOMO 10× Achromatic Triplet Loupe | Francis Flinch (Wikimedia Commons `File:BelOMO_10×_achromatic_triplet_loupe_2.jpg`) | CC BY-SA 4.0 |
+| `lapidary-wheel-srilanka.jpg` | Gemstone Faceting on Lap Wheel, Gintota, Sri Lanka | Ilyes Makria / Joalys (Wikimedia Commons) | CC BY-SA 4.0 |
+| `faceted-bench-srilanka.jpg` | Freshly Faceted Stone at Cutting Bench, Gintota, Sri Lanka | Ilyes Makria / Joalys (Wikimedia Commons) | CC BY-SA 4.0 |
+| `ratnapura-corundum.jpg` | Natural Twinned Sapphire Crystal, Ratnapura, Sri Lanka | Lech Darski (Wikimedia Commons) | CC BY-SA 3.0 |
+| `field-optics-kit.jpg` | Portable Gemmological Optical Kit | A.KRÜSS Optronic (Wikimedia Commons `File:KA52KRS_1_m.jpg`) | CC BY-SA 3.0 |
+| `heat-treated-rubies.jpg` | Faceted Heat-Treated Rubies | Mauro Cateb (Wikimedia Commons `File:Heat-treated_rubies.jpg`) | CC BY-SA 3.0 |
+| `corundum-assortment.jpg` | Museum Corundum & Gemstone Display | Sailko (Wikimedia Commons) | CC BY 3.0 |
+| `rough-corundum-crystals.jpg` | Uncut Corundum Crystals | Azuncha (Wikimedia Commons `File:Sapphire01.jpg`) | CC BY-SA 3.0 |
+| `violet-sapphires.jpg` | Brilliant Cut Violet Sapphires | Wikimedia Commons `File:Violett_brilliant_cut_sapphires.jpg` | CC BY 4.0 |

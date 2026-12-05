@@ -136,20 +136,20 @@ export default function MyEvaluationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-slate-900">
+    <div className="min-h-screen bg-[#FAF8F4] flex flex-col md:flex-row font-sans text-[#121824]">
       <PortalSidebar activeItem="my_evaluations" />
 
-      <main className="flex-1 p-6 lg:p-10 max-w-7xl mx-auto space-y-6 overflow-y-auto min-w-0">
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto min-w-0">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#0E2A47]">
+              <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.18em] text-[#183B74]">
                 User Portfolio
               </span>
-              <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
+              <h1 className="font-display text-3xl lg:text-4xl font-bold text-[#0E1A2B] tracking-tight mt-1">
                 My Evaluations
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <p className="text-xs sm:text-sm text-[#5B6474] mt-1">
                 Evidence-based 4C assessments, market price indications, and official reports.
               </p>
             </div>
@@ -157,16 +157,16 @@ export default function MyEvaluationsPage() {
             <div className="flex items-center gap-3">
               <Link
                 href="/evaluate/gemstone"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0E2A47] hover:bg-slate-800 text-white px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0E1A2B] hover:bg-[#183B74] text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xs transition"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 text-[#E5C271]" />
                 <span>New Evaluation</span>
               </Link>
             </div>
           </div>
 
           {/* Search, Filter & Secondary Compare Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E4DDD1] p-4 shadow-2xs space-y-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />

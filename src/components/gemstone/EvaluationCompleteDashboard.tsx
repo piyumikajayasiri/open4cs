@@ -172,22 +172,25 @@ export default function EvaluationCompleteDashboard({
   return (
     <div className="space-y-6">
       {/* Top Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-5">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.18em] text-[#183B74]">
+            Assessment Record
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0E1A2B] tracking-tight mt-0.5">
             Evaluation Complete
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="font-mono-tabular text-xs text-[#5B6474] mt-1">
             {stoneId} · {variety} · Evaluated {evaluationDate} · Rule engine {ruleVersion}
           </p>
         </div>
 
         {/* Top-Right Action Buttons */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={handleSaveClick}
-            className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+            className="rounded-xl border border-[#D6CEC0] bg-white hover:bg-[#F4F0E8] px-3.5 py-2 text-xs font-semibold text-[#3B4252] flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
           >
             <span>{isSaved ? "✓" : "🔖"}</span> {isSaved ? "Saved!" : "Save"}
           </button>
@@ -195,7 +198,7 @@ export default function EvaluationCompleteDashboard({
           <button
             type="button"
             onClick={onCompare || (() => { window.location.href = "/evaluations"; })}
-            className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+            className="rounded-xl border border-[#D6CEC0] bg-white hover:bg-[#F4F0E8] px-3.5 py-2 text-xs font-semibold text-[#3B4252] flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
           >
             <span>📊</span> Compare
           </button>
