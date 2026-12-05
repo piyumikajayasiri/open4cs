@@ -144,21 +144,6 @@ export default function Home() {
               </p>
 
               <StartEvaluationCTA variant="hero" />
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/12 pt-5 text-xs font-medium text-[#C5CEDB]">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#E5C271]" />
-                  <span>Deterministic 4Cs scoring</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#E5C271]" />
-                  <span>Dated CBSL FX conversion</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#E5C271]" />
-                  <span>Verifiable PDF audit trail</span>
-                </div>
-              </div>
             </div>
 
             {/* Right Column: Museum-Framed Specimen Benchmark Card */}
