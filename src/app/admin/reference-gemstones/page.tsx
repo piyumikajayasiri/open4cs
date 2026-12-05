@@ -770,7 +770,7 @@ export default function ReferenceGemstonesPage() {
             <TrendingUp className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-2xl font-black text-amber-700 font-mono">{stats.retailAsking}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Sri Lankan Rupees · CBSL (3.585)</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Sri Lankan Rupees </p>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
@@ -915,16 +915,7 @@ export default function ReferenceGemstonesPage() {
               </div>
             </div>
 
-            {/* Currency & Evidence Governance Note */}
-            <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-xs text-blue-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <strong>Dated Currency Conversion:</strong> Central Bank of Sri Lanka (CBSL) benchmark rate:{" "}
-                <span className="font-mono font-bold">1 INR = 3.585 LKR</span> (as of 2026-11-27).
-              </div>
-              <div className="text-[11px] text-blue-700">
-                Wholesale Isolation: Retail listings are strictly excluded from wholesale pricing.
-              </div>
-            </div>
+            
           </div>
         )}
       </div>
@@ -1353,12 +1344,7 @@ export default function ReferenceGemstonesPage() {
                       ₹{inspectingRecord.originalPricePerCaratInr ? inspectingRecord.originalPricePerCaratInr.toLocaleString() : "N/A"} INR
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 text-[10px] uppercase font-bold block">CBSL Benchmark Rate</span>
-                    <span className="font-mono font-bold text-slate-900">
-                      1 INR = 3.585 LKR
-                    </span>
-                  </div>
+                  
                   <div>
                     <span className="text-slate-500 text-[10px] uppercase font-bold block">Transparency</span>
                     <span className="font-bold text-slate-900">
