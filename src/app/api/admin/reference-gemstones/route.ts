@@ -317,7 +317,7 @@ export async function DELETE(request: NextRequest) {
     } else if (scope === "imported") {
       filter = {
         $or: [
-          { sourceType: "Retail Web Listing" },
+          { sourceType: { $in: ["Retail Web Listing", "Sri Lankan Market Listing"] } },
           { referenceId: /^(ONG-|REF-IMP-)/i },
         ],
       };

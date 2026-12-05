@@ -1,0 +1,26 @@
+Upgrade Open 4Cs using the attached Open 4Cs market-data package.
+
+Read README.md, coverage.csv and validation_summary.json before importing. The package contains 1,908 public retail listing observations, with a 633-record corundum subset. They are sourced from one seller and priced in INR. Completed wholesale transactions verified in this package number zero.
+
+Inspect the current application and database schema. Back up affected reference records. Implement a repeatable import using reference_id as the unique upsert key. Import market_observations.json once, or use the corundum CSV for the current project scope. The corundum file overlaps the full dataset.
+
+Preserve unknown values and original source values. Parse CSV booleans explicitly. Map categories through reviewed mappings. Keep unsupported varieties outside the active pricing engine. Do not guess clarity, tone, saturation, treatment, or origin confirmation from images or marketing copy. Preserve transparency as its own property.
+
+Extend the admin reference page to preview imported rows, show provenance, review missing fields, identify duplicates, and distinguish asking-price review from sale verification. Start these records as Pending Review. Admin approval of a public listing must preserve its Retail asking price classification. Add coverage counts by variety, weight band, treatment, and evidence type.
+
+Improve the price-result workflow with clear evidence-based outcomes.
+
+1. Where eligible completed wholesale transactions exist, calculate an indicative wholesale estimate using the established validated method.
+2. Where sufficient compatible reviewed listings exist, provide an explicitly labelled indicative retail asking-price estimate in its source market. Use available listings, comparable weight bands, cut style, transparency, known treatment and other genuinely observed attributes. Missing fields should reduce evidence strength and may prevent an estimate. Record matching exclusions.
+3. Where a broader model has been validated on held-out observations within a supported domain, allow a labelled model estimate with its validation results and appropriate range.
+4. For unsupported or out-of-domain inputs, give a clear evidence gap and review request. Continue the 4C assessment where supported.
+
+Keep wholesale and retail outcomes distinct in results, comparisons and PDFs. Currency conversion changes units only. Apply a sourced and dated INR-to-LKR or INR-to-USD rate, preserving the original price and conversion snapshot. Never label INR amounts as LKR without conversion.
+
+Do not lower eligibility thresholds solely to force an output. Do not convert retail prices to wholesale using an arbitrary discount. Avoid weight extrapolation outside supported ranges. Blue sapphires in this batch start at 2.55 ct. Padparadscha and star sapphire have no explicit records. Display these gaps in the admin dashboard.
+
+Use robust price-per-carat comparisons within suitable weight ranges, source-aware matching and documented handling of dispersion. Calibrate uncertainty using held-out observations when feasible. Assess accuracy separately from source authenticity and describe single-seller bias. A model fitted on these listings predicts this seller's asking prices, so report its domain accurately.
+
+Verify import counts, repeat-import behaviour, missing values, currency handling, reference eligibility, historical evaluation preservation, and displayed price consistency through the browser and PDF download flow. Test an eligible asking-price case and an unsupported small-stone case.
+
+Report imported, reviewed, excluded and active counts, remaining data gaps, test outcomes, and whether any code or database changes remain unverified. Complete the implementation and provide a traceable sample calculation.

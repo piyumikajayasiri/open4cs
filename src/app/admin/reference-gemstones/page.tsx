@@ -434,7 +434,9 @@ export default function ReferenceGemstonesPage() {
   };
 
   const isImportedRecord = (r: FullReferenceRecord) =>
-    r.sourceType === "Retail Web Listing" || /^(ONG-|REF-IMP-)/i.test(r.referenceId || "");
+    r.sourceType === "Retail Web Listing" ||
+    r.sourceType === "Sri Lankan Market Listing" ||
+    /^(ONG-|REF-IMP-)/i.test(r.referenceId || "");
 
   const importedFilteredCount = useMemo(
     () => filteredReferences.filter(isImportedRecord).length,
@@ -829,7 +831,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.blueSapphire.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.blueSapphire.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.blueSapphire.retail}</strong></div>
                   <div>• Retail Weight Coverage: <strong>2.55 ct – 20.95 ct</strong></div>
                   <div className="text-amber-800 font-medium">⚠️ Gap: Stones &lt; 2.55 ct trigger evidence-gap state</div>
                 </div>
@@ -845,7 +847,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.yellowSapphire.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.yellowSapphire.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.yellowSapphire.retail}</strong></div>
                   <div>• Weight Coverage: <strong>0.90 ct – 15.00 ct</strong></div>
                   <div className="text-blue-700 font-medium">✓ Full retail asking-price calibration active</div>
                 </div>
@@ -861,7 +863,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.ruby.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.ruby.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.ruby.retail}</strong></div>
                   <div>• Weight Coverage: <strong>1.05 ct – 8.50 ct</strong></div>
                   <div className="text-emerald-700 font-medium">✓ Dual-market enabled (Wholesale &amp; Retail)</div>
                 </div>
@@ -877,7 +879,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.padparadscha.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>0 (No records)</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>0 (No records)</strong></div>
                   <div className="text-rose-700 font-medium">⚠️ Strict Evidence Gap: Retail unavailable</div>
                 </div>
               </div>
@@ -892,7 +894,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>0</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.whiteSapphire.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.whiteSapphire.retail}</strong></div>
                   <div className="text-blue-700 font-medium">✓ Retail asking-price calibration</div>
                 </div>
               </div>
@@ -907,7 +909,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>0</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.pinkSapphire.retail}</strong> (Small sample)</div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.pinkSapphire.retail}</strong> (Small sample)</div>
                   <div className="text-amber-800 font-medium">⚠️ Strict 3-comparable minimum enforced</div>
                 </div>
               </div>
@@ -1321,19 +1323,22 @@ export default function ReferenceGemstonesPage() {
               </button>
             </div>
 
-            {/* Indian Retail Sourcing & CBSL Exchange Rate Banner */}
-            {(inspectingRecord.evidenceType === "RETAIL_LISTING" || inspectingRecord.marketBasis === "Retail Asking Price") && (
+            {/* Sri Lankan Market & Currency Governance Banner */}
+            {(inspectingRecord.evidenceType === "RETAIL_LISTING" ||
+              inspectingRecord.evidenceType === "Retail asking price" ||
+              inspectingRecord.marketBasis === "Retail Asking Price" ||
+              inspectingRecord.marketContext === "Retail") && (
               <div className="bg-amber-50/90 rounded-2xl p-4 border border-amber-200/90 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded">
-                    Evidence Type: Retail Asking Price
+                    Evidence Type: Sri Lankan Retail Asking Price (LKR)
                   </span>
                   <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
                     Wholesale Pricing Engine: Excluded
                   </span>
                 </div>
                 <p className="text-xs text-amber-800 leading-relaxed">
-                  This observation represents a public dealer retail asking price from {inspectingRecord.sourceSeller || "Only Natural Gemstones"} (India). It is strictly excluded from wholesale B2B clearing benchmarks. Admin approval activates it solely for indicative retail asking-price comparables.
+                  This observation represents a public Sri Lankan retail market asking price ({inspectingRecord.marketLocation || "Sri Lanka"}). It is excluded from completed wholesale B2B clearing benchmarks and used solely for retail asking-price comparables in LKR.
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-amber-200/60 text-xs">
                   <div>

@@ -763,7 +763,7 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
 
     const isRealMarket = report.priceSuggestion.isRealMarketData === true || isRetailAsking;
     const marketHeaderBase = isRetailAsking
-      ? "INDICATIVE RETAIL ASKING PRICE (INDIAN RETAIL MARKET, CONVERTED TO LKR)"
+      ? "INDICATIVE RETAIL ASKING PRICE (SRI LANKAN MARKET, LKR)"
       : isRealMarket
       ? "INDICATIVE WHOLESALE MARKET RANGE (VERIFIED COMPLETED SALES)"
       : "ILLUSTRATIVE PRICE RANGE (DEMONSTRATION / ACADEMIC DATA)";
@@ -857,7 +857,7 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
       // Line 3: Basis & FX metadata (truncated/fitted safely)
       const basis = report.priceSuggestion.evidenceBasis || (isRealMarket ? "Verified Wholesale B2B Clearing Sales" : "Pedagogical Benchmark Records");
       const fxLine = isRetailAsking
-        ? "Basis: Indian Retail Asking (Only Natural Gemstones) · CBSL: 1 INR = 3.585 LKR. Not wholesale."
+        ? "Basis: Sri Lankan Retail Asking Market (LKR) · Retail listing comparables, not completed wholesale."
         : fx && fx.isAvailable && fx.rate > 0
         ? `Basis: ${basis} · Dated CBSL FX: 1 USD = ${fx.rate} LKR (${fx.asOfDate})`
         : `Basis: ${basis} · Regional LKR Benchmark Trading Currency`;
@@ -885,7 +885,7 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
       });
 
       const compName = isRetailAsking
-        ? "Only Natural Gemstones (Public Retail Catalog)"
+        ? "Sri Lankan Market Reference Listings (LKR)"
         : report.referenceComparison.referenceName || (isRealMarket ? "Colombo B2B Dealer References" : "Demonstration Trade Parcels");
       const compLines = wrapTextLines(compName, rightColW - 8, 7.5, boldFont).slice(0, 2);
       let compLineY = y - 48;

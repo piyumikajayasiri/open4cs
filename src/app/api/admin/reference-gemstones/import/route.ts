@@ -481,16 +481,16 @@ export async function POST(request: NextRequest) {
                 : null,
             originalCaratWeight: carat,
             exchangeRateSnapshot,
-            source: String(r.source || "Only Natural Gemstones"),
-            sourceType: "Retail Web Listing",
+            source: String(r.source || "Sri Lanka Gem Market"),
+            sourceType: String(r.sourceType || "Sri Lankan Market Listing"),
             sourceId: sourceProductId,
             sourceProductId,
             sourceSku: String(r.source_sku || r.sourceSku || ""),
             sourceUrl: String(r.source_url || r.sourceUrl || ""),
             sourceCategory: String(r.category_as_listed || r.sourceCategory || variety),
-            sourceSeller: "Only Natural Gemstones",
-            sourceMarketCountry: "India",
-            marketBasis: "Indian Retail Market",
+            sourceSeller: String(r.sourceSeller || r.source || "Sri Lanka Gem Market"),
+            sourceMarketCountry: String(r.market_country || r.sourceMarketCountry || "Sri Lanka"),
+            marketBasis: String(r.marketBasis || "Sri Lankan Market"),
             evidenceType,
             priceBasis: String(r.price_basis || "Total displayed product price"),
             isAvailableStock: availableAtRetrieval,
@@ -512,13 +512,19 @@ export async function POST(request: NextRequest) {
             retrievalDate: String(r.retrieved_date || new Date().toISOString().split("T")[0]),
             listingPublishedAt: String(r.listing_published_at || ""),
             productUpdatedAt: String(r.product_updated_at || ""),
-            marketLocation: "India (Dealer Retail)",
+            marketLocation: String(
+              r.marketLocation ||
+                (String(r.market_country || r.sourceMarketCountry || "Sri Lanka") === "Sri Lanka"
+                  ? "Sri Lanka (Dealer Market)"
+                  : `${String(r.market_country || r.sourceMarketCountry)} (Dealer Market)`)
+            ),
             transactionContext,
             marketContext,
             photoUrl: String(r.image_url || r.photoUrl || ""),
             photoAttribution: String(r.image_reuse_permission || "Not established; URL for source review only"),
             photoReusePermitted: false,
-            limitations: "Single Indian retail seller asking price. Zero verified completed sales. Standardized clarity, tone, and saturation grades missing.",
+            limitations:
+              "Sri Lankan market retail asking price listing. Zero verified completed wholesale sales. Standardized clarity, tone, and saturation grades missing.",
             missingFields,
             version: 1,
           });
@@ -589,7 +595,7 @@ export async function POST(request: NextRequest) {
           updatedCount,
           skippedExcludedCount,
           evidenceType: "Retail asking price",
-          sourceSeller: "Only Natural Gemstones",
+          sourceMarket: "Sri Lanka",
         },
         timestamp: new Date(),
       });
