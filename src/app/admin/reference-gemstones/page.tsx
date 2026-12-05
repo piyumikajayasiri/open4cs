@@ -26,6 +26,7 @@ import {
   Scale,
   Award,
   Download,
+  Trash2,
 } from "lucide-react";
 import ToastNotification, { ToastMessage, ToastType } from "@/components/ui/ToastNotification";
 import ReferenceGemstoneForm from "@/components/admin/ReferenceGemstoneForm";
@@ -203,6 +204,11 @@ export default function ReferenceGemstonesPage() {
     }>;
   } | null>(null);
   const [importing, setImporting] = useState(false);
+
+  // Bulk Selection & Delete State
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkProcessing, setBulkProcessing] = useState(false);
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
   // Toasts
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -421,6 +427,80 @@ export default function ReferenceGemstonesPage() {
     }
   };
 
+  const isImportedRecord = (r: FullReferenceRecord) =>
+    r.sourceType === "Retail Web Listing" || /^(ONG-|REF-IMP-)/i.test(r.referenceId || "");
+
+  const importedFilteredCount = useMemo(
+    () => filteredReferences.filter(isImportedRecord).length,
+    [filteredReferences]
+  );
+
+  const allFilteredSelected =
+    filteredReferences.length > 0 && filteredReferences.every((r) => selectedIdSet.has(r._id));
+
+  const toggleSelectRow = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllFiltered = () => {
+    if (allFilteredSelected) {
+      const visibleSet = new Set(filteredReferences.map((r) => r._id));
+      setSelectedIds((prev) => prev.filter((id) => !visibleSet.has(id)));
+    } else {
+      const merged = new Set(selectedIds);
+      for (const r of filteredReferences) merged.add(r._id);
+      setSelectedIds(Array.from(merged));
+    }
+  };
+
+  const selectAllImported = () => {
+    const importedIds = filteredReferences.filter(isImportedRecord).map((r) => r._id);
+    if (importedIds.length === 0) {
+      showToast("No imported records found in the current view.", "info");
+      return;
+    }
+    setSelectedIds(importedIds);
+    showToast(`Selected ${importedIds.length} imported reference record(s).`, "info");
+  };
+
+  const handleBulkAction = async (mode: "delete" | "archive") => {
+    if (selectedIds.length === 0) return;
+
+    const actionWord = mode === "delete" ? "PERMANENTLY DELETE" : "archive";
+    const warning =
+      mode === "delete"
+        ? `Are you sure you want to ${actionWord} ${selectedIds.length} selected reference record(s)? This removes them permanently from the database and cannot be undone.`
+        : `Are you sure you want to archive ${selectedIds.length} selected reference record(s)? They will be excluded from active pricing.`;
+
+    if (!confirm(warning)) return;
+
+    try {
+      setBulkProcessing(true);
+      const res = await fetch("/api/admin/reference-gemstones", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds, mode }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast(data.message || `Updated ${selectedIds.length} reference records.`);
+        if (inspectingRecord && selectedIdSet.has(inspectingRecord._id)) {
+          setInspectingRecord(null);
+        }
+        setSelectedIds([]);
+        loadReferences();
+      } else {
+        showToast(data.message || "Bulk operation failed.", "error");
+      }
+    } catch {
+      showToast("Network error performing bulk action.", "error");
+    } finally {
+      setBulkProcessing(false);
+    }
+  };
+
   // Handle Run Live Validation Audit
   const handleRunValidationAudit = async () => {
     try {
@@ -507,7 +587,7 @@ export default function ReferenceGemstonesPage() {
 
   // Handle Commit Import
   const handleCommitImport = async () => {
-    if (!importPreview || importPreview.validCount === 0) {
+    if (!importPreview || (importPreview.validCount === 0 && importPreview.duplicateCount === 0)) {
       showToast("No valid rows ready to import.", "error");
       return;
     }
@@ -548,12 +628,12 @@ export default function ReferenceGemstonesPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       {/* Toast notifications */}
       <ToastNotification toasts={toasts} onDismiss={dismissToast} />
 
       {/* Top Header & Quick Action Buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center  justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-widest text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
@@ -609,6 +689,31 @@ export default function ReferenceGemstonesPage() {
             <Upload className="w-3.5 h-3.5 text-blue-600" />
             <span>Bulk Import (CSV/JSON)</span>
           </button>
+
+          <button
+            type="button"
+            id="admin-header-select-imported-btn"
+            onClick={selectAllImported}
+            disabled={importedFilteredCount === 0}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-800 px-3.5 py-2 text-xs font-semibold shadow-2xs transition disabled:opacity-50"
+            title="Select all admin-imported reference records in current view"
+          >
+            <CheckSquare className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Select Imported ({importedFilteredCount})</span>
+          </button>
+
+          {selectedIds.length > 0 && (
+            <button
+              type="button"
+              id="admin-header-bulk-delete-btn"
+              onClick={() => handleBulkAction("delete")}
+              disabled={bulkProcessing}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 text-xs font-bold shadow-2xs transition disabled:opacity-50"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{bulkProcessing ? "Deleting..." : `Delete (${selectedIds.length})`}</span>
+            </button>
+          )}
 
           <Link
             id="admin-full-form-link"
@@ -894,37 +999,111 @@ export default function ReferenceGemstonesPage() {
           </div>
         </div>
 
-        {/* Active Filter Indicators */}
-        <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-          <div>
-            Showing <strong className="text-slate-800 font-mono">{filteredReferences.length}</strong> of{" "}
-            <span className="font-mono">{references.length}</span> reference records
+        {/* Active Filter Indicators & Bulk Selection Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-3">
+            <div>
+              Showing <strong className="text-slate-800 font-mono">{filteredReferences.length}</strong> of{" "}
+              <span className="font-mono">{references.length}</span> reference records
+            </div>
+            {(search || varietyFilter !== "ALL" || classificationFilter !== "ALL" || marketContextFilter !== "ALL" || evidenceTypeFilter !== "ALL" || statusFilter !== "ALL") && (
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setVarietyFilter("ALL");
+                  setClassificationFilter("ALL");
+                  setMarketContextFilter("ALL");
+                  setEvidenceTypeFilter("ALL");
+                  setStatusFilter("ALL");
+                }}
+                className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1"
+              >
+                Reset all filters
+              </button>
+            )}
           </div>
-          {(search || varietyFilter !== "ALL" || classificationFilter !== "ALL" || marketContextFilter !== "ALL" || evidenceTypeFilter !== "ALL" || statusFilter !== "ALL") && (
-            <button
-              onClick={() => {
-                setSearch("");
-                setVarietyFilter("ALL");
-                setClassificationFilter("ALL");
-                setMarketContextFilter("ALL");
-                setEvidenceTypeFilter("ALL");
-                setStatusFilter("ALL");
-              }}
-              className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1"
-            >
-              Reset all filters
-            </button>
-          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {filteredReferences.length > 0 && (
+              <button
+                type="button"
+                id="admin-select-all-refs-btn"
+                onClick={toggleSelectAllFiltered}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition cursor-pointer"
+              >
+                <CheckSquare className="w-3.5 h-3.5 text-blue-600" />
+                <span>
+                  {allFilteredSelected
+                    ? `Deselect All (${filteredReferences.length})`
+                    : `Select All (${filteredReferences.length})`}
+                </span>
+              </button>
+            )}
+
+            {importedFilteredCount > 0 && (
+              <button
+                type="button"
+                id="admin-select-imported-refs-btn"
+                onClick={selectAllImported}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 text-xs font-semibold text-indigo-800 transition cursor-pointer"
+              >
+                <CheckSquare className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Select Imported ({importedFilteredCount})</span>
+              </button>
+            )}
+
+            {selectedIds.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  disabled={bulkProcessing}
+                  className="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition cursor-pointer"
+                >
+                  Clear ({selectedIds.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleBulkAction("archive")}
+                  disabled={bulkProcessing}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition cursor-pointer disabled:opacity-50"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  <span>Archive ({selectedIds.length})</span>
+                </button>
+                <button
+                  type="button"
+                  id="admin-bulk-delete-refs-btn"
+                  onClick={() => handleBulkAction("delete")}
+                  disabled={bulkProcessing}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{bulkProcessing ? "Deleting..." : `Delete Selected (${selectedIds.length})`}</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Structured Reference Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[900px]">
+          <table className="w-full text-left border-collapse min-w-[960px]">
             <thead>
               <tr className="border-b border-slate-200/80 bg-slate-50/50">
-                <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">RECORD ID</th>
+                <th className="py-3.5 pl-4 pr-2 w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all filtered reference records"
+                    checked={allFilteredSelected}
+                    onChange={toggleSelectAllFiltered}
+                    disabled={filteredReferences.length === 0}
+                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                </th>
+                <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">RECORD ID</th>
                 <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">STONE &amp; CARAT</th>
                 <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">CONTEXT / MARKET</th>
                 <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">PRICE BASIS</th>
@@ -936,7 +1115,7 @@ export default function ReferenceGemstonesPage() {
             <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
               {filteredReferences.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 px-6 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 px-6 text-center text-slate-500">
                     No reference records match your search or filter criteria.
                   </td>
                 </tr>
@@ -944,6 +1123,7 @@ export default function ReferenceGemstonesPage() {
                 filteredReferences.map((r) => {
                   const pricePerCt = r.pricePerCarat || (r.caratWeight > 0 ? Math.round(r.referencePrice / r.caratWeight) : r.referencePrice);
                   const isReal = r.dataClassification === "Real";
+                  const isSelected = selectedIdSet.has(r._id);
 
                   return (
                     <tr
@@ -957,10 +1137,24 @@ export default function ReferenceGemstonesPage() {
                           setInspectingRecord(r);
                         }
                       }}
-                      className="cursor-pointer hover:bg-slate-50/80 transition duration-150 focus:outline-none focus:bg-slate-100"
+                      className={`cursor-pointer hover:bg-slate-50/80 transition duration-150 focus:outline-none focus:bg-slate-100 ${
+                        isSelected ? "bg-blue-50/40" : ""
+                      }`}
                     >
+                      <td
+                        className="py-4 pl-4 pr-2 whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${r.referenceId}`}
+                          checked={isSelected}
+                          onChange={() => toggleSelectRow(r._id)}
+                          className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </td>
                       {/* Record ID & Tag */}
-                      <td className="py-4 px-5 whitespace-nowrap">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-blue-600">{r.referenceId}</span>
                           <span
@@ -1571,7 +1765,29 @@ export default function ReferenceGemstonesPage() {
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   Paste CSV or JSON Array Data
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 text-xs text-blue-700 font-bold cursor-pointer transition">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload .JSON / .CSV File</span>
+                    <input
+                      type="file"
+                      accept=".json,.csv,application/json,text/csv"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const content = await file.text();
+                          setImportText(content);
+                          setImportPreview(null);
+                          showToast(`Loaded ${file.name} (${(file.size / 1024).toFixed(0)} KB). Click Analyze & Preview.`);
+                        } catch {
+                          showToast("Unable to read selected file.", "error");
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
                   <a
                     href={`data:text/csv;charset=utf-8,${encodeURIComponent("referenceId,variety,carat,price,currency,treatment,origin,source\nREF-BRW-2026-01,Blue Sapphire,2.40,1500000,LKR,Heated,Sri Lanka,Beruwala Market\n")}`}
                     download="benchmark-import-template.csv"
@@ -1580,7 +1796,6 @@ export default function ReferenceGemstonesPage() {
                     <Download className="w-3 h-3" />
                     <span>Download CSV Template</span>
                   </a>
-                  <span className="text-[11px] text-slate-400">Headers: referenceId, variety, carat, price, currency, treatment, origin</span>
                 </div>
               </div>
               <textarea
@@ -1695,10 +1910,12 @@ export default function ReferenceGemstonesPage() {
                   <button
                     id="admin-confirm-import-btn"
                     onClick={handleCommitImport}
-                    disabled={importing || importPreview.validCount === 0}
+                    disabled={importing || (importPreview.validCount === 0 && importPreview.duplicateCount === 0)}
                     className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-xs transition disabled:opacity-50"
                   >
-                    {importing ? "Importing..." : `Commit Import (${importPreview.validCount} valid)`}
+                    {importing
+                      ? "Importing..."
+                      : `Commit Import (${importPreview.validCount + importPreview.duplicateCount} records)`}
                   </button>
                 </div>
               </div>

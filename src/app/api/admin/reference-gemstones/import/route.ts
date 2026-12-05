@@ -123,13 +123,19 @@ export async function POST(request: NextRequest) {
     // Existing IDs for duplicate checking
     const existingRefs = await ReferenceGemstone.find(
       {},
-      { referenceId: 1, variety: 1, caratWeight: 1, referencePrice: 1, verificationStatus: 1 }
+      { referenceId: 1, variety: 1, caratWeight: 1, referencePrice: 1, verificationStatus: 1, verifiedBy: 1, verifiedAt: 1 }
     ).lean();
-    const existingIdMap = new Map<string, unknown>();
+    const existingIdMap = new Map<
+      string,
+      { referenceId?: string; verificationStatus?: string; verifiedBy?: string; verifiedAt?: string }
+    >();
 
     for (const er of existingRefs) {
       if (er.referenceId) {
-        existingIdMap.set(String(er.referenceId).toUpperCase().trim(), er);
+        existingIdMap.set(
+          String(er.referenceId).toUpperCase().trim(),
+          er as { referenceId?: string; verificationStatus?: string; verifiedBy?: string; verifiedAt?: string }
+        );
       }
     }
 
@@ -241,54 +247,92 @@ export async function POST(request: NextRequest) {
       }
 
       // 3. Evidence classification & metadata preservation
-      const evidenceType = String(r.evidence_type || r.evidenceType || "Retail asking price");
-      const transactionContext = evidenceType === "Retail asking price"
-        ? "Retail Asking Price"
-        : String(r.transactionContext || "Completed Sale");
-      const marketContext = evidenceType === "Retail asking price"
-        ? "Retail"
-        : String(r.marketContext || "Wholesale");
-      const dataClassification = "Retail Listing";
+      const isFullRecordPayload =
+        Boolean(r.dataClassification) ||
+        Boolean(r.marketContext) ||
+        typeof r.eligibleForWholesalePricing === "boolean" ||
+        (typeof r.color === "object" && r.color !== null);
+
+      const evidenceType = String(
+        r.evidence_type ||
+          r.evidenceType ||
+          (r.marketContext === "Wholesale" ? "Wholesale trade observation" : "Retail asking price")
+      );
+      const transactionContext = String(
+        r.transactionContext ||
+          (evidenceType === "Retail asking price" ? "Retail Asking Price" : "Completed Sale")
+      );
+      const marketContext = String(
+        r.marketContext || (evidenceType === "Retail asking price" ? "Retail" : "Wholesale")
+      );
+      const dataClassification = String(
+        r.dataClassification || (marketContext === "Retail" ? "Retail Listing" : "Trade Record")
+      );
 
       // 4. Detailed attributes (preserve null for missing values)
       const colorAsListed = String(r.color_as_listed || r.sourceColor || "").trim();
-      const transparencyAsListed = r.transparency_as_listed !== undefined && r.transparency_as_listed !== null && String(r.transparency_as_listed).trim() !== ""
-        ? String(r.transparency_as_listed).trim()
-        : null;
+      const transparencyAsListed =
+        r.transparency_as_listed !== undefined &&
+        r.transparency_as_listed !== null &&
+        String(r.transparency_as_listed).trim() !== ""
+          ? String(r.transparency_as_listed).trim()
+          : typeof r.transparency === "string" && r.transparency.trim() !== ""
+          ? r.transparency.trim()
+          : null;
 
       const shapeAsListed = String(r.shape_as_listed || r.shape || "Oval").trim();
       const cutAsListed = String(r.cut_as_listed || "").trim();
 
-      const lengthMm = r.length_mm !== undefined && r.length_mm !== null && !isNaN(Number(r.length_mm))
-        ? Number(r.length_mm)
-        : Number(r.length) || null;
-      const widthMm = r.width_mm !== undefined && r.width_mm !== null && !isNaN(Number(r.width_mm))
-        ? Number(r.width_mm)
-        : Number(r.width) || null;
-      const depthMm = r.depth_mm !== undefined && r.depth_mm !== null && !isNaN(Number(r.depth_mm))
-        ? Number(r.depth_mm)
-        : Number(r.depth) || null;
+      const rDimensions = (typeof r.dimensions === "object" && r.dimensions !== null ? r.dimensions : {}) as Record<string, unknown>;
+      const lengthMm =
+        r.length_mm !== undefined && r.length_mm !== null && !isNaN(Number(r.length_mm))
+          ? Number(r.length_mm)
+          : rDimensions.length !== undefined && rDimensions.length !== null
+          ? Number(rDimensions.length)
+          : Number(r.length) || null;
+      const widthMm =
+        r.width_mm !== undefined && r.width_mm !== null && !isNaN(Number(r.width_mm))
+          ? Number(r.width_mm)
+          : rDimensions.width !== undefined && rDimensions.width !== null
+          ? Number(rDimensions.width)
+          : Number(r.width) || null;
+      const depthMm =
+        r.depth_mm !== undefined && r.depth_mm !== null && !isNaN(Number(r.depth_mm))
+          ? Number(r.depth_mm)
+          : rDimensions.depth !== undefined && rDimensions.depth !== null
+          ? Number(rDimensions.depth)
+          : Number(r.depth) || null;
 
-      const claimedOrigin = String(r.claimed_origin || r.claimedOrigin || "").trim();
-      const sellerTreatment = String(r.seller_reported_treatment || r.sellerReportedTreatment || "").trim();
+      const rOrigin = (typeof r.origin === "object" && r.origin !== null ? r.origin : {}) as Record<string, unknown>;
+      const rTreatment = (typeof r.treatment === "object" && r.treatment !== null ? r.treatment : {}) as Record<string, unknown>;
+      const claimedOrigin = String(r.claimed_origin || r.claimedOrigin || rOrigin.value || "").trim();
+      const sellerTreatment = String(
+        r.seller_reported_treatment || r.sellerReportedTreatment || rTreatment.status || ""
+      ).trim();
 
-      const certProvider = String(r.certificate_provider_as_listed || r.certificateProvider || "").trim();
+      const certProvider = String(
+        r.certificate_provider_as_listed || r.certificateProvider || r.labName || ""
+      ).trim();
       const certNumber = String(r.certificate_number_as_listed || r.certificateNumber || "").trim();
 
-      const corundumCandidate = r.corundum_candidate !== undefined
-        ? Boolean(r.corundum_candidate === true || String(r.corundum_candidate).toLowerCase() === "true")
-        : false;
+      const corundumCandidate =
+        r.corundum_candidate !== undefined
+          ? Boolean(r.corundum_candidate === true || String(r.corundum_candidate).toLowerCase() === "true")
+          : Boolean(r.corundumCandidate ?? false);
 
-      const availableAtRetrieval = r.available_at_retrieval !== undefined
-        ? Boolean(r.available_at_retrieval === true || String(r.available_at_retrieval).toLowerCase() === "true")
-        : true;
+      const availableAtRetrieval =
+        r.available_at_retrieval !== undefined
+          ? Boolean(r.available_at_retrieval === true || String(r.available_at_retrieval).toLowerCase() === "true")
+          : Boolean(r.isAvailableStock ?? true);
 
       // Track missing standardized grading fields
-      const missingFields: string[] = [];
-      if (!r.tone_grade) missingFields.push("color.tone");
-      if (!r.saturation_grade) missingFields.push("color.saturation");
-      if (!r.clarity_grade) missingFields.push("clarity.grade");
-      if (!cutAsListed) missingFields.push("cut.style");
+      const missingFields: string[] = Array.isArray(r.missingFields) ? (r.missingFields as string[]) : [];
+      if (!Array.isArray(r.missingFields)) {
+        if (!r.tone_grade) missingFields.push("color.tone");
+        if (!r.saturation_grade) missingFields.push("color.saturation");
+        if (!r.clarity_grade) missingFields.push("clarity.grade");
+        if (!cutAsListed) missingFields.push("cut.style");
+      }
 
       const isValid = rowErrors.length === 0;
 
@@ -311,114 +355,142 @@ export async function POST(request: NextRequest) {
       });
 
       if (isValid) {
-        docsToUpsert.push({
-          referenceId: rawRefId,
-          species: String(r.species || "Corundum"),
-          variety,
-          naturalStatus: "Natural",
-          caratWeight: carat,
-          shape: shapeAsListed,
-          dimensions: {
-            length: lengthMm,
-            width: widthMm,
-            depth: depthMm,
-          },
-          transparency: transparencyAsListed,
-          sourceColor: colorAsListed,
-          color: {
-            hue: colorAsListed || null,
-            tone: null,
-            saturation: null,
-            distribution: null,
-            zoning: null,
-          },
-          claritySystem: "CAGS / GIA Corundum Scale",
-          clarity: {
-            nakedEye: null,
-            loupe10x: null,
-            inclusionType: "",
-            inclusionLocation: "",
-            severity: null,
-          },
-          cut: {
-            length: lengthMm,
-            width: widthMm,
-            depth: depthMm,
-            symmetry: null,
-            polish: null,
-            windowing: null,
-            extinction: null,
-            bulging: null,
-          },
-          treatment: {
-            status: sellerTreatment || "Unknown",
-          },
-          treatmentEvidence: sellerTreatment ? `Seller reported: ${sellerTreatment}` : "",
-          claimedOrigin: claimedOrigin || "Unknown",
-          labOrigin: "",
-          origin: {
-            value: claimedOrigin || "Unknown",
-            reliability: r.origin_independently_verified ? "High" : "Unknown",
-          },
-          originEvidence: claimedOrigin ? `Seller reported origin: ${claimedOrigin} (Unverified)` : "",
-          sellerReportedOrigin: claimedOrigin,
-          sellerReportedTreatment: sellerTreatment,
-          certificateProvider: certProvider,
-          certificateNumber: certNumber,
-          labName: certProvider,
-          labCertificate: certNumber ? `${certProvider} #${certNumber}` : "",
-          referencePrice: lkrReferencePrice,
-          priceAmount: lkrReferencePrice,
-          pricePerCarat: lkrPricePerCarat,
-          priceUnit: "total",
-          currency: effectiveCurrency,
-          originalCurrency: rawCurrency,
-          originalPrice: rawTotal,
-          originalPriceTotalInr: rawCurrency === "INR" ? rawTotal : null,
-          originalPricePerCaratInr: rawCurrency === "INR" ? rawPerCarat : null,
-          originalCaratWeight: carat,
-          exchangeRateSnapshot,
-          source: String(r.source || "Only Natural Gemstones"),
-          sourceType: "Retail Web Listing",
-          sourceId: sourceProductId,
-          sourceProductId,
-          sourceSku: String(r.source_sku || r.sourceSku || ""),
-          sourceUrl: String(r.source_url || r.sourceUrl || ""),
-          sourceCategory: String(r.category_as_listed || r.sourceCategory || variety),
-          sourceSeller: "Only Natural Gemstones",
-          sourceMarketCountry: "India",
-          marketBasis: "Indian Retail Market",
-          evidenceType,
-          priceBasis: String(r.price_basis || "Total displayed product price"),
-          isAvailableStock: availableAtRetrieval,
-          corundumCandidate,
-          eligibleForWholesalePricing: false, // Strict: Retail asking prices are NEVER eligible for wholesale pricing
-          completedSaleVerified: false,
-          originIndependentlyVerified: false,
-          treatmentIndependentlyVerified: false,
-          certificateIndependentlyVerified: false,
-          status: "ACTIVE",
-          isActive: true,
-          verificationStatus: body.autoVerify ? "Verified" : "Pending",
-          verifiedBy: body.autoVerify ? (admin.name || "CAGS Admin") : "",
-          verifiedAt: body.autoVerify ? new Date().toISOString() : "",
-          reviewer: admin.name || "CAGS Admin",
-          reviewDate: new Date().toISOString().split("T")[0],
-          dataClassification,
-          observationDate: String(r.retrieved_date || new Date().toISOString().split("T")[0]),
-          retrievalDate: String(r.retrieved_date || new Date().toISOString().split("T")[0]),
-          listingPublishedAt: String(r.listing_published_at || ""),
-          productUpdatedAt: String(r.product_updated_at || ""),
-          marketLocation: "India (Dealer Retail)",
-          transactionContext,
-          marketContext,
-          photoUrl: String(r.image_url || r.photoUrl || ""),
-          photoAttribution: String(r.image_reuse_permission || "Not established; URL for source review only"),
-          photoReusePermitted: false,
-          limitations: "Single Indian retail seller asking price. Zero verified completed sales. Standardized clarity, tone, and saturation grades missing.",
-          missingFields,
-          version: 1,
-        });
+        if (isFullRecordPayload) {
+          // Preserve complete exported ReferenceGemstone attributes accurately (strip DB-internal _id/__v)
+          const { _id: _omitId, __v: _omitV, ...restRecord } = r;
+          void _omitId;
+          void _omitV;
+          const preservedVerification = body.autoVerify
+            ? "Verified"
+            : String(r.verificationStatus || "Pending");
+          docsToUpsert.push({
+            ...restRecord,
+            referenceId: rawRefId,
+            species: String(r.species || "Corundum"),
+            variety,
+            naturalStatus: String(r.naturalStatus || "Natural"),
+            caratWeight: carat,
+            shape: shapeAsListed,
+            referencePrice: lkrReferencePrice,
+            priceAmount: Number(r.priceAmount ?? lkrReferencePrice),
+            pricePerCarat: lkrPricePerCarat,
+            currency: effectiveCurrency,
+            verificationStatus: preservedVerification,
+            verifiedBy: body.autoVerify ? (admin.name || "CAGS Admin") : String(r.verifiedBy || ""),
+            verifiedAt: body.autoVerify ? new Date().toISOString() : String(r.verifiedAt || ""),
+            isActive: r.isActive !== undefined ? Boolean(r.isActive) : true,
+            status: String(r.status || "ACTIVE"),
+          });
+        } else {
+          docsToUpsert.push({
+            referenceId: rawRefId,
+            species: String(r.species || "Corundum"),
+            variety,
+            naturalStatus: "Natural",
+            caratWeight: carat,
+            shape: shapeAsListed,
+            dimensions: {
+              length: lengthMm,
+              width: widthMm,
+              depth: depthMm,
+            },
+            transparency: transparencyAsListed,
+            sourceColor: colorAsListed,
+            color: {
+              hue: colorAsListed || null,
+              tone: null,
+              saturation: null,
+              distribution: null,
+              zoning: null,
+            },
+            claritySystem: "CAGS / GIA Corundum Scale",
+            clarity: {
+              nakedEye: null,
+              loupe10x: null,
+              inclusionType: "",
+              inclusionLocation: "",
+              severity: null,
+            },
+            cut: {
+              length: lengthMm,
+              width: widthMm,
+              depth: depthMm,
+              symmetry: null,
+              polish: null,
+              windowing: null,
+              extinction: null,
+              bulging: null,
+            },
+            treatment: {
+              status: sellerTreatment || "Unknown",
+            },
+            treatmentEvidence: sellerTreatment ? `Seller reported: ${sellerTreatment}` : "",
+            claimedOrigin: claimedOrigin || "Unknown",
+            labOrigin: "",
+            origin: {
+              value: claimedOrigin || "Unknown",
+              reliability: r.origin_independently_verified ? "High" : "Unknown",
+            },
+            originEvidence: claimedOrigin ? `Seller reported origin: ${claimedOrigin} (Unverified)` : "",
+            sellerReportedOrigin: claimedOrigin,
+            sellerReportedTreatment: sellerTreatment,
+            certificateProvider: certProvider,
+            certificateNumber: certNumber,
+            labName: certProvider,
+            labCertificate: certNumber ? `${certProvider} #${certNumber}` : "",
+            referencePrice: lkrReferencePrice,
+            priceAmount: lkrReferencePrice,
+            pricePerCarat: lkrPricePerCarat,
+            priceUnit: "total",
+            currency: effectiveCurrency,
+            originalCurrency: rawCurrency,
+            originalPrice: rawTotal,
+            originalPriceTotalInr: rawCurrency === "INR" ? rawTotal : null,
+            originalPricePerCaratInr: rawCurrency === "INR" ? rawPerCarat : null,
+            originalCaratWeight: carat,
+            exchangeRateSnapshot,
+            source: String(r.source || "Only Natural Gemstones"),
+            sourceType: "Retail Web Listing",
+            sourceId: sourceProductId,
+            sourceProductId,
+            sourceSku: String(r.source_sku || r.sourceSku || ""),
+            sourceUrl: String(r.source_url || r.sourceUrl || ""),
+            sourceCategory: String(r.category_as_listed || r.sourceCategory || variety),
+            sourceSeller: "Only Natural Gemstones",
+            sourceMarketCountry: "India",
+            marketBasis: "Indian Retail Market",
+            evidenceType,
+            priceBasis: String(r.price_basis || "Total displayed product price"),
+            isAvailableStock: availableAtRetrieval,
+            corundumCandidate,
+            eligibleForWholesalePricing: false, // Strict: Retail asking prices are NEVER eligible for wholesale pricing
+            completedSaleVerified: false,
+            originIndependentlyVerified: false,
+            treatmentIndependentlyVerified: false,
+            certificateIndependentlyVerified: false,
+            status: "ACTIVE",
+            isActive: true,
+            verificationStatus: body.autoVerify ? "Verified" : "Pending",
+            verifiedBy: body.autoVerify ? (admin.name || "CAGS Admin") : "",
+            verifiedAt: body.autoVerify ? new Date().toISOString() : "",
+            reviewer: admin.name || "CAGS Admin",
+            reviewDate: new Date().toISOString().split("T")[0],
+            dataClassification,
+            observationDate: String(r.retrieved_date || new Date().toISOString().split("T")[0]),
+            retrievalDate: String(r.retrieved_date || new Date().toISOString().split("T")[0]),
+            listingPublishedAt: String(r.listing_published_at || ""),
+            productUpdatedAt: String(r.product_updated_at || ""),
+            marketLocation: "India (Dealer Retail)",
+            transactionContext,
+            marketContext,
+            photoUrl: String(r.image_url || r.photoUrl || ""),
+            photoAttribution: String(r.image_reuse_permission || "Not established; URL for source review only"),
+            photoReusePermitted: false,
+            limitations: "Single Indian retail seller asking price. Zero verified completed sales. Standardized clarity, tone, and saturation grades missing.",
+            missingFields,
+            version: 1,
+          });
+        }
       }
     }
 
@@ -439,27 +511,38 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Commit mode: repeatable upsert on referenceId
+    // Commit mode: fast repeatable bulkWrite upsert on referenceId
     let insertedCount = 0;
     let updatedCount = 0;
+    const bulkOps = [];
 
     for (const doc of docsToUpsert) {
-      const filter = { referenceId: doc.referenceId };
-      const existing = await ReferenceGemstone.findOne(filter);
+      const refKey = String(doc.referenceId).toUpperCase().trim();
+      const existing = existingIdMap.get(refKey);
+      const updatePayload = { ...doc };
+
       if (existing) {
-        // Update source fields, preserving any existing verification status if manually reviewed
-        const updatePayload = { ...doc };
         if (existing.verificationStatus === "Verified" && !body.autoVerify) {
           updatePayload.verificationStatus = existing.verificationStatus;
-          updatePayload.verifiedBy = existing.verifiedBy;
-          updatePayload.verifiedAt = existing.verifiedAt;
+          updatePayload.verifiedBy = existing.verifiedBy || updatePayload.verifiedBy;
+          updatePayload.verifiedAt = existing.verifiedAt || updatePayload.verifiedAt;
         }
-        await ReferenceGemstone.updateOne(filter, { $set: updatePayload });
         updatedCount++;
       } else {
-        await ReferenceGemstone.create(doc);
         insertedCount++;
       }
+
+      bulkOps.push({
+        updateOne: {
+          filter: { referenceId: doc.referenceId },
+          update: { $set: updatePayload },
+          upsert: true,
+        },
+      });
+    }
+
+    if (bulkOps.length > 0) {
+      await ReferenceGemstone.bulkWrite(bulkOps, { ordered: false });
     }
 
     try {

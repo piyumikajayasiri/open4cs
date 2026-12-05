@@ -1,0 +1,7 @@
+_id,__v,createdAt,description,engineSupported,isActive,name,updatedAt
+6ac4bc223e1d6659c9fb0e99,,2026-10-06T09:15:13.999Z,Natural unheated gemstone without thermal enhancement,true,true,Untreated,2026-11-28T17:18:41.626Z
+6ac4bc223e1d6659c9fb0e9a,,2026-10-06T09:15:13.999Z,Traditional thermal enhancement without foreign substance additives,true,true,Heated,2026-11-28T17:18:41.637Z
+6ac4bc223e1d6659c9fb0e9b,,2026-10-06T09:15:13.999Z,A treatment other than the specific supported categories has been reported.,true,true,Treated,2026-10-06T09:15:13.999Z
+6ac4bc223e1d6659c9fb0e9c,,2026-10-06T09:15:13.999Z,Treatment status unverified,true,true,Unknown,2026-11-28T17:18:41.642Z
+6af456702a516155550338eb,0,2026-11-11T11:50:08.155Z,"Lattice diffusion treatment (beryllium, titanium)",false,true,Diffusion,2026-11-28T17:18:41.639Z
+6af456702a516155550338ec,0,2026-11-11T11:50:08.164Z,Clarity enhancement with lead glass composite,false,true,Lead Glass Filled,2026-11-28T17:18:41.641Z
