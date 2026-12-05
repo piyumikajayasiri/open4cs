@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import EvaluationComparison from "@/components/gemstone/EvaluationComparison";
 import PortalSidebar from "@/components/layout/PortalSidebar";
 
 type UserProfile = {
@@ -46,7 +45,6 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("dashboard");
   const [comparingIds, setComparingIds] = useState<string[]>([]);
-  const [isComparing, setIsComparing] = useState(false);
 
   useEffect(() => {
     async function loadDashboardData() {
@@ -158,50 +156,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* ================= COMPARING VIEW OVERLAY ================= */}
-        {isComparing ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">Compare Gemstone Evaluations</h2>
-              <button
-                onClick={() => setIsComparing(false)}
-                className="text-xs font-semibold text-blue-600 hover:underline"
-              >
-                Back to Dashboard
-              </button>
-            </div>
-            <EvaluationComparison
-              evaluations={evaluations.map((e) => ({
-                _id: e._id,
-                variety: typeof e.gemstoneId === "object" ? e.gemstoneId?.variety || "Corundum" : "Ceylon Blue Sapphire",
-                caratWeight: `${typeof e.gemstoneId === "object" ? e.gemstoneId?.caratWeight || 1.5 : 1.5} ct`,
-                overallScore: e.result?.overall4C?.score || 8.0,
-                colorScore: e.result?.color?.score || 8.2,
-                clarityScore: e.result?.clarity?.score || 7.9,
-                cutScore: e.result?.cut?.score || 8.1,
-                caratScore: e.result?.carat?.score || 8.0,
-                treatmentStatus: "Heated",
-                originValue: "Sri Lanka",
-                suggestedPriceText:
-                  e.priceSuggestion?.formattedPriceRange ||
-                  ((e.priceSuggestion as unknown as { priceRangeLkr?: { minimum: number; maximum: number } })?.priceRangeLkr
-                    ? `LKR ${(((e.priceSuggestion as unknown as { priceRangeLkr: { minimum: number } }).priceRangeLkr.minimum) / 1000).toFixed(0)}K – ${(((e.priceSuggestion as unknown as { priceRangeLkr: { maximum: number } }).priceRangeLkr.maximum) / 1000).toFixed(0)}K`
-                    : "LKR 1.5M"),
-                priceRangeText:
-                  e.priceSuggestion?.formattedPriceRange ||
-                  ((e.priceSuggestion as unknown as { priceRangeLkr?: { minimum: number; maximum: number } })?.priceRangeLkr
-                    ? `LKR ${(((e.priceSuggestion as unknown as { priceRangeLkr: { minimum: number } }).priceRangeLkr.minimum) / 1000).toFixed(0)}K – ${(((e.priceSuggestion as unknown as { priceRangeLkr: { maximum: number } }).priceRangeLkr.maximum) / 1000).toFixed(0)}K`
-                    : "LKR 1.4M – 1.6M"),
-                measurementReliability: "High",
-                treatmentReliability: "Medium",
-                originReliability: "High",
-                createdAt: e.createdAt || new Date().toISOString(),
-              }))}
-            />
-          </div>
-        ) : (
-          <>
-            {user?.role === "CAGS_ADMIN" && (
+        {user?.role === "CAGS_ADMIN" && (
               <div className="bg-gradient-to-r from-blue-900 to-indigo-950 rounded-2xl p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div>
                   <div className="flex items-center gap-2">
@@ -224,7 +179,7 @@ export default function DashboardPage() {
                   <span>Open Reference Register &rarr;</span>
                 </Link>
               </div>
-            )}
+        )}
 
             {/* ================= 4 METRICS CARDS ================= */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -429,53 +384,8 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Right Column: Quick Start + Recent Activity */}
-              <div className="lg:col-span-4 space-y-6">
-                
-                {/* Quick Start Card */}
-                <div className="bg-[#0E1A2B] text-white rounded-2xl p-5 border border-[#1F314A] shadow-md">
-                  <h3 className="text-[10px] font-extrabold tracking-wider text-[#9AA6B8] uppercase mb-3.5">
-                    QUICK START
-                  </h3>
-
-                  <div className="space-y-2">
-                    <Link
-                      href="/evaluate/gemstone"
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10"
-                    >
-                      <span className="text-[#E5C271] text-xs">▶</span>
-                      <span>Start New Evaluation</span>
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("history")}
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10 text-left cursor-pointer"
-                    >
-                      <span className="text-[#E5C271] text-xs">🕒</span>
-                      <span>View History</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setIsComparing(true)}
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10 text-left cursor-pointer"
-                    >
-                      <span className="text-[#E5C271] text-xs">📊</span>
-                      <span>Compare Gemstones</span>
-                    </button>
-
-                    <Link
-                      href="/guide"
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10"
-                    >
-                      <span className="text-[#E5C271] text-xs">📖</span>
-                      <span>Gemstone Guide</span>
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Recent Activity Card (Derived strictly from real loaded evaluations) */}
+              {/* Recent Activity Card (Derived strictly from real loaded evaluations) */}
+              <div className="lg:col-span-4">
                 <div className="bg-white rounded-2xl border border-[#E4DDD1] p-5 shadow-xs space-y-4">
                   <h3 className="text-[10px] font-extrabold tracking-wider text-[#0E1A2B] uppercase">
                     RECENT ACTIVITY
@@ -530,9 +440,6 @@ export default function DashboardPage() {
                 Suggested B2B Market Price Range only — not an official valuation, certification, or guaranteed selling price.
               </span>
             </div>
-          </>
-        )}
-
       </main>
     </div>
   );
