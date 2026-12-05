@@ -2,16 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  Award,
   CheckCircle2,
-  ClipboardCheck,
   FileCheck2,
   Gem,
   Landmark,
   Microscope,
   PlayCircle,
   Scale,
-  ShieldCheck,
 } from "lucide-react";
 import StartEvaluationCTA from "@/components/home/StartEvaluationCTA";
 
@@ -426,50 +423,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. EVIDENCE INTEGRITY GUARANTEES */}
-      <section className="border-b border-[#E4DDD1] bg-[#F4F0E8] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-7 lg:grid-cols-3">
-            <div className="rounded-2xl border border-[#E4DDD1] bg-white p-7 shadow-2xs">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDF2FA] text-[#183B74]">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-[#0E1A2B]">
-                Dual-Market Evidence Isolation
-              </h3>
-              <p className="mt-2.5 text-xs sm:text-sm text-[#475162] leading-relaxed">
-                Completed wholesale transactions and retail asking listings remain strictly segregated. Asking prices never synthesize wholesale benchmarks without real completed comparables.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E4DDD1] bg-white p-7 shadow-2xs">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF6F1] text-[#16654B]">
-                <Award className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-[#0E1A2B]">
-                CBSL Currency Normalization
-              </h3>
-              <p className="mt-2.5 text-xs sm:text-sm text-[#475162] leading-relaxed">
-                Cross-border trade observations in USD or INR convert into Sri Lankan Rupees (LKR) using dated Central Bank of Sri Lanka indicative exchange rates with full provenance.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E4DDD1] bg-white p-7 shadow-2xs">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#F9ECEF] text-[#8B1D3B]">
-                <ClipboardCheck className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-[#0E1A2B]">
-                Immutable Snapshot Traceability
-              </h3>
-              <p className="mt-2.5 text-xs sm:text-sm text-[#475162] leading-relaxed">
-                Saved evaluations lock specimen inputs, active rule versions, and matched reference IDs at creation so historical PDF dossiers remain immune to future market drift.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. CLOSING INVITATION BANNER */}
+      {/* 5. CLOSING INVITATION BANNER */}
       <section id="evaluation" className="scroll-mt-20 bg-[#FAF8F4] py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-3xl border border-[#E5C271]/35 bg-[#0E1A2B] bg-facet-lattice p-8 sm:p-14 text-center text-white shadow-2xl space-y-6">
