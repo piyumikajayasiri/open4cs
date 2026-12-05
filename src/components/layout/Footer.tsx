@@ -73,9 +73,9 @@ export default function Footer() {
                 Governance
               </p>
               <ul className="space-y-2 text-[#CBD2DE]">
-                <li><Link href="/learn" className="hover:text-white transition">Disclaimer</Link></li>
-                <li><Link href="/learn" className="hover:text-white transition">Privacy Policy</Link></li>
-                <li><Link href="/learn" className="hover:text-white transition">Terms of Use</Link></li>
+                <li><Link href="/disclaimer" className="hover:text-white transition">Disclaimer</Link></li>
+                <li><Link href="/privacy" className="hover:text-white transition">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="hover:text-white transition">Terms of Use</Link></li>
                 <li><Link href="/login" className="hover:text-white transition">Evaluator Sign In</Link></li>
               </ul>
             </div>
