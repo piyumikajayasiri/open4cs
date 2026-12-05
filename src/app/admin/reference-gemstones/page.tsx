@@ -507,7 +507,7 @@ export default function ReferenceGemstonesPage() {
 
   // Handle Commit Import
   const handleCommitImport = async () => {
-    if (!importPreview || importPreview.validCount === 0) {
+    if (!importPreview || (importPreview.validCount === 0 && importPreview.duplicateCount === 0)) {
       showToast("No valid rows ready to import.", "error");
       return;
     }
@@ -1571,7 +1571,29 @@ export default function ReferenceGemstonesPage() {
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   Paste CSV or JSON Array Data
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 text-xs text-blue-700 font-bold cursor-pointer transition">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload .JSON / .CSV File</span>
+                    <input
+                      type="file"
+                      accept=".json,.csv,application/json,text/csv"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const content = await file.text();
+                          setImportText(content);
+                          setImportPreview(null);
+                          showToast(`Loaded ${file.name} (${(file.size / 1024).toFixed(0)} KB). Click Analyze & Preview.`);
+                        } catch {
+                          showToast("Unable to read selected file.", "error");
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
                   <a
                     href={`data:text/csv;charset=utf-8,${encodeURIComponent("referenceId,variety,carat,price,currency,treatment,origin,source\nREF-BRW-2026-01,Blue Sapphire,2.40,1500000,LKR,Heated,Sri Lanka,Beruwala Market\n")}`}
                     download="benchmark-import-template.csv"
@@ -1580,7 +1602,6 @@ export default function ReferenceGemstonesPage() {
                     <Download className="w-3 h-3" />
                     <span>Download CSV Template</span>
                   </a>
-                  <span className="text-[11px] text-slate-400">Headers: referenceId, variety, carat, price, currency, treatment, origin</span>
                 </div>
               </div>
               <textarea
@@ -1695,10 +1716,12 @@ export default function ReferenceGemstonesPage() {
                   <button
                     id="admin-confirm-import-btn"
                     onClick={handleCommitImport}
-                    disabled={importing || importPreview.validCount === 0}
+                    disabled={importing || (importPreview.validCount === 0 && importPreview.duplicateCount === 0)}
                     className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-xs transition disabled:opacity-50"
                   >
-                    {importing ? "Importing..." : `Commit Import (${importPreview.validCount} valid)`}
+                    {importing
+                      ? "Importing..."
+                      : `Commit Import (${importPreview.validCount + importPreview.duplicateCount} records)`}
                   </button>
                 </div>
               </div>
