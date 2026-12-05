@@ -2,16 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  Award,
   CheckCircle2,
-  ClipboardCheck,
   FileCheck2,
   Gem,
   Landmark,
   Microscope,
   PlayCircle,
   Scale,
-  ShieldCheck,
 } from "lucide-react";
 import StartEvaluationCTA from "@/components/home/StartEvaluationCTA";
 
@@ -23,7 +20,7 @@ const fourCsPillars = [
     accent: "text-[#183B74]",
     badgeClass: "bg-[#0E1A2B]/90 text-[#E5C271] border-[#E5C271]/40",
     subtitle: "Hue · Tone (1–9) · Saturation · Zoning",
-    image: "/images/gemstones/ceylon-blue-sapphire.jpg",
+    image: "/images/gemstones/open4cs_color_grade.png",
     alt: "Faceted Ceylon Royal Blue Sapphire color specimen",
     description:
       "Evaluates primary hue purity, lightness/darkness tone scale, chromatic intensity, and face-up colour distribution uniformity.",
@@ -40,7 +37,7 @@ const fourCsPillars = [
     accent: "text-[#B8532E]",
     badgeClass: "bg-[#3A1C14]/90 text-[#F9E3C6] border-[#F9E3C6]/30",
     subtitle: "Naked Eye · 10x Loupe · Transparency",
-    image: "/images/editorial/microscope-inspection.jpg",
+    image: "/images/editorial/open4cs_clarity_inclusions.png",
     alt: "Gemmological microscope clarity inspection under tweezers",
     description:
       "Separates naked-eye visibility from 10x loupe magnification while logging internal silk needles, feathers, and diaphaneity.",
@@ -57,7 +54,7 @@ const fourCsPillars = [
     accent: "text-[#8B1D3B]",
     badgeClass: "bg-[#2C101B]/90 text-[#F7D7DF] border-[#F7D7DF]/30",
     subtitle: "Proportions · L/W Ratio · Windowing",
-    image: "/images/editorial/lapidary-wheel-srilanka.jpg",
+    image: "/images/editorial/open4cs_cut_symmetry.png",
     alt: "Sri Lankan traditional gemstone lapidary faceting wheel",
     description:
       "Calculates length-to-width ratio, total depth percentage, light extinction, facet symmetry, and pavilion bulge deductions.",
@@ -74,8 +71,8 @@ const fourCsPillars = [
     accent: "text-[#9A7222]",
     badgeClass: "bg-[#241B0A]/90 text-[#F5DF9D] border-[#F5DF9D]/30",
     subtitle: "Weight Tiers · Rarity Curve · Spread",
-    image: "/images/gemstones/yellow-sapphire.jpg",
-    alt: "Oval faceted Ceylon yellow sapphire weight reference",
+    image: "/images/editorial/open4cs_carat_weight.png",
+    alt: "Gemstone weighing and measurement tools used to assess carat weight",
     description:
       "Positions specimen mass along non-linear natural corundum rarity curves, accounting for millimeter spread and per-carat valuation.",
     checks: [
@@ -411,48 +408,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. EVIDENCE INTEGRITY GUARANTEES */}
-      <section className="border-b border-[#E4DDD1] bg-[#F4F0E8] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-7 lg:grid-cols-3">
-            <div className="rounded-2xl border border-[#E4DDD1] bg-white p-7 shadow-2xs">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDF2FA] text-[#183B74]">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-[#0E1A2B]">
-                Dual-Market Evidence Isolation
-              </h3>
-              <p className="mt-2.5 text-xs sm:text-sm text-[#475162] leading-relaxed">
-                Completed wholesale transactions and retail asking listings remain strictly segregated. Asking prices never synthesize wholesale benchmarks without real completed comparables.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E4DDD1] bg-white p-7 shadow-2xs">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF6F1] text-[#16654B]">
-                <Award className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-[#0E1A2B]">
-                CBSL Currency Normalization
-              </h3>
-              <p className="mt-2.5 text-xs sm:text-sm text-[#475162] leading-relaxed">
-                Cross-border trade observations in USD or INR convert into Sri Lankan Rupees (LKR) using dated Central Bank of Sri Lanka indicative exchange rates with full provenance.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#E4DDD1] bg-white p-7 shadow-2xs">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#F9ECEF] text-[#8B1D3B]">
-                <ClipboardCheck className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-2xl font-bold text-[#0E1A2B]">
-                Immutable Snapshot Traceability
-              </h3>
-              <p className="mt-2.5 text-xs sm:text-sm text-[#475162] leading-relaxed">
-                Saved evaluations lock specimen inputs, active rule versions, and matched reference IDs at creation so historical PDF dossiers remain immune to future market drift.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 6. CLOSING INVITATION BANNER */}
       <section id="evaluation" className="scroll-mt-20 bg-[#FAF8F4] py-16 sm:py-20">
