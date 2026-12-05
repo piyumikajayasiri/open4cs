@@ -106,7 +106,7 @@ export interface FullReferenceRecord {
   photoUrl?: string;
   limitations?: string;
   version?: number;
-  evidenceType?: "WHOLESALE_TRANSACTION" | "RETAIL_LISTING" | "AUCTION_RECORD" | "DEMONSTRATION";
+  evidenceType?: "WHOLESALE_TRANSACTION" | "RETAIL_LISTING" | "Retail asking price" | "AUCTION_RECORD" | "DEMONSTRATION" | string;
   marketBasis?: string;
   sourceSeller?: string;
   sourceProductId?: string;
@@ -280,7 +280,13 @@ export default function ReferenceGemstonesPage() {
       (r) => r.dataClassification === "Real" && r.status === "ACTIVE" && r.transactionContext === "Completed Sale" && r.marketContext === "Wholesale"
     ).length;
     const retailAsking = references.filter(
-      (r) => r.evidenceType === "RETAIL_LISTING" || r.marketBasis === "Retail Asking Price" || r.transactionContext === "Asking Price"
+      (r) =>
+        r.evidenceType === "RETAIL_LISTING" ||
+        r.evidenceType === "Retail asking price" ||
+        r.marketBasis === "Retail Asking Price" ||
+        r.transactionContext === "Asking Price" ||
+        r.transactionContext === "Retail Asking Price" ||
+        r.marketContext === "Retail"
     ).length;
     const corundumCount = references.filter((r) =>
       r.corundumCandidate ||
@@ -758,11 +764,11 @@ export default function ReferenceGemstonesPage() {
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-amber-600 mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Retail Asking (INR)</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Retail Asking (LKR)</span>
             <TrendingUp className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-2xl font-black text-amber-700 font-mono">{stats.retailAsking}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">CBSL Converted (3.585)</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Sri Lankan Rupees · CBSL (3.585)</p>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">

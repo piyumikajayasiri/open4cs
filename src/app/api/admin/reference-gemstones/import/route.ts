@@ -190,10 +190,18 @@ export async function POST(request: NextRequest) {
       ).trim();
 
       const carat = Number(r.carat_weight ?? r.caratWeight ?? r.carat ?? 0);
-      const rawCurrency = String(r.currency || "INR").toUpperCase().trim();
+      const rawCurrency = String(
+        r.currency || (r.price_total_lkr !== undefined ? "LKR" : "INR")
+      )
+        .toUpperCase()
+        .trim();
 
-      let rawTotal = Number(r.price_total_inr ?? r.referencePrice ?? r.price ?? r.priceAmount ?? 0);
-      let rawPerCarat = Number(r.price_per_carat_inr ?? r.pricePerCarat ?? r.pricePerCt ?? 0);
+      let rawTotal = Number(
+        r.price_total_lkr ?? r.referencePrice ?? r.price ?? r.priceAmount ?? r.price_total_inr ?? 0
+      );
+      let rawPerCarat = Number(
+        r.price_per_carat_lkr ?? r.pricePerCarat ?? r.pricePerCt ?? r.price_per_carat_inr ?? 0
+      );
 
       if (isNaN(carat) || carat <= 0) {
         rowErrors.push("Carat weight must be a positive number.");
@@ -244,6 +252,20 @@ export async function POST(request: NextRequest) {
             calculationTimestamp: inrConv.calculationTimestamp,
           };
         }
+      } else if (
+        rawCurrency === "LKR" &&
+        (r.original_price_total_inr !== undefined || r.exchange_rate_inr_to_lkr !== undefined)
+      ) {
+        exchangeRateSnapshot = {
+          rate: Number(r.exchange_rate_inr_to_lkr ?? 3.585),
+          source: String(
+            r.exchange_rate_source ||
+              "Central Bank of Sri Lanka (CBSL) Daily Indicative Exchange Rates"
+          ),
+          observationDate: String(r.exchange_rate_date || "2026-11-27"),
+          direction: "INR to LKR",
+          calculationTimestamp: new Date().toISOString(),
+        };
       }
 
       // 3. Evidence classification & metadata preservation
@@ -443,10 +465,20 @@ export async function POST(request: NextRequest) {
             pricePerCarat: lkrPricePerCarat,
             priceUnit: "total",
             currency: effectiveCurrency,
-            originalCurrency: rawCurrency,
-            originalPrice: rawTotal,
-            originalPriceTotalInr: rawCurrency === "INR" ? rawTotal : null,
-            originalPricePerCaratInr: rawCurrency === "INR" ? rawPerCarat : null,
+            originalCurrency: String(r.original_currency || r.originalCurrency || rawCurrency),
+            originalPrice: Number(r.original_price_total_inr ?? r.originalPrice ?? rawTotal),
+            originalPriceTotalInr:
+              r.original_price_total_inr !== undefined
+                ? Number(r.original_price_total_inr)
+                : rawCurrency === "INR"
+                ? rawTotal
+                : null,
+            originalPricePerCaratInr:
+              r.original_price_per_carat_inr !== undefined
+                ? Number(r.original_price_per_carat_inr)
+                : rawCurrency === "INR"
+                ? rawPerCarat
+                : null,
             originalCaratWeight: carat,
             exchangeRateSnapshot,
             source: String(r.source || "Only Natural Gemstones"),
