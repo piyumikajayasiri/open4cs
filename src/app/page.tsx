@@ -162,7 +162,7 @@ export default function Home() {
                 {/* Photographic Showcase */}
                 <div className="relative my-3.5 h-56 overflow-hidden rounded-2xl border border-[#E4DDD1] bg-[#0B1524]">
                   <Image
-                    src="/images/gemstones/ceylon-blue-sapphire.jpg"
+                    src="/images/gemstones/hero-photo.jpeg"
                     alt="Natural Ceylon Royal Blue Sapphire specimen"
                     fill
                     sizes="(max-width: 768px) 100vw, 440px"
