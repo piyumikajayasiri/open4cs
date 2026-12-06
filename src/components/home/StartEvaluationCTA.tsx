@@ -16,8 +16,24 @@ export default function StartEvaluationCTA({
 }: StartEvaluationCTAProps) {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
-  const [hasDraft, setHasDraft] = useState(false);
-  const [draftVariety, setDraftVariety] = useState<string>("Gemstone");
+  const [draftState] = useState(() => {
+    if (typeof window === "undefined") return { hasDraft: false, draftVariety: "Gemstone" };
+    try {
+      const saved = sessionStorage.getItem("open4cs_evaluation_draft_v1");
+      if (!saved) return { hasDraft: false, draftVariety: "Gemstone" };
+      const parsed = JSON.parse(saved) as { caratWeight?: unknown; hue?: unknown; stoneId?: unknown; variety?: unknown };
+      if (parsed && (parsed.caratWeight || parsed.hue || parsed.stoneId || parsed.variety)) {
+        return {
+          hasDraft: true,
+          draftVariety: typeof parsed.variety === "string" ? parsed.variety : "Gemstone",
+        };
+      }
+    } catch {
+      // ignore storage access issues
+    }
+    return { hasDraft: false, draftVariety: "Gemstone" };
+  });
+  const { hasDraft, draftVariety } = draftState;
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -27,19 +43,6 @@ export default function StartEvaluationCTA({
       .catch(() => {
         setIsLoggedIn(false);
       });
-
-    try {
-      const saved = sessionStorage.getItem("open4cs_evaluation_draft_v1");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && (parsed.caratWeight || parsed.hue || parsed.stoneId || parsed.variety)) {
-          setHasDraft(true);
-          if (parsed.variety) setDraftVariety(parsed.variety);
-        }
-      }
-    } catch {
-      // ignore storage access issues
-    }
   }, []);
 
   const handleStartFresh = (e: React.MouseEvent) => {

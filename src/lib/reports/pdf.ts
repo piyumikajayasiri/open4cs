@@ -4,7 +4,7 @@ const clean=(value:string)=>value.replace(/[\u2010-\u2015]/g,"-").replace(/→/g
 export async function renderReportPdf(snapshot:ReportSnapshot):Promise<{pdf:Buffer;pageCount:number}>{
   const doc=new PDFDocument({size:"A4",bufferPages:true,margins:{top:72,bottom:100,left:48,right:48},info:{Title:"Open 4Cs Gemstone Evaluation and Price Suggestion Report",Author:"Open 4Cs",Subject:snapshot.evaluationId,CreationDate:new Date(snapshot.generatedAt)}});
   const chunks:Buffer[]=[];
-  const finished=new Promise<Buffer>((resolve,reject)=>{doc.on("data",(chunk: any)=>chunks.push(Buffer.from(chunk)));doc.on("end",()=>resolve(Buffer.concat(chunks)));doc.on("error",reject);});
+  const finished=new Promise<Buffer>((resolve,reject)=>{doc.on("data",(chunk: Uint8Array)=>chunks.push(Buffer.from(chunk)));doc.on("end",()=>resolve(Buffer.concat(chunks)));doc.on("error",reject);});
   const width=doc.page.width-96;
   function header(){const y=doc.y;doc.font("Helvetica-Bold").fontSize(11).fillColor("#14243b").text("OPEN 4Cs",48,27,{lineBreak:false});doc.font("Helvetica").fontSize(8).fillColor("#65758b").text("Gemstone evaluation and price suggestion",150,30,{lineBreak:false});doc.moveTo(48,52).lineTo(doc.page.width-48,52).strokeColor("#dce3ec").stroke();doc.x=48;doc.y=Math.max(72,y);doc.font("Helvetica").fontSize(10).fillColor("#334155");}
   header();doc.on("pageAdded",header);
