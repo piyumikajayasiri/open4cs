@@ -162,6 +162,12 @@ export default function Header() {
               Contact
             </Link>
 
+            {user?.role === "USER" && (
+              <Link href="/dashboard" className={navLinkClass(pathname === "/dashboard")}>
+                Dashboard
+              </Link>
+            )}
+
             {user && (
               <Link
                 href="/evaluations"
@@ -274,6 +280,16 @@ export default function Header() {
               >
                 Contact
               </Link>
+
+              {user?.role === "USER" && (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-xl px-4 py-3 text-sm font-semibold text-[#0E1A2B] hover:bg-[#EFE9DC]"
+                >
+                  Dashboard
+                </Link>
+              )}
 
               {user && (
                 <Link

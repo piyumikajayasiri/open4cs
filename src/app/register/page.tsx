@@ -12,7 +12,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const category = "Student";
+  const [category, setCategory] = useState("");
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -86,7 +86,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-80px)] bg-[#FAF8F4] py-10 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+    <main className="min-h-[calc(100dvh-65px)] bg-[#FAF8F4] py-4 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
       <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden grid lg:grid-cols-12 border border-[#E4DDD1]">
         {/* Left Column: Craft Photographic Panel */}
         <div className="lg:col-span-5 relative hidden lg:flex flex-col justify-end bg-[#0E1A2B] text-white overflow-hidden">
@@ -114,8 +114,8 @@ export default function RegisterPage() {
         </div>
 
         {/* Right Column: Registration Form */}
-        <div className="lg:col-span-7 p-8 sm:p-10">
-          <div className="flex items-center gap-3 mb-6">
+        <div className="lg:col-span-7 p-6 sm:p-8">
+          <div className="flex items-center gap-3 mb-4">
             <div className="w-9 h-9 rounded-xl border border-[#E5C271]/30 bg-[#0E1A2B] flex items-center justify-center text-[#E5C271]">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 4h12l4 5-10 11L2 9l4-5z" />
@@ -132,7 +132,7 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className="mb-6">
+          <div className="mb-4">
             <h1 className="font-display text-3xl font-bold text-[#0E1A2B] tracking-tight">
               Create your account
             </h1>
@@ -153,7 +153,7 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label htmlFor="name" className="block text-xs font-semibold text-[#3B4252] mb-1.5">
                 Full Name
@@ -195,6 +195,25 @@ export default function RegisterPage() {
                   {emailError} <Link href="/login" className="font-semibold underline">Log in</Link>
                 </p>
               )}
+            </div>
+
+            <div>
+              <label htmlFor="category" className="block text-xs font-semibold text-[#3B4252] mb-1.5">
+                I am registering as
+              </label>
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                required
+                className="w-full rounded-xl border border-[#D6CEC0] bg-[#FAF8F4]/50 px-4 py-2.5 text-sm text-[#121824] outline-none transition focus:border-[#183B74] focus:bg-white focus:ring-2 focus:ring-[#183B74]/15"
+              >
+                <option value="" disabled>Select your role</option>
+                <option value="Student">Student</option>
+                <option value="Trader">Trader</option>
+                <option value="Gemologist">Gemologist</option>
+                <option value="Professional">Professional</option>
+              </select>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -57,11 +57,12 @@ npm run seed
 npm run seed:admin
 ```
 
-**Default Admin Credentials:**
-- **Email:** `admin@open4cs.local`
-- **Password:** `ChangeMe123!`
+**Initial Admin Account:**
+- **Email:** `admin@open4cs.local` by default; set `ADMIN_EMAIL` to use another address.
 - **Role:** `CAGS_ADMIN`
 - **Category:** `Professional`
+
+Set `ADMIN_PASSWORD` before running `npm run seed:admin` to choose the password. If it is omitted, the script generates a random password and prints it once when it first creates the account. If an account already exists, rerun the script with `ADMIN_PASSWORD` set to reset its password.
 
 ---
 

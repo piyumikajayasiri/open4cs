@@ -120,8 +120,9 @@ export default function MyEvaluationsPage() {
       a.download = `Open4Cs-Assessment-Report-${id.slice(-6).toUpperCase()}.pdf`;
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
+      // Keep the object URL alive long enough for the browser to begin saving it.
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
     } catch (err) {
       console.error(err);
       alert("Error downloading PDF report.");

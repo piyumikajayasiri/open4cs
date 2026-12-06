@@ -3,7 +3,8 @@
 import { FormEvent, useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 
 function safeRedirectPath(target: string | null): string {
   if (!target) return "/dashboard";
@@ -14,7 +15,6 @@ function safeRedirectPath(target: string | null): string {
 }
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
@@ -33,28 +33,28 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+      const result = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setError(data.error ?? "Invalid email or password.");
+      if (result?.error) {
+        setError("Invalid email or password.");
         return;
       }
 
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!response.ok) {
+        setError("Login succeeded, but your account session could not be confirmed. Please try again.");
+        return;
+      }
+
+      const data = await response.json();
       const callback = searchParams.get("callbackUrl") || searchParams.get("returnUrl") || searchParams.get("redirect");
-      const destination = safeRedirectPath(callback);
-      router.push(destination);
-      router.refresh();
+      const isAdmin = data.user?.role === "CAGS_ADMIN" || data.user?.role === "ADMIN";
+      const destination = isAdmin ? "/admin/dashboard" : safeRedirectPath(callback);
+      window.location.replace(destination);
     } catch {
       setError("An error occurred during login. Please try again.");
     } finally {
