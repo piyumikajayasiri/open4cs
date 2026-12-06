@@ -111,7 +111,7 @@ const workflowStages = [
   {
     step: "05",
     title: "Signed PDF Dossier",
-    desc: "Issues an explainable market valuation band alongside a multi-page A4 audit report and QR verification ID.",
+    desc: "Issues an explainable market valuation band alongside a multi-page A4 audit report.",
     Icon: FileCheck2,
   },
 ];

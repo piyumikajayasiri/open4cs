@@ -649,6 +649,8 @@ export async function POST(request: NextRequest) {
       evidenceGapMessage,
     };
 
+    const cleanStoneId = typeof data.stoneId === "string" ? data.stoneId.trim() : "";
+
     let finalGemstoneId = data.gemstoneId;
     let createdGemstoneId: string | null = null;
 
@@ -666,6 +668,7 @@ export async function POST(request: NextRequest) {
       const createdGemstone = await Gemstone.create({
         userId: session.userId,
         code: gemstoneCode,
+        stoneId: cleanStoneId,
         variety: data.variety,
         caratWeight: Number(data.caratWeight),
         color: data.color,
@@ -684,6 +687,7 @@ export async function POST(request: NextRequest) {
     const assessmentSnapshot = {
       ownerId: session.userId,
       gemstone: {
+        stoneId: cleanStoneId,
         variety: data.variety,
         caratWeight: Number(data.caratWeight),
         color: data.color,
@@ -716,6 +720,7 @@ export async function POST(request: NextRequest) {
       savedEvaluation = await Evaluation.create({
         userId: session.userId,
         gemstoneId: finalGemstoneId,
+        stoneId: cleanStoneId,
         ruleVersion: evaluation.ruleVersion,
         status: evaluation.status,
         result: evaluation,
@@ -799,7 +804,7 @@ export async function GET(request: NextRequest) {
     })
       .populate(
         "gemstoneId",
-        "variety caratWeight color clarity cut treatment origin informationReliability photoUrl"
+        "code stoneId variety caratWeight color clarity cut treatment origin informationReliability photoUrl"
       )
       .sort({ createdAt: -1 })
       .limit(20)

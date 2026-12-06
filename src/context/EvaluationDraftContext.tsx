@@ -224,6 +224,7 @@ export function EvaluationDraftProvider({ children }: { children: ReactNode }) {
     }
 
     const payload = {
+      stoneId: draft.stoneId?.trim() || "",
       variety: draft.variety || "Blue Sapphire",
       caratWeight,
       color: {

@@ -5,6 +5,7 @@ export type GemstoneStatus = "ACTIVE" | "INACTIVE";
 export interface IGemstone extends Document {
   userId?: mongoose.Types.ObjectId | string;
   code?: string;
+  stoneId?: string;
   name?: string;
   species?: string;
   supportedShapes?: string[];
@@ -76,6 +77,11 @@ const gemstoneSchema = new Schema<IGemstone>(
     code: {
       type: String,
       trim: true,
+    },
+    stoneId: {
+      type: String,
+      trim: true,
+      default: "",
     },
     name: {
       type: String,

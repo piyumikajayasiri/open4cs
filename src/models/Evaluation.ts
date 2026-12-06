@@ -14,6 +14,12 @@ const EvaluationSchema = new Schema(
       required: true,
     },
 
+    stoneId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     ruleVersion: {
       type: String,
       required: true,
