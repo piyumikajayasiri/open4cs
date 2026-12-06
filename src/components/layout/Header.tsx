@@ -50,6 +50,8 @@ export default function Header() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [showLoginPrompt]);
 
+  const isGuideRoute = pathname?.startsWith("/guide") || pathname?.startsWith("/learn");
+
   if (
     pathname?.startsWith("/dashboard") ||
     pathname?.startsWith("/admin") ||
@@ -59,8 +61,7 @@ export default function Header() {
     pathname?.startsWith("/compare") ||
     pathname?.startsWith("/catalogue") ||
     pathname?.startsWith("/settings") ||
-    pathname?.startsWith("/guide") ||
-    pathname?.startsWith("/learn")
+    (isGuideRoute && Boolean(user))
   ) {
     return null;
   }
@@ -162,6 +163,12 @@ export default function Header() {
               Contact
             </Link>
 
+            {user?.role === "USER" && (
+              <Link href="/dashboard" className={navLinkClass(pathname === "/dashboard")}>
+                Dashboard
+              </Link>
+            )}
+
             {user && (
               <Link
                 href="/evaluations"
@@ -192,9 +199,6 @@ export default function Header() {
                       <p className="text-xs font-semibold text-[#0E1A2B] leading-tight group-hover:text-[#183B74]">
                         {user.name}
                       </p>
-                      <span className="mt-0.5 inline-block rounded bg-[#EDF2FA] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#183B74]">
-                        {user.category}
-                      </span>
                     </Link>
 
                     <button
@@ -275,6 +279,16 @@ export default function Header() {
                 Contact
               </Link>
 
+              {user?.role === "USER" && (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-xl px-4 py-3 text-sm font-semibold text-[#0E1A2B] hover:bg-[#EFE9DC]"
+                >
+                  Dashboard
+                </Link>
+              )}
+
               {user && (
                 <Link
                   href="/evaluations"
@@ -299,7 +313,7 @@ export default function Header() {
                 <div className="mt-3 border-t border-[#E4DDD1] pt-4">
                   <div className="rounded-xl border border-[#E4DDD1] bg-white p-4">
                     <p className="font-semibold text-[#0E1A2B]">{user.name}</p>
-                    <p className="mt-0.5 text-xs uppercase tracking-wider text-[#5B6474]">{user.category}</p>
+                    <p className="mt-0.5 text-xs text-[#5B6474]">{user.email}</p>
                   </div>
 
                   <button
@@ -376,7 +390,7 @@ export default function Header() {
                 Cancel
               </button>
               <Link
-                href="/login?callbackUrl=%2Fevaluate%2Fgemstone"
+                href="/login"
                 onClick={() => setShowLoginPrompt(false)}
                 className="rounded-xl bg-[#0E1A2B] px-5 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-[#183B74] focus:outline-none focus:ring-2 focus:ring-[#183B74] focus:ring-offset-2"
               >

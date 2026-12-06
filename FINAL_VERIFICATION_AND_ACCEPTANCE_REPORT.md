@@ -202,23 +202,22 @@ Connecting to database: mongodb://127.0.0.1:27017/gemstone_evaluation
 
 | Artifact | Location | Verification Details |
 |:---|:---|:---|
-| **Clean Source ZIP** | [open4cs-source-final.zip](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/open4cs-source-final.zip) | Complete source tree at commit `1a87927` (1,496,549 bytes) |
-| **Scenario A PDF** | [sample-report-scenario-a.pdf](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/sample-report-scenario-a.pdf) | Score 94.94, **Illustrative price range: LKR 2,090,610 – 2,555,190**, Decoded QR verified |
-| **Scenario B PDF** | [sample-report-scenario-b.pdf](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/sample-report-scenario-b.pdf) | Score 91.46, Pricing Unavailable (Insufficient market data) |
-| **Scenario C PDF** | [sample-report-scenario-c.pdf](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/sample-report-scenario-c.pdf) | Score 91.84, Pricing Unavailable, Fallback vector emblem |
-| **01 Dashboard** | [01-desktop-dashboard.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/01-desktop-dashboard.png) | Desktop dashboard post-login |
-| **02 Color Step** | [02-desktop-wizard-color.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/02-desktop-wizard-color.png) | Color observation step with live score panel |
-| **03 Mobile Cut** | [03-mobile-wizard-cut.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/03-mobile-wizard-cut.png) | Mobile viewport (375px) Cut step layout |
-| **04 Review Step** | [04-desktop-wizard-review.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/04-desktop-wizard-review.png) | Review step with Edit links for observations |
-| **05 Breakdown** | [05-desktop-results-breakdown.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/05-desktop-results-breakdown.png) | Results breakdown: Weight 2.45 ct & Size 85/100 |
-| **06 Mobile Results** | [06-mobile-results.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/06-mobile-results.png) | Mobile results overview layout |
-| **07 Intruder Blocked** | [07-intruder-access-blocked.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/07-intruder-access-blocked.png) | 403 / 404 security enforcement |
-| **08 Admin Pending** | [08-admin-reference-pending.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/08-admin-reference-pending.png) | Admin reference creation modal: Saved with Pending status |
-| **09 Admin Verified** | [09-admin-reference-verified-refreshed.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/09-admin-reference-verified-refreshed.png) | Admin verification sign-off and F5 reload confirming reviewer and date |
-| **10 Compare Stones** | [10-compare-selected-evaluations.png](file:///C:/Users/DELL/.gemini/antigravity/brain/cbddecf0-aaae-4926-9139-93a3e4a0c8f3/screenshots/10-compare-selected-evaluations.png) | Selected 1st & 3rd stones comparison matrix with weights, dimensions, scores, price |
+| **Scenario A PDF** | [sample-report-scenario-a.pdf](sample-reports/sample-report-scenario-a.pdf) | Score 94.94, **Illustrative price range: LKR 2,090,610 – 2,555,190**, Decoded QR verified |
+| **Scenario B PDF** | [sample-report-scenario-b.pdf](sample-reports/sample-report-scenario-b.pdf) | Score 91.46, Pricing Unavailable (Insufficient market data) |
+| **Scenario C PDF** | [sample-report-scenario-c.pdf](sample-reports/sample-report-scenario-c.pdf) | Score 91.84, Pricing Unavailable, Fallback vector emblem |
+| **01 Dashboard** | [01-desktop-dashboard.png](screenshots/01-desktop-dashboard.png) | Desktop dashboard post-login |
+| **02 Color Step** | [02-desktop-wizard-color.png](screenshots/02-desktop-wizard-color.png) | Color observation step with live score panel |
+| **03 Mobile Cut** | [03-mobile-wizard-cut.png](screenshots/03-mobile-wizard-cut.png) | Mobile viewport (375px) Cut step layout |
+| **04 Review Step** | [04-desktop-wizard-review.png](screenshots/04-desktop-wizard-review.png) | Review step with Edit links for observations |
+| **05 Breakdown** | [05-desktop-results-breakdown.png](screenshots/05-desktop-results-breakdown.png) | Results breakdown: Weight 2.45 ct & Size 85/100 |
+| **06 Mobile Results** | [06-mobile-results.png](screenshots/06-mobile-results.png) | Mobile results overview layout |
+| **07 Intruder Blocked** | [07-intruder-access-blocked.png](screenshots/07-intruder-access-blocked.png) | 403 / 404 security enforcement |
+| **08 Admin Pending** | [08-admin-reference-pending.png](screenshots/08-admin-reference-pending.png) | Admin reference creation modal: Saved with Pending status |
+| **09 Admin Verified** | [09-admin-reference-verified-refreshed.png](screenshots/09-admin-reference-verified-refreshed.png) | Admin verification sign-off and F5 reload confirming reviewer and date |
+| **10 Compare Stones** | [10-compare-selected-evaluations.png](screenshots/10-compare-selected-evaluations.png) | Selected 1st & 3rd stones comparison matrix with weights, dimensions, scores, price |
 
 ---
 
 ## 6. Final Academic & Engineering Conclusion
 
-The Open 4Cs Gemstone Evaluation and Price Suggestion System is mathematically sound, gemmologically defensible, securely isolated, and thoroughly verified across its entire user and administrative surface. All 44 automated tests pass, the full 12-step headless browser journey has executed cleanly with verified screenshots and decoded QR evidence, and the complete source code is committed to Git (`1a87927`) and packaged in `open4cs-source-final.zip`.
+The Open 4Cs Gemstone Evaluation and Price Suggestion System is mathematically sound, gemmologically defensible, securely isolated, and thoroughly verified across its entire user and administrative surface. All 44 automated tests pass, the full 12-step headless browser journey has executed cleanly with verified screenshots and decoded QR evidence, and the complete source code is committed to the repository (`1a87927`).

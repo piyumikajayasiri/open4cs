@@ -1,0 +1,6 @@
+_id,caratWeight,createdAt,currency,note,price,recordedAt,referenceGemstoneId,source,updatedAt,variety
+6ac4cbf6e60e5e27ab99ba30,1.5,2026-10-06T10:22:46.140Z,USD,Initial historical snapshot from existing prototype reference data.,1500,2026-09-30T11:05:19.608Z,6abcecef3612f795a9aa65f7,REFERENCE_CREATED,2026-10-06T10:22:46.140Z,Blue Sapphire
+6ac4cbf6e60e5e27ab99ba31,1.8,2026-10-06T10:22:46.161Z,USD,Initial historical snapshot from existing prototype reference data.,1400,2026-10-01T21:22:35.852Z,6abecf1bd052174a0470c246,REFERENCE_CREATED,2026-10-06T10:22:46.161Z,Blue Sapphire
+6ac4cbf6e60e5e27ab99ba32,1.6,2026-10-06T10:22:46.164Z,USD,Initial historical snapshot from existing prototype reference data.,1500,2026-10-02T06:57:01.814Z,6abf55bd2d37565f33c03bfc,REFERENCE_CREATED,2026-10-06T10:22:46.164Z,Blue Sapphire
+6ac4cc8dbc782d4b8b7d0e4e,1.5,2026-10-06T10:25:17.171Z,USD,Reference gemstone pricing updated (QA test).,1501,2026-10-06T10:25:17.171Z,6abcecef3612f795a9aa65f7,REFERENCE_UPDATED,2026-10-06T10:25:17.171Z,Blue Sapphire
+6ac4cc8dbc782d4b8b7d0e4f,1.5,2026-10-06T10:25:17.176Z,USD,Reference gemstone pricing updated (QA test restore).,1500,2026-10-06T10:25:17.176Z,6abcecef3612f795a9aa65f7,REFERENCE_UPDATED,2026-10-06T10:25:17.176Z,Blue Sapphire

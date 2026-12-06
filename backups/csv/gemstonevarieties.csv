@@ -1,0 +1,8 @@
+_id,__v,createdAt,description,engineSupported,isActive,name,referenceCount,ruleVersion,species,supportedShapes,updatedAt
+6ac2a440e2b88dbfc3fe4c47,,2026-10-04T19:08:48.494Z,"Premier Ceylon benchmark variety with comprehensive color, clarity, and cut rule calibration.",true,true,Blue Sapphire,214,v4.2,Corundum,"[""Oval"",""Round""]",2026-11-28T17:18:41.575Z
+6ac2a440e2b88dbfc3fe4c48,,2026-10-04T19:08:48.519Z,Delicate pinkish-orange corundum with strict spectral saturation bounds.,true,true,Padparadscha,88,v4.2,Corundum,"[""Oval""]",2026-11-28T17:18:41.583Z
+6ac2a440e2b88dbfc3fe4c49,,2026-10-04T19:08:48.525Z,Chromium red corundum calibrated for standard market valuation.,true,true,Ruby,45,v4.2,Corundum,"[""Oval"",""Cushion""]",2026-11-28T17:18:41.587Z
+6af456702a516155550338e6,0,2026-11-11T11:50:08.065Z,Canary and golden yellow corundum with iron trace element modifiers.,false,true,Yellow Sapphire,98,v4.2,Corundum,"[""Oval""]",2026-11-28T17:18:41.592Z
+6af456702a516155550338e7,0,2026-11-11T11:50:08.067Z,Vibrant hot-to-pastel pink corundum calibrated under Rule Version 4.1 standards.,false,true,Pink Sapphire,132,v4.1,Corundum,"[""Oval"",""Cushion""]",2026-11-28T17:18:41.589Z
+6af456702a516155550338e8,0,2026-11-11T11:50:08.070Z,Colorless natural sapphire frequently cut into brilliant rounds for diamond alternatives.,false,true,White Sapphire,64,v4.0,Corundum,"[""Round""]",2026-11-28T17:18:41.594Z
+6af456702a516155550338e9,0,2026-11-11T11:50:08.075Z,Phenomenal corundum exhibiting 6-ray asterism; pending CAGS board rule sign-off.,false,false,Star Sapphire,21,—,Corundum,"[""Cabochon""]",2026-11-28T17:18:41.596Z

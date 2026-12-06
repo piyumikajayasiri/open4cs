@@ -182,7 +182,11 @@ export default function AdditionalInformationSection({
                   if (onRecutPotentialChange) onRecutPotentialChange(val);
                 }}
                 options={[
-                  "Not recommended — good spread",
+                  {
+                    value: "Not recommended — good spread",
+                    label: "Not recommended — good spread",
+                    triggerLabel: "Not recommended",
+                  },
                   "Recut recommended — improve symmetry",
                   "Minor pavilion touchup",
                   "Window closure possible",
@@ -205,7 +209,11 @@ export default function AdditionalInformationSection({
                   if (onOtherCharacteristicsChange) onOtherCharacteristicsChange(val);
                 }}
                 options={[
-                  "No colour zoning · No window",
+                  {
+                    value: "No colour zoning · No window",
+                    label: "No colour zoning · No window",
+                    triggerLabel: "No colour zoning",
+                  },
                   "Slight colour banding",
                   "Moderate extinction",
                   "Slight windowing",

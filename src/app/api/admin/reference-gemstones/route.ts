@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth/currentUser";
 import { connectDB } from "@/lib/mongodb";
 import Gemstone from "@/models/Gemstone";
 import ReferenceGemstone from "@/models/ReferenceGemstone";
+import AuditLog from "@/models/AuditLog";
 
 async function checkAdmin(req?: NextRequest) {
   const user = await getCurrentUser(req);
@@ -282,6 +283,112 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         message: "Unable to create reference gemstone.",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+// BULK DELETE OR ARCHIVE REFERENCE GEMSTONES
+export async function DELETE(request: NextRequest) {
+  try {
+    const access = await checkAdmin(request);
+
+    if (!access.authorized) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: access.message,
+        },
+        { status: access.status },
+      );
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const ids: unknown[] = Array.isArray(body?.ids) ? body.ids : [];
+    const scope = body?.scope === "all" || body?.scope === "imported" ? body.scope : "selected";
+    const mode = body?.mode === "archive" ? "archive" : "delete";
+
+    await connectDB();
+
+    let filter: Record<string, unknown>;
+    if (scope === "all") {
+      filter = {};
+    } else if (scope === "imported") {
+      filter = {
+        $or: [
+          { sourceType: { $in: ["Retail Web Listing", "Sri Lankan Market Listing"] } },
+          { referenceId: /^(ONG-|REF-IMP-)/i },
+        ],
+      };
+    } else {
+      const validIds = ids.filter(
+        (id): id is string => typeof id === "string" && mongoose.Types.ObjectId.isValid(id),
+      );
+      if (validIds.length === 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Provide at least one valid reference ID or explicit scope.",
+          },
+          { status: 400 },
+        );
+      }
+      filter = { _id: { $in: validIds } };
+    }
+
+    let affectedCount = 0;
+    if (mode === "archive") {
+      const result = await ReferenceGemstone.updateMany(filter, {
+        $set: {
+          status: "INACTIVE",
+          isActive: false,
+          verificationStatus: "Archived",
+        },
+      });
+      affectedCount = result.modifiedCount ?? 0;
+    } else {
+      const result = await ReferenceGemstone.deleteMany(filter);
+      affectedCount = result.deletedCount ?? 0;
+    }
+
+    try {
+      await AuditLog.create({
+        action:
+          mode === "archive"
+            ? "BULK_ARCHIVE_REFERENCE_GEMSTONES"
+            : "BULK_DELETE_REFERENCE_GEMSTONES",
+        entityType: "ReferenceGemstone",
+        performedBy: access.user?.id,
+        userEmail: access.user?.email,
+        details: {
+          scope,
+          mode,
+          affectedCount,
+          requestedCount: scope === "selected" ? ids.length : affectedCount,
+        },
+        timestamp: new Date(),
+      });
+    } catch (logErr) {
+      console.error("Audit log error:", logErr);
+    }
+
+    return NextResponse.json({
+      success: true,
+      mode,
+      affectedCount,
+      message:
+        mode === "archive"
+          ? `Archived ${affectedCount} reference record(s).`
+          : `Permanently deleted ${affectedCount} reference record(s).`,
+    });
+  } catch (error) {
+    console.error("Bulk DELETE reference gemstones error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Unable to execute bulk deletion of reference gemstones.",
       },
       { status: 500 },
     );

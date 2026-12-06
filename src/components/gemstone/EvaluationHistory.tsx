@@ -108,7 +108,8 @@ export default function EvaluationHistory({
       link.click();
       link.remove();
 
-      URL.revokeObjectURL(url);
+      // Delay cleanup so the browser can finish reading the PDF blob.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       console.error("Failed to download PDF report:", error);
 

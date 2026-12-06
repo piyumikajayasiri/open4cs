@@ -20,7 +20,7 @@ const fourCsPillars = [
     accent: "text-[#183B74]",
     badgeClass: "bg-[#0E1A2B]/90 text-[#E5C271] border-[#E5C271]/40",
     subtitle: "Hue · Tone (1–9) · Saturation · Zoning",
-    image: "/images/gemstones/ceylon-blue-sapphire.jpg",
+    image: "/images/gemstones/open4cs_color_grade.png",
     alt: "Faceted Ceylon Royal Blue Sapphire color specimen",
     description:
       "Evaluates primary hue purity, lightness/darkness tone scale, chromatic intensity, and face-up colour distribution uniformity.",
@@ -37,7 +37,7 @@ const fourCsPillars = [
     accent: "text-[#B8532E]",
     badgeClass: "bg-[#3A1C14]/90 text-[#F9E3C6] border-[#F9E3C6]/30",
     subtitle: "Naked Eye · 10x Loupe · Transparency",
-    image: "/images/editorial/microscope-inspection.jpg",
+    image: "/images/editorial/open4cs_clarity_inclusions.png",
     alt: "Gemmological microscope clarity inspection under tweezers",
     description:
       "Separates naked-eye visibility from 10x loupe magnification while logging internal silk needles, feathers, and diaphaneity.",
@@ -54,7 +54,7 @@ const fourCsPillars = [
     accent: "text-[#8B1D3B]",
     badgeClass: "bg-[#2C101B]/90 text-[#F7D7DF] border-[#F7D7DF]/30",
     subtitle: "Proportions · L/W Ratio · Windowing",
-    image: "/images/editorial/lapidary-wheel-srilanka.jpg",
+    image: "/images/editorial/open4cs_cut_symmetry.png",
     alt: "Sri Lankan traditional gemstone lapidary faceting wheel",
     description:
       "Calculates length-to-width ratio, total depth percentage, light extinction, facet symmetry, and pavilion bulge deductions.",
@@ -71,8 +71,8 @@ const fourCsPillars = [
     accent: "text-[#9A7222]",
     badgeClass: "bg-[#241B0A]/90 text-[#F5DF9D] border-[#F5DF9D]/30",
     subtitle: "Weight Tiers · Rarity Curve · Spread",
-    image: "/images/gemstones/yellow-sapphire.jpg",
-    alt: "Oval faceted Ceylon yellow sapphire weight reference",
+    image: "/images/editorial/open4cs_carat_weight.png",
+    alt: "Gemstone weighing and measurement tools used to assess carat weight",
     description:
       "Positions specimen mass along non-linear natural corundum rarity curves, accounting for millimeter spread and per-carat valuation.",
     checks: [
@@ -111,7 +111,7 @@ const workflowStages = [
   {
     step: "05",
     title: "Signed PDF Dossier",
-    desc: "Issues an explainable market valuation band alongside a multi-page A4 audit report and QR verification ID.",
+    desc: "Issues an explainable market valuation band alongside a multi-page A4 audit report.",
     Icon: FileCheck2,
   },
 ];
@@ -141,21 +141,6 @@ export default function Home() {
               </p>
 
               <StartEvaluationCTA variant="hero" />
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/12 pt-5 text-xs font-medium text-[#C5CEDB]">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#E5C271]" />
-                  <span>Deterministic 4Cs scoring</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#E5C271]" />
-                  <span>Dated CBSL FX conversion</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-[#E5C271]" />
-                  <span>Verifiable PDF audit trail</span>
-                </div>
-              </div>
             </div>
 
             {/* Right Column: Museum-Framed Specimen Benchmark Card */}

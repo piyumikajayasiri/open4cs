@@ -1,0 +1,7 @@
+_id,__v,createdAt,description,engineSupported,isActive,name,updatedAt
+6ac4bc223e1d6659c9fb0e9d,,2026-10-06T09:15:13.999Z,"Ceylon origin, historic Ratnapura / Elahera source",true,true,Sri Lanka,2026-11-28T17:18:41.603Z
+6ac4bc223e1d6659c9fb0e9e,,2026-10-06T09:15:13.999Z,"Burmese origin, Mogok valley source",true,true,Myanmar,2026-11-28T17:18:41.617Z
+6ac4bc223e1d6659c9fb0e9f,,2026-10-06T09:15:13.999Z,Ilakaka deposit source,true,true,Madagascar,2026-11-28T17:18:41.618Z
+6ac4bc223e1d6659c9fb0ea0,,2026-10-06T09:15:13.999Z,Other geographical origins,true,true,Other,2026-11-28T17:18:41.621Z
+6ac4bc223e1d6659c9fb0ea1,,2026-10-06T09:15:13.999Z,Unconfirmed origin,true,true,Unknown,2026-11-28T17:18:41.622Z
+6af456702a516155550338ea,0,2026-11-11T11:50:08.117Z,Montepuez deposit source,false,true,Mozambique,2026-11-28T17:18:41.620Z

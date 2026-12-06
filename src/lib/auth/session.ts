@@ -58,14 +58,15 @@ export async function verifySessionToken(
 
     if (
       payload.role !== "USER" &&
-      payload.role !== "CAGS_ADMIN"
+      payload.role !== "CAGS_ADMIN" &&
+      payload.role !== "ADMIN"
     ) {
       return null;
     }
 
     return {
       userId: payload.userId,
-      role: payload.role as "USER" | "CAGS_ADMIN",
+      role: payload.role === "ADMIN" ? "CAGS_ADMIN" : payload.role as "USER" | "CAGS_ADMIN",
     };
   } catch {
     return null;

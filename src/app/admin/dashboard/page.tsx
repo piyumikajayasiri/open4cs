@@ -172,7 +172,7 @@ export default function AdminDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
         <div>
           <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-[0.18em] text-[#183B74]">
-            Governance Overview
+            System Overview
           </span>
           <h1 className="font-display text-3xl lg:text-4xl font-bold text-[#0E1A2B] tracking-tight mt-1">
             CAGS Administration
@@ -329,7 +329,7 @@ export default function AdminDashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Rule Governance & Draft Versions
+                    Rule Versions &amp; Drafts
                   </h2>
                   <p className="text-xs text-slate-500">
                     Production evaluation engine is locked to v4.2. Research drafts require code-level publication.
@@ -345,7 +345,7 @@ export default function AdminDashboardPage() {
                   <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center space-y-2">
                     <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
                     <p className="text-sm font-semibold text-slate-800">
-                      Standard Governance Active
+                      Standard Ruleset Active
                     </p>
                     <p className="text-xs text-slate-500">
                       The core evaluation engine operates on the verified v4.2 production ruleset. No unreviewed drafts pending.

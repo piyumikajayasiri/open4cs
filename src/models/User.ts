@@ -121,7 +121,7 @@ export function toSafeUserDTO(user: {
     organization: user.organization || "",
     preferredLanguage: user.preferredLanguage || "English",
     reportCurrency: user.reportCurrency || "LKR — Sri Lankan Rupee",
-    role: (user.role as "USER" | "CAGS_ADMIN") || "USER",
+    role: (user.role === "ADMIN" ? "CAGS_ADMIN" : user.role as "USER" | "CAGS_ADMIN") || "USER",
     status: (user.status as "ACTIVE" | "SUSPENDED") || "ACTIVE",
     isActive: user.isActive !== false,
     createdAt: user.createdAt ? new Date(user.createdAt).toISOString() : undefined,

@@ -12,13 +12,15 @@ export async function POST(request: Request) {
     const name = data.name?.trim();
     const email = data.email?.trim().toLowerCase();
     const password = data.password;
-    const category = data.category;
+    const category = typeof data.category === "string" && data.category.trim()
+      ? data.category.trim()
+      : "Student";
 
-    if (!name || !email || !password || !category) {
+    if (!name || !email || !password) {
       return Response.json(
         {
           error:
-            "Name, email, password, and category are required.",
+            "Name, email, and password are required.",
         },
         { status: 400 }
       );

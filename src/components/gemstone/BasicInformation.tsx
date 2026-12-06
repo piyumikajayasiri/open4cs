@@ -263,18 +263,18 @@ export default function BasicInformation({
         )}
       </div>
 
-      {/* ================= 2. NATURAL VS LAB-GROWN DECLARATION ================= */}
+      {/* ================= 2. NATURAL CORUNDUM DECLARATION ================= */}
       <div className="bg-white rounded-2xl border border-[#E4DDD1] p-5 sm:p-6 shadow-2xs space-y-4">
         <div>
           <label className="text-xs sm:text-sm font-bold text-[#0E1A2B] block">
-            Natural vs. Lab-Grown Declaration <span className="text-[#8B1D3B]">*</span>
+            Natural Corundum Declaration <span className="text-[#8B1D3B]">*</span>
           </label>
           <p className="text-xs text-[#5B6474] mt-0.5">
-            Gemological grading systems evaluate natural geological specimens and laboratory-synthesized crystals under separate protocols.
+            Open 4Cs grading rules and Sri Lankan market comparables apply strictly to natural geological corundum specimens.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <div
             id="natural-status-natural"
             onClick={() => onNaturalStatusChange && onNaturalStatusChange("Natural")}
@@ -299,38 +299,7 @@ export default function BasicInformation({
               </p>
             </div>
           </div>
-
-          <div
-            id="natural-status-labgrown"
-            onClick={() => onNaturalStatusChange && onNaturalStatusChange("Lab-Grown")}
-            className={`p-4 rounded-xl border cursor-pointer transition flex items-start gap-3 ${
-              naturalStatus === "Lab-Grown"
-                ? "bg-[#FBF5E6] border-[#9A7222] ring-2 ring-[#9A7222]/20"
-                : "bg-[#FAF8F4] border-[#E4DDD1] hover:border-[#CFC5B4]"
-            }`}
-          >
-            <div className="w-8 h-8 rounded-lg bg-[#FBF5E6] text-[#9A7222] flex items-center justify-center shrink-0">
-              <AlertCircle className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#0E1A2B]">Lab-Grown / Synthetic</span>
-                <span className="text-[10px] bg-[#EFE9DC] text-[#475162] px-1.5 py-0.5 rounded font-bold">
-                  Separate Market
-                </span>
-              </div>
-              <p className="text-[11px] text-[#5B6474] mt-1">
-                Synthesized via Flame Fusion (Verneuil), Flux, or Hydrothermal methods.
-              </p>
-            </div>
-          </div>
         </div>
-
-        {naturalStatus === "Lab-Grown" && (
-          <div className="p-3.5 rounded-xl bg-[#FBF5E6] border border-[#E5C271]/50 text-xs text-[#7A5915]">
-            <strong>Honest Pricing Disclosure:</strong> Open 4Cs scoring rules and price comparables are calibrated exclusively for natural corundum. Lab-grown corundum operates under industrial production supply curves and is not currently priced by this engine.
-          </div>
-        )}
       </div>
 
       {/* ================= 3. PHOTO REFERENCE UPLOAD ================= */}
@@ -428,7 +397,7 @@ export default function BasicInformation({
               Shape &amp; Cutting Style <span className="text-[#8B1D3B]">*</span>
             </label>
             <ShadcnSelect
-              value={shape}
+              value={shape || SHAPE_OPTIONS[0]}
               onValueChange={(val) => onShapeChange && onShapeChange(val)}
               options={SHAPE_OPTIONS}
               placeholder="Select shape..."

@@ -211,7 +211,7 @@ export default function SuggestedB2BPriceView({
             <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                 {isRetailAsking
-                  ? "ESTIMATED RETAIL ASKING PRICE RANGE (INDIAN RETAIL MARKET, CONVERTED TO LKR)"
+                  ? "ESTIMATED RETAIL ASKING PRICE RANGE (SRI LANKAN MARKET, LKR)"
                   : "ESTIMATED B2B WHOLESALE PRICE RANGE"}
               </span>
               <p className="text-3xl sm:text-5xl font-black text-white tracking-tight flex items-center justify-center gap-3">
@@ -236,7 +236,7 @@ export default function SuggestedB2BPriceView({
             <p className="text-[11px] text-slate-400 pt-1 max-w-2xl mx-auto leading-relaxed">
               {isRetailAsking
                 ? basisExplanation ||
-                  "Based on reviewed public retail asking prices (Only Natural Gemstones, India) converted to LKR at CBSL benchmark 1 INR = 3.585 LKR (dated 2026-11-27). This represents dealer retail asking prices, not completed wholesale sales."
+                  "Based on reviewed Sri Lankan market retail asking prices in LKR. This represents retail asking-price listings, not completed wholesale sales."
                 : "Based on: Loose faceted completed wholesale sales · Individual per-comparable treatment & origin normalization · Price-per-carat weighted aggregation."}
             </p>
           </div>

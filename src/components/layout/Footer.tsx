@@ -2,11 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function Footer() {
   const pathname = usePathname();
+  const isGuideRoute = pathname?.startsWith("/guide") || pathname?.startsWith("/learn");
+  const [isAuthenticatedOnGuide, setIsAuthenticatedOnGuide] = useState(false);
+
+  useEffect(() => {
+    if (!isGuideRoute) return;
+
+    let cancelled = false;
+    async function checkAuth() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!cancelled) {
+          setIsAuthenticatedOnGuide(res.ok);
+        }
+      } catch {
+        if (!cancelled) {
+          setIsAuthenticatedOnGuide(false);
+        }
+      }
+    }
+    checkAuth();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isGuideRoute, pathname]);
 
   if (
+    pathname?.startsWith("/register") ||
     pathname?.startsWith("/dashboard") ||
     pathname?.startsWith("/admin") ||
     pathname?.startsWith("/evaluate") ||
@@ -15,7 +42,7 @@ export default function Footer() {
     pathname?.startsWith("/compare") ||
     pathname?.startsWith("/catalogue") ||
     pathname?.startsWith("/settings") ||
-    pathname?.startsWith("/guide")
+    (isGuideRoute && isAuthenticatedOnGuide)
   ) {
     return null;
   }

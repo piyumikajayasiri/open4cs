@@ -9,7 +9,7 @@ export default async function AdminLayout({
 }) {
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login?callbackUrl=/admin");
+    redirect("/login");
   }
   if (user.role !== "CAGS_ADMIN") {
     redirect("/dashboard?error=admin_required");

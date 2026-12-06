@@ -71,31 +71,31 @@ export const initialDraftState: EvaluationDraft = {
   naturalStatus: "Not specified",
   photoUrl: "",
   caratWeight: "",
-  shape: "Oval",
-  hue: "",
-  tone: "",
-  saturation: "",
-  distribution: "",
-  zoning: "",
-  nakedEye: "",
-  loupe10x: "",
-  inclusionType: "",
-  inclusionLocation: "",
-  severity: "",
+  shape: "Oval · Mixed Cut",
+  hue: "Royal Blue",
+  tone: "6",
+  saturation: "Vivid",
+  distribution: "Even",
+  zoning: "None visible",
+  nakedEye: "Clean",
+  loupe10x: "Very Slight",
+  inclusionType: "Silk needles",
+  inclusionLocation: "Near edge — low impact",
+  severity: "Minor",
   length: "",
   width: "",
   depth: "",
-  symmetry: "",
-  polish: "",
-  windowing: "",
-  extinction: "",
-  bulging: "",
-  treatmentStatus: "",
-  treatmentType: "",
-  originValue: "",
-  originReliability: "",
-  recutPotential: "",
-  otherCharacteristics: "",
+  symmetry: "Good",
+  polish: "Good",
+  windowing: "None",
+  extinction: "None",
+  bulging: "None",
+  treatmentStatus: "Unknown",
+  treatmentType: "Unverified",
+  originValue: "Unknown",
+  originReliability: "Unverified",
+  recutPotential: "Not recommended — good spread",
+  otherCharacteristics: "No colour zoning · No window",
   attachedDocument: "",
   informationReliability: {
     measurements: "Unverified",
@@ -126,7 +126,31 @@ export function EvaluationDraftProvider({ children }: { children: ReactNode }) {
       try {
         const saved = sessionStorage.getItem(DRAFT_STORAGE_KEY);
         if (saved) {
-          return { ...initialDraftState, ...JSON.parse(saved) };
+          const parsed = JSON.parse(saved) as Partial<EvaluationDraft>;
+          const hydrated: EvaluationDraft = {
+            ...initialDraftState,
+            ...parsed,
+            informationReliability: {
+              ...initialDraftState.informationReliability,
+              ...(parsed.informationReliability || {}),
+            },
+          };
+          const fallbackKeys: (keyof EvaluationDraft)[] = [
+            "variety", "shape", "hue", "tone", "saturation", "distribution", "zoning",
+            "nakedEye", "loupe10x", "inclusionType", "inclusionLocation", "severity",
+            "symmetry", "polish", "windowing", "extinction", "bulging",
+            "treatmentStatus", "treatmentType", "originValue", "originReliability",
+            "recutPotential", "otherCharacteristics",
+          ];
+          for (const key of fallbackKeys) {
+            if (!hydrated[key]) {
+              (hydrated as unknown as Record<string, unknown>)[key] = initialDraftState[key];
+            }
+          }
+          if (hydrated.shape === "Oval") {
+            hydrated.shape = "Oval · Mixed Cut";
+          }
+          return hydrated;
         }
       } catch {
         // sessionStorage unavailable
@@ -200,6 +224,7 @@ export function EvaluationDraftProvider({ children }: { children: ReactNode }) {
     }
 
     const payload = {
+      stoneId: draft.stoneId?.trim() || "",
       variety: draft.variety || "Blue Sapphire",
       caratWeight,
       color: {

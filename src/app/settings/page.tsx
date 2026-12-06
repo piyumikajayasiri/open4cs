@@ -104,7 +104,7 @@ export default function SettingsPage() {
       });
 
       if (res.ok) {
-        showToast("Settings saved successfully! Your profile, category, and preferences have been updated.", "success");
+        showToast("Settings saved successfully! Your profile and preferences have been updated.", "success");
       } else {
         const errData = await res.json().catch(() => null);
         const errMsg = errData?.message || errData?.error || "Failed to save settings. Please try again.";
@@ -190,7 +190,7 @@ export default function SettingsPage() {
               Settings
             </h1>
             <p className="text-xs sm:text-sm text-[#5B6474] mt-1">
-              Profile, evaluator category, security and notifications
+              Profile, preferences, security and notifications
             </p>
           </div>
 
@@ -227,7 +227,7 @@ export default function SettingsPage() {
                   {name}
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                  {category} · Colombo
+                  {email}
                 </p>
                 <button
                   type="button"
@@ -284,10 +284,10 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* ================= CARD 2: USER CATEGORY & ACCOUNT ================= */}
+          {/* ================= CARD 2: ACCOUNT & SECURITY ================= */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
             <h3 className="text-sm font-bold text-slate-900">
-              User Category &amp; Account
+              Account &amp; Security
             </h3>
 
             {/* Student-only category */}

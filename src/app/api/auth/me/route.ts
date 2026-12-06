@@ -1,32 +1,68 @@
 import bcrypt from "bcryptjs";
+import { NextResponse, type NextRequest } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
 
-export async function GET() {
+const RETURN_TO_COOKIE = "open4cs.return-to";
+
+function safeReturnPath(value?: string) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+    return null;
+  }
+
   try {
-    const currentUser = await getCurrentUser();
+    const target = new URL(value, "http://open4cs.local");
+    if (target.origin !== "http://open4cs.local" || target.pathname === "/login" || target.pathname === "/register") {
+      return null;
+    }
+    const protectedRoots = [
+      "/dashboard",
+      "/evaluations",
+      "/evaluate",
+      "/history",
+      "/compare",
+      "/settings",
+      "/reports",
+      "/admin",
+    ];
+    if (!protectedRoots.some((root) => target.pathname === root || target.pathname.startsWith(`${root}/`))) {
+      return null;
+    }
+    return `${target.pathname}${target.search}`;
+  } catch {
+    return null;
+  }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const currentUser = await getCurrentUser(request);
     if (!currentUser) return Response.json({ error: "Not authenticated." }, { status: 401 });
 
     await connectToDatabase();
 
     const user = await User.findById(currentUser.id);
 
-    if (!user || !user.isActive || user.status === "SUSPENDED") {
+    if (!user || user.isActive === false || user.status === "SUSPENDED") {
       return Response.json(
         { error: "User account is unavailable or suspended." },
         { status: 401 }
       );
     }
 
-    return Response.json({
+    const destination = user.role === "ADMIN" || user.role === "CAGS_ADMIN"
+      ? "/admin/dashboard"
+      : safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value) || "/dashboard";
+    const response = NextResponse.json({
+      redirectTo: destination,
       user: {
         id: user._id.toString(),
         name: user.name,
         email: user.email,
         category: user.category,
-        role: user.role,
+        role: user.role === "ADMIN" ? "CAGS_ADMIN" : user.role,
         organization: user.organization || "Perera Gems · Beruwala",
         preferredLanguage: user.preferredLanguage || "English",
         reportCurrency: user.reportCurrency || "LKR — Sri Lankan Rupee",
@@ -38,6 +74,14 @@ export async function GET() {
         },
       },
     });
+    response.cookies.set(RETURN_TO_COOKIE, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+    return response;
   } catch (error) {
     console.error("Failed to load current user:", error);
 
@@ -48,9 +92,9 @@ export async function GET() {
   }
 }
 
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await getCurrentUser(request);
     if (!currentUser) return Response.json({ error: "Not authenticated." }, { status: 401 });
 
     const body = await request.json();
@@ -73,7 +117,7 @@ export async function PATCH(request: Request) {
     }
     const user = await userQuery;
 
-    if (!user || !user.isActive || user.status === "SUSPENDED") {
+    if (!user || user.isActive === false || user.status === "SUSPENDED") {
       return Response.json(
         { error: "User account is unavailable or suspended." },
         { status: 401 }
@@ -115,7 +159,7 @@ export async function PATCH(request: Request) {
         name: user.name,
         email: user.email,
         category: user.category,
-        role: user.role,
+        role: user.role === "ADMIN" ? "CAGS_ADMIN" : user.role,
         organization: user.organization,
         preferredLanguage: user.preferredLanguage,
         reportCurrency: user.reportCurrency,

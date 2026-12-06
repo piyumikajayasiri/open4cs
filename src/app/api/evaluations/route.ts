@@ -523,9 +523,9 @@ export async function POST(request: NextRequest) {
         isRealMarketData: hasRetailMarketData,
         marketContext: "Retail",
         evidenceBasis: hasRetailMarketData ? "Retail Asking Prices" : "None",
-        marketBasis: "Indian Retail Market",
-        sourceMarket: "Indian Retail Market (Only Natural Gemstones)",
-        basisExplanation: "Retail asking-price estimate based on Indian retail market dealer listings converted to LKR at CBSL exchange rate (3.585 LKR/INR as of 2026-11-27). No verified completed wholesale transactions exist for this variety in the current registry.",
+        marketBasis: "Sri Lankan Retail Market",
+        sourceMarket: "Sri Lankan Market Reference Listings (LKR)",
+        basisExplanation: "Retail asking-price estimate based on reviewed Sri Lankan market listings in LKR. No verified completed wholesale transactions exist for this variety in the current registry.",
       }
     );
 
@@ -610,7 +610,7 @@ export async function POST(request: NextRequest) {
       evidenceBasis: priceSuggestion.evidenceBasis || "None",
       marketContext: priceSuggestion.marketContext || "Wholesale",
       marketBasis: priceSuggestion.marketBasis || "Sri Lanka Wholesale Market",
-      sourceMarket: priceSuggestion.sourceMarket || (activeEstimateState === "INDICATIVE_RETAIL_ASKING" ? "Indian Retail Market (Only Natural Gemstones)" : "Sri Lanka Wholesale Market (Colombo Fort)"),
+      sourceMarket: priceSuggestion.sourceMarket || (activeEstimateState === "INDICATIVE_RETAIL_ASKING" ? "Sri Lankan Market Reference Listings (LKR)" : "Sri Lanka Wholesale Market (Colombo Fort)"),
       basisExplanation: priceSuggestion.basisExplanation,
       evidenceGapMessage: priceSuggestion.evidenceGapMessage,
       comparablesUsedCount: priceSuggestion.comparablesUsedCount ?? 0,
@@ -649,6 +649,8 @@ export async function POST(request: NextRequest) {
       evidenceGapMessage,
     };
 
+    const cleanStoneId = typeof data.stoneId === "string" ? data.stoneId.trim() : "";
+
     let finalGemstoneId = data.gemstoneId;
     let createdGemstoneId: string | null = null;
 
@@ -666,6 +668,7 @@ export async function POST(request: NextRequest) {
       const createdGemstone = await Gemstone.create({
         userId: session.userId,
         code: gemstoneCode,
+        stoneId: cleanStoneId,
         variety: data.variety,
         caratWeight: Number(data.caratWeight),
         color: data.color,
@@ -684,6 +687,7 @@ export async function POST(request: NextRequest) {
     const assessmentSnapshot = {
       ownerId: session.userId,
       gemstone: {
+        stoneId: cleanStoneId,
         variety: data.variety,
         caratWeight: Number(data.caratWeight),
         color: data.color,
@@ -716,6 +720,7 @@ export async function POST(request: NextRequest) {
       savedEvaluation = await Evaluation.create({
         userId: session.userId,
         gemstoneId: finalGemstoneId,
+        stoneId: cleanStoneId,
         ruleVersion: evaluation.ruleVersion,
         status: evaluation.status,
         result: evaluation,
@@ -799,7 +804,7 @@ export async function GET(request: NextRequest) {
     })
       .populate(
         "gemstoneId",
-        "variety caratWeight color clarity cut treatment origin informationReliability photoUrl"
+        "code stoneId variety caratWeight color clarity cut treatment origin informationReliability photoUrl"
       )
       .sort({ createdAt: -1 })
       .limit(20)

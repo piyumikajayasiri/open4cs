@@ -106,7 +106,7 @@ export default function AdminSidebar({ pathname, user }: AdminSidebarProps) {
               Open 4Cs
             </h1>
             <p className="text-[10px] uppercase tracking-[0.16em] text-[#9AA6B8] truncate mt-1">
-              CAGS Governance
+              CAGS Administration
             </p>
           </div>
         </div>

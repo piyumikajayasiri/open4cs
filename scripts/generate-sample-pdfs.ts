@@ -3,7 +3,6 @@ import path from "path";
 import { generateEvaluationPdf, ReportData } from "../src/lib/report/generateEvaluationPdf";
 import { evaluateGemstone } from "../src/lib/evaluation/evaluateGemstone";
 
-const artifactDir = "C:\\Users\\DELL\\.gemini\\antigravity\\brain\\cbddecf0-aaae-4926-9139-93a3e4a0c8f3";
 const workspaceDir = path.join(process.cwd(), "sample-reports");
 
 async function generateSamplePdfs() {
@@ -238,12 +237,6 @@ async function generateSamplePdfs() {
   const pdfB = await generateEvaluationPdf(reportB);
   const pdfC = await generateEvaluationPdf(reportC);
   const pdfD = await generateEvaluationPdf(reportD);
-
-  // Write to Artifact directory
-  fs.writeFileSync(path.join(artifactDir, "sample-report-scenario-a.pdf"), pdfA);
-  fs.writeFileSync(path.join(artifactDir, "sample-report-scenario-b.pdf"), pdfB);
-  fs.writeFileSync(path.join(artifactDir, "sample-report-scenario-c.pdf"), pdfC);
-  fs.writeFileSync(path.join(artifactDir, "sample-report-scenario-d.pdf"), pdfD);
 
   // Write to workspace sample-reports directory
   fs.writeFileSync(path.join(workspaceDir, "sample-report-scenario-a.pdf"), pdfA);
