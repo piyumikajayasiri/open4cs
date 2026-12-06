@@ -66,7 +66,7 @@ export default function StartEvaluationCTA({
       return (
         <div className={`flex flex-col sm:flex-row items-center justify-center gap-4 pt-2 ${className}`}>
           <Link
-            href="/evaluate/gemstone"
+            href="/login"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E5C271] hover:bg-[#DFB759] px-7 py-3.5 font-bold text-[#0E1A2B] transition shadow-md text-sm sm:text-base focus:outline-hidden focus:ring-2 focus:ring-[#E5C271]"
           >
             <span>Log in to start evaluation</span>
@@ -85,7 +85,7 @@ export default function StartEvaluationCTA({
     return (
       <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2 ${className}`}>
         <Link
-          href="/evaluate/gemstone"
+          href="/login"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E5C271] hover:bg-[#DFB759] px-6 py-3.5 text-sm font-bold text-[#0E1A2B] transition shadow-sm focus:outline-hidden focus:ring-2 focus:ring-[#E5C271]"
         >
           <span>Log in to start evaluation</span>
