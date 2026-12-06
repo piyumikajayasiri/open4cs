@@ -182,7 +182,11 @@ export default function AdditionalInformationSection({
                   if (onRecutPotentialChange) onRecutPotentialChange(val);
                 }}
                 options={[
-                  "Not recommended — good spread",
+                  {
+                    value: "Not recommended — good spread",
+                    label: "Not recommended — good spread",
+                    triggerLabel: "Not recommended",
+                  },
                   "Recut recommended — improve symmetry",
                   "Minor pavilion touchup",
                   "Window closure possible",

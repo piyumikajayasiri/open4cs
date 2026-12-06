@@ -50,6 +50,8 @@ export default function Header() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [showLoginPrompt]);
 
+  const isGuideRoute = pathname?.startsWith("/guide") || pathname?.startsWith("/learn");
+
   if (
     pathname?.startsWith("/dashboard") ||
     pathname?.startsWith("/admin") ||
@@ -59,8 +61,7 @@ export default function Header() {
     pathname?.startsWith("/compare") ||
     pathname?.startsWith("/catalogue") ||
     pathname?.startsWith("/settings") ||
-    pathname?.startsWith("/guide") ||
-    pathname?.startsWith("/learn")
+    (isGuideRoute && Boolean(user))
   ) {
     return null;
   }

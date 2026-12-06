@@ -232,6 +232,7 @@ export function SelectItem({ value, children, className = "" }: SelectItemProps)
 export interface ShadcnSelectOption {
   value: string;
   label?: string;
+  triggerLabel?: string;
 }
 
 export interface ShadcnSelectProps {
@@ -260,7 +261,9 @@ export function ShadcnSelect({
   const selectedOpt = normalizedOptions.find(
     (opt) => opt.value === value || opt.value.toLowerCase() === (value || "").toLowerCase()
   );
-  const displayLabel = selectedOpt ? (selectedOpt.label || selectedOpt.value) : (value || "");
+  const displayLabel = selectedOpt
+    ? (selectedOpt.triggerLabel || selectedOpt.label || selectedOpt.value)
+    : (value || "");
 
   return (
     <Select value={value} onValueChange={onValueChange} disabled={disabled}>

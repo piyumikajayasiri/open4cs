@@ -47,7 +47,7 @@ async function getAuthJsUser(req?: Request): Promise<{ hasToken: boolean; user: 
   const secureCookie = new URL(tokenRequest.url).protocol === "https:";
   const token = await getToken({
     req: tokenRequest,
-    secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
+    secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || process.env.SESSION_SECRET,
     secureCookie,
   });
 
