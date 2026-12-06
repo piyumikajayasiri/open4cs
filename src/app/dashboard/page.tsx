@@ -43,8 +43,6 @@ export default function DashboardPage() {
   const [evaluations, setEvaluations] = useState<EvaluationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState("dashboard");
-  const [comparingIds, setComparingIds] = useState<string[]>([]);
 
   useEffect(() => {
     async function loadDashboardData() {
@@ -81,18 +79,6 @@ export default function DashboardPage() {
     window.open(`/api/evaluations/${id}/report`, "_blank");
   }
 
-  function toggleCompare(id: string) {
-    if (comparingIds.includes(id)) {
-      setComparingIds(comparingIds.filter((item) => item !== id));
-    } else {
-      if (comparingIds.length >= 3) {
-        alert("You can compare up to 3 evaluations at a time.");
-        return;
-      }
-      setComparingIds([...comparingIds, id]);
-    }
-  }
-
   const displayEvaluations = evaluations;
 
   if (loading) {
@@ -127,16 +113,15 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setActiveTab("history")}
+            <Link
+              href="/history"
               className="border border-[#D6CEC0] bg-white hover:bg-[#F4F0E8] text-[#3B4252] text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
             >
               <svg className="w-4 h-4 text-[#5B6474]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>History</span>
-            </button>
+            </Link>
 
             <Link
               href="/evaluate/gemstone"
@@ -267,12 +252,12 @@ export default function DashboardPage() {
                   <h2 className="text-xs font-extrabold tracking-wider text-slate-800 uppercase">
                     RECENT EVALUATIONS
                   </h2>
-                  <button
-                    onClick={() => setActiveTab("evaluations")}
+                  <Link
+                    href="/evaluations"
                     className="text-xs font-semibold text-blue-600 hover:underline"
                   >
                     View all
-                  </button>
+                  </Link>
                 </div>
 
                 {/* Table */}
