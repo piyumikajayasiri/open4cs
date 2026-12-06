@@ -6,9 +6,6 @@ import { ShadcnSelect } from "@/components/ui/select";
 import ToastNotification, { ToastMessage, ToastType } from "@/components/ui/ToastNotification";
 import {
   GraduationCap,
-  Briefcase,
-  FlaskConical,
-  ShieldCheck,
   Check,
 } from "lucide-react";
 
@@ -17,7 +14,7 @@ export default function SettingsPage() {
   const [name, setName] = useState("Nimal Perera");
   const [email, setEmail] = useState("nimal@traders.lk");
   const [organization, setOrganization] = useState("Perera Gems · Beruwala");
-  const [category, setCategory] = useState<"Student" | "Trader" | "Gemologist" | "Professional">("Trader");
+  const [category] = useState<"Student">("Student");
 
   // Account & Regional Preferences
   const [preferredLanguage, setPreferredLanguage] = useState("English");
@@ -55,7 +52,6 @@ export default function SettingsPage() {
           if (data.user) {
             if (data.user.name) setName(data.user.name);
             if (data.user.email) setEmail(data.user.email);
-            if (data.user.category) setCategory(data.user.category);
             if (data.user.organization) setOrganization(data.user.organization);
             if (data.user.preferredLanguage) setPreferredLanguage(data.user.preferredLanguage);
             if (data.user.reportCurrency) setReportCurrency(data.user.reportCurrency);
@@ -294,63 +290,12 @@ export default function SettingsPage() {
               User Category &amp; Account
             </h3>
 
-            {/* 4 Category Selection Tiles (2x2 Grid) */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              {/* Student */}
-              <button
-                type="button"
-                onClick={() => setCategory("Student")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Student"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
+            {/* Student-only category */}
+            <div className="pt-1">
+              <div className="w-full rounded-xl border-2 border-slate-900 bg-white p-3 flex items-center justify-center gap-2 text-xs font-bold text-slate-900 shadow-xs">
                 <GraduationCap className="w-4 h-4" />
                 <span>Student</span>
-              </button>
-
-              {/* Trader */}
-              <button
-                type="button"
-                onClick={() => setCategory("Trader")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Trader"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <Briefcase className="w-4 h-4" />
-                <span>Trader</span>
-              </button>
-
-              {/* Gemologist */}
-              <button
-                type="button"
-                onClick={() => setCategory("Gemologist")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Gemologist"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <FlaskConical className="w-4 h-4" />
-                <span>Gemologist</span>
-              </button>
-
-              {/* Professional */}
-              <button
-                type="button"
-                onClick={() => setCategory("Professional")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Professional"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <ShieldCheck className="w-4 h-4" />
-                <span>Professional</span>
-              </button>
+              </div>
             </div>
 
             {/* Currency Preference */}
