@@ -656,7 +656,7 @@ export default function ReferenceGemstonesPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-widest text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-              CAGS Pricing Governance
+              CAGS Pricing Administration
             </span>
             <span className="text-xs text-slate-400 font-mono">v4.2 Engine Connected</span>
           </div>

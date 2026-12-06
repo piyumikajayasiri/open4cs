@@ -29,7 +29,7 @@ export default function AdminShell({ children, user }: AdminShellProps) {
       <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between border-b border-[#E4DDD1] bg-[#0E1A2B] px-4 py-3 text-white">
         <div className="flex items-center gap-2.5">
           <span className="font-display text-lg font-bold text-[#E5C271]">Open 4Cs</span>
-          <span className="text-[10px] uppercase tracking-[0.16em] text-[#9AA6B8]">Governance</span>
+          <span className="text-[10px] uppercase tracking-[0.16em] text-[#9AA6B8]">Administration</span>
         </div>
         <button
           type="button"

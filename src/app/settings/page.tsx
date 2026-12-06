@@ -4,20 +4,14 @@ import React, { useState, useEffect } from "react";
 import PortalSidebar from "@/components/layout/PortalSidebar";
 import { ShadcnSelect } from "@/components/ui/select";
 import ToastNotification, { ToastMessage, ToastType } from "@/components/ui/ToastNotification";
-import {
-  GraduationCap,
-  Briefcase,
-  FlaskConical,
-  ShieldCheck,
-  Check,
-} from "lucide-react";
+import { Check } from "lucide-react";
 
 export default function SettingsPage() {
   // Profile State
   const [name, setName] = useState("Nimal Perera");
   const [email, setEmail] = useState("nimal@traders.lk");
   const [organization, setOrganization] = useState("Perera Gems · Beruwala");
-  const [category, setCategory] = useState<"Student" | "Trader" | "Gemologist" | "Professional">("Trader");
+  const [category, setCategory] = useState("Student");
 
   // Account & Regional Preferences
   const [preferredLanguage, setPreferredLanguage] = useState("English");
@@ -108,7 +102,7 @@ export default function SettingsPage() {
       });
 
       if (res.ok) {
-        showToast("Settings saved successfully! Your profile, category, and preferences have been updated.", "success");
+        showToast("Settings saved successfully! Your profile and preferences have been updated.", "success");
       } else {
         const errData = await res.json().catch(() => null);
         const errMsg = errData?.message || errData?.error || "Failed to save settings. Please try again.";
@@ -194,7 +188,7 @@ export default function SettingsPage() {
               Settings
             </h1>
             <p className="text-xs sm:text-sm text-[#5B6474] mt-1">
-              Profile, evaluator category, security and notifications
+              Profile, preferences, security and notifications
             </p>
           </div>
 
@@ -231,7 +225,7 @@ export default function SettingsPage() {
                   {name}
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                  {category} · Colombo
+                  {email}
                 </p>
                 <button
                   type="button"
@@ -288,70 +282,11 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* ================= CARD 2: USER CATEGORY & ACCOUNT ================= */}
+          {/* ================= CARD 2: ACCOUNT & SECURITY ================= */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
             <h3 className="text-sm font-bold text-slate-900">
-              User Category &amp; Account
+              Account &amp; Security
             </h3>
-
-            {/* 4 Category Selection Tiles (2x2 Grid) */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              {/* Student */}
-              <button
-                type="button"
-                onClick={() => setCategory("Student")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Student"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <GraduationCap className="w-4 h-4" />
-                <span>Student</span>
-              </button>
-
-              {/* Trader */}
-              <button
-                type="button"
-                onClick={() => setCategory("Trader")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Trader"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <Briefcase className="w-4 h-4" />
-                <span>Trader</span>
-              </button>
-
-              {/* Gemologist */}
-              <button
-                type="button"
-                onClick={() => setCategory("Gemologist")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Gemologist"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <FlaskConical className="w-4 h-4" />
-                <span>Gemologist</span>
-              </button>
-
-              {/* Professional */}
-              <button
-                type="button"
-                onClick={() => setCategory("Professional")}
-                className={`rounded-xl p-3 flex items-center justify-center gap-2 cursor-pointer transition text-xs font-semibold ${
-                  category === "Professional"
-                    ? "border-2 border-slate-900 bg-white text-slate-900 font-bold shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300"
-                }`}
-              >
-                <ShieldCheck className="w-4 h-4" />
-                <span>Professional</span>
-              </button>
-            </div>
 
             {/* Currency Preference */}
             <div className="space-y-4 pt-1">

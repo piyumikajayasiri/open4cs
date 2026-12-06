@@ -961,63 +961,6 @@ export async function generateEvaluationPdf(report: ReportData): Promise<Uint8Ar
 
     y -= valBoxHeight + 12;
 
-    // Recommendations & Professional Guidance (Content-Aware Wrapped Bullets)
-    const recBoxHeight = 106;
-    page2.drawRectangle({
-      x: margin,
-      y: y - recBoxHeight,
-      width: contentWidth,
-      height: recBoxHeight,
-      color: rgb(1, 1, 1),
-      borderColor: borderLight,
-      borderWidth: 1,
-    });
-
-    page2.drawText("RECOMMENDATIONS & PROFESSIONAL GUIDANCE", {
-      x: margin + 16,
-      y: y - 18,
-      size: 8.5,
-      font: boldFont,
-      color: darkNavy,
-    });
-
-    const recs =
-      report.recommendations.length > 0
-        ? report.recommendations.slice(0, 4)
-        : [
-            "Request treatment assessment from a qualified gemmological laboratory.",
-            "Check facet alignment and symmetry under 10× magnification to assess pavilion light return.",
-            "Record calibrated dimensions on precision instruments before finalizing commercial decisions.",
-          ];
-
-    let recY = y - 34;
-    for (let i = 0; i < recs.length; i++) {
-      const bulletLines = wrapTextLines(recs[i], contentWidth - 44, 7.5, regularFont);
-      page2.drawText("•", {
-        x: margin + 16,
-        y: recY,
-        size: 7.5,
-        font: boldFont,
-        color: primaryBlue,
-      });
-
-      for (let j = 0; j < bulletLines.length; j++) {
-        page2.drawText(bulletLines[j], {
-          x: margin + 26,
-          y: recY,
-          size: 7.5,
-          font: regularFont,
-          color: textDark,
-        });
-        recY -= 11;
-        if (recY < y - recBoxHeight + 12) break;
-      }
-      recY -= 2;
-      if (recY < y - recBoxHeight + 12) break;
-    }
-
-    y -= recBoxHeight + 12;
-
     // Page 2 Footer
     page2.drawLine({
       start: { x: margin, y: 40 },

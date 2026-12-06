@@ -5,7 +5,6 @@ import Image from "next/image";
 import FourCBreakdownView from "./FourCBreakdownView";
 import ReliabilityAndColorSimilarityView from "./ReliabilityAndColorSimilarityView";
 import SuggestedB2BPriceView, { ContributingComparableProp } from "./SuggestedB2BPriceView";
-import RecommendationsView from "./RecommendationsView";
 import EvaluationStatementView from "./EvaluationStatementView";
 
 type EvaluationCompleteDashboardProps = {
@@ -487,8 +486,8 @@ export default function EvaluationCompleteDashboard({
             </div>
           </div>
 
-          {/* Row 3: Comparable Gemstones & Top Recommendations (Merged into Overview) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Row 3: Comparable Gemstones */}
+          <div className="grid grid-cols-1 gap-6">
             {/* Comparable Gemstones Card */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs flex items-center gap-4">
               <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/60">
@@ -515,34 +514,6 @@ export default function EvaluationCompleteDashboard({
                 >
                   View market evidence →
                 </button>
-              </div>
-            </div>
-
-            {/* Top Recommendations (Inside Overview) */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-slate-900">
-                  Gemmological Recommendations
-                </h4>
-                <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 rounded px-2 py-0.5">
-                  Provisional Guidance
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-start gap-2 text-xs text-slate-700">
-                  <span className="text-emerald-500 font-bold">✔</span>
-                  <span>
-                    <strong className="font-semibold text-slate-900">{colorLabel}</strong> — Color evaluation provides primary quality foundation.
-                  </span>
-                </div>
-
-                <div className="flex items-start gap-2 text-xs text-amber-800">
-                  <span>⚠️</span>
-                  <span>
-                    Request treatment and origin assessment from an accredited gemmological laboratory before commercial transaction.
-                  </span>
-                </div>
               </div>
             </div>
           </div>
