@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ message: "Logout successful." });
-  const cookieNames = new Set(["session", ...AUTH_SESSION_COOKIES]);
+  const cookieNames = new Set(["session", "open4cs.return-to", ...AUTH_SESSION_COOKIES]);
 
   // Auth.js may split a large session cookie into numbered chunks.
   for (const cookie of request.cookies.getAll()) {

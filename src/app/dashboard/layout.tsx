@@ -10,7 +10,7 @@ export default async function DashboardLayout({
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/login?callbackUrl=%2Fdashboard");
+    redirect("/login");
   }
 
   return children;

@@ -1,9 +1,40 @@
 import bcrypt from "bcryptjs";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
+
+const RETURN_TO_COOKIE = "open4cs.return-to";
+
+function safeReturnPath(value?: string) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) {
+    return null;
+  }
+
+  try {
+    const target = new URL(value, "http://open4cs.local");
+    if (target.origin !== "http://open4cs.local" || target.pathname === "/login" || target.pathname === "/register") {
+      return null;
+    }
+    const protectedRoots = [
+      "/dashboard",
+      "/evaluations",
+      "/evaluate",
+      "/history",
+      "/compare",
+      "/settings",
+      "/reports",
+      "/admin",
+    ];
+    if (!protectedRoots.some((root) => target.pathname === root || target.pathname.startsWith(`${root}/`))) {
+      return null;
+    }
+    return `${target.pathname}${target.search}`;
+  } catch {
+    return null;
+  }
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,7 +52,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return Response.json({
+    const destination = user.role === "ADMIN" || user.role === "CAGS_ADMIN"
+      ? "/admin/dashboard"
+      : safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value) || "/dashboard";
+    const response = NextResponse.json({
+      redirectTo: destination,
       user: {
         id: user._id.toString(),
         name: user.name,
@@ -39,6 +74,14 @@ export async function GET(request: NextRequest) {
         },
       },
     });
+    response.cookies.set(RETURN_TO_COOKIE, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+    return response;
   } catch (error) {
     console.error("Failed to load current user:", error);
 
