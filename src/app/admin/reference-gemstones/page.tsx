@@ -26,6 +26,7 @@ import {
   Scale,
   Award,
   Download,
+  Trash2,
 } from "lucide-react";
 import ToastNotification, { ToastMessage, ToastType } from "@/components/ui/ToastNotification";
 import ReferenceGemstoneForm from "@/components/admin/ReferenceGemstoneForm";
@@ -105,7 +106,7 @@ export interface FullReferenceRecord {
   photoUrl?: string;
   limitations?: string;
   version?: number;
-  evidenceType?: "WHOLESALE_TRANSACTION" | "RETAIL_LISTING" | "AUCTION_RECORD" | "DEMONSTRATION";
+  evidenceType?: "WHOLESALE_TRANSACTION" | "RETAIL_LISTING" | "Retail asking price" | "AUCTION_RECORD" | "DEMONSTRATION" | string;
   marketBasis?: string;
   sourceSeller?: string;
   sourceProductId?: string;
@@ -215,6 +216,11 @@ export default function ReferenceGemstonesPage() {
   } | null>(null);
   const [importing, setImporting] = useState(false);
 
+  // Bulk Selection & Delete State
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkProcessing, setBulkProcessing] = useState(false);
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
   // Toasts
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const showToast = (message: string, type: ToastType = "success") => {
@@ -285,7 +291,13 @@ export default function ReferenceGemstonesPage() {
       (r) => r.dataClassification === "Real" && r.status === "ACTIVE" && r.transactionContext === "Completed Sale" && r.marketContext === "Wholesale"
     ).length;
     const retailAsking = references.filter(
-      (r) => r.evidenceType === "RETAIL_LISTING" || r.marketBasis === "Retail Asking Price" || r.transactionContext === "Asking Price"
+      (r) =>
+        r.evidenceType === "RETAIL_LISTING" ||
+        r.evidenceType === "Retail asking price" ||
+        r.marketBasis === "Retail Asking Price" ||
+        r.transactionContext === "Asking Price" ||
+        r.transactionContext === "Retail Asking Price" ||
+        r.marketContext === "Retail"
     ).length;
     const corundumCount = references.filter((r) =>
       r.corundumCandidate ||
@@ -429,6 +441,82 @@ export default function ReferenceGemstonesPage() {
       }
     } catch {
       showToast("Network error archiving record.", "error");
+    }
+  };
+
+  const isImportedRecord = (r: FullReferenceRecord) =>
+    r.sourceType === "Retail Web Listing" ||
+    r.sourceType === "Sri Lankan Market Listing" ||
+    /^(ONG-|REF-IMP-)/i.test(r.referenceId || "");
+
+  const importedFilteredCount = useMemo(
+    () => filteredReferences.filter(isImportedRecord).length,
+    [filteredReferences]
+  );
+
+  const allFilteredSelected =
+    filteredReferences.length > 0 && filteredReferences.every((r) => selectedIdSet.has(r._id));
+
+  const toggleSelectRow = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllFiltered = () => {
+    if (allFilteredSelected) {
+      const visibleSet = new Set(filteredReferences.map((r) => r._id));
+      setSelectedIds((prev) => prev.filter((id) => !visibleSet.has(id)));
+    } else {
+      const merged = new Set(selectedIds);
+      for (const r of filteredReferences) merged.add(r._id);
+      setSelectedIds(Array.from(merged));
+    }
+  };
+
+  const selectAllImported = () => {
+    const importedIds = filteredReferences.filter(isImportedRecord).map((r) => r._id);
+    if (importedIds.length === 0) {
+      showToast("No imported records found in the current view.", "info");
+      return;
+    }
+    setSelectedIds(importedIds);
+    showToast(`Selected ${importedIds.length} imported reference record(s).`, "info");
+  };
+
+  const handleBulkAction = async (mode: "delete" | "archive") => {
+    if (selectedIds.length === 0) return;
+
+    const actionWord = mode === "delete" ? "PERMANENTLY DELETE" : "archive";
+    const warning =
+      mode === "delete"
+        ? `Are you sure you want to ${actionWord} ${selectedIds.length} selected reference record(s)? This removes them permanently from the database and cannot be undone.`
+        : `Are you sure you want to archive ${selectedIds.length} selected reference record(s)? They will be excluded from active pricing.`;
+
+    if (!confirm(warning)) return;
+
+    try {
+      setBulkProcessing(true);
+      const res = await fetch("/api/admin/reference-gemstones", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds, mode }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showToast(data.message || `Updated ${selectedIds.length} reference records.`);
+        if (inspectingRecord && selectedIdSet.has(inspectingRecord._id)) {
+          setInspectingRecord(null);
+        }
+        setSelectedIds([]);
+        loadReferences();
+      } else {
+        showToast(data.message || "Bulk operation failed.", "error");
+      }
+    } catch {
+      showToast("Network error performing bulk action.", "error");
+    } finally {
+      setBulkProcessing(false);
     }
   };
 
@@ -621,6 +709,31 @@ export default function ReferenceGemstonesPage() {
             <span>Bulk Import (CSV/JSON)</span>
           </button>
 
+          <button
+            type="button"
+            id="admin-header-select-imported-btn"
+            onClick={selectAllImported}
+            disabled={importedFilteredCount === 0}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-800 px-3.5 py-2 text-xs font-semibold shadow-2xs transition disabled:opacity-50"
+            title="Select all admin-imported reference records in current view"
+          >
+            <CheckSquare className="w-3.5 h-3.5 text-indigo-600" />
+            <span>Select Imported ({importedFilteredCount})</span>
+          </button>
+
+          {selectedIds.length > 0 && (
+            <button
+              type="button"
+              id="admin-header-bulk-delete-btn"
+              onClick={() => handleBulkAction("delete")}
+              disabled={bulkProcessing}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 text-xs font-bold shadow-2xs transition disabled:opacity-50"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{bulkProcessing ? "Deleting..." : `Delete (${selectedIds.length})`}</span>
+            </button>
+          )}
+
           <Link
             id="admin-full-form-link"
             href="/admin/reference-gemstones/new"
@@ -664,11 +777,11 @@ export default function ReferenceGemstonesPage() {
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-amber-600 mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider">Retail Asking (INR)</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider">Retail Asking (LKR)</span>
             <TrendingUp className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-2xl font-black text-amber-700 font-mono">{stats.retailAsking}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">CBSL Converted (3.585)</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">Sri Lankan Rupees </p>
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
@@ -729,7 +842,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.blueSapphire.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.blueSapphire.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.blueSapphire.retail}</strong></div>
                   <div>• Retail Weight Coverage: <strong>2.55 ct – 20.95 ct</strong></div>
                   <div className="text-amber-800 font-medium">⚠️ Gap: Stones &lt; 2.55 ct trigger evidence-gap state</div>
                 </div>
@@ -745,7 +858,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.yellowSapphire.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.yellowSapphire.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.yellowSapphire.retail}</strong></div>
                   <div>• Weight Coverage: <strong>0.90 ct – 15.00 ct</strong></div>
                   <div className="text-blue-700 font-medium">✓ Full retail asking-price calibration active</div>
                 </div>
@@ -761,7 +874,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.ruby.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.ruby.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.ruby.retail}</strong></div>
                   <div>• Weight Coverage: <strong>1.05 ct – 8.50 ct</strong></div>
                   <div className="text-emerald-700 font-medium">✓ Dual-market enabled (Wholesale &amp; Retail)</div>
                 </div>
@@ -777,7 +890,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>{stats.coverage.padparadscha.wholesale}</strong></div>
-                  <div>• Indian Retail Asking: <strong>0 (No records)</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>0 (No records)</strong></div>
                   <div className="text-rose-700 font-medium">⚠️ Strict Evidence Gap: Retail unavailable</div>
                 </div>
               </div>
@@ -792,7 +905,7 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>0</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.whiteSapphire.retail}</strong></div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.whiteSapphire.retail}</strong></div>
                   <div className="text-blue-700 font-medium">✓ Retail asking-price calibration</div>
                 </div>
               </div>
@@ -807,22 +920,13 @@ export default function ReferenceGemstonesPage() {
                 </div>
                 <div className="text-slate-600 text-[11px] space-y-0.5">
                   <div>• Wholesale Completed: <strong>0</strong></div>
-                  <div>• Indian Retail Asking: <strong>{stats.coverage.pinkSapphire.retail}</strong> (Small sample)</div>
+                  <div>• Sri Lankan Retail Asking: <strong>{stats.coverage.pinkSapphire.retail}</strong> (Small sample)</div>
                   <div className="text-amber-800 font-medium">⚠️ Strict 3-comparable minimum enforced</div>
                 </div>
               </div>
             </div>
 
-            {/* Currency & Evidence Governance Note */}
-            <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100 text-xs text-blue-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <strong>Dated Currency Conversion:</strong> Central Bank of Sri Lanka (CBSL) benchmark rate:{" "}
-                <span className="font-mono font-bold">1 INR = 3.585 LKR</span> (as of 2026-11-27).
-              </div>
-              <div className="text-[11px] text-blue-700">
-                Wholesale Isolation: Retail listings are strictly excluded from wholesale pricing.
-              </div>
-            </div>
+            
           </div>
         )}
       </div>
@@ -905,37 +1009,111 @@ export default function ReferenceGemstonesPage() {
           </div>
         </div>
 
-        {/* Active Filter Indicators */}
-        <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-          <div>
-            Showing <strong className="text-slate-800 font-mono">{filteredReferences.length}</strong> of{" "}
-            <span className="font-mono">{references.length}</span> reference records
+        {/* Active Filter Indicators & Bulk Selection Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-3">
+            <div>
+              Showing <strong className="text-slate-800 font-mono">{filteredReferences.length}</strong> of{" "}
+              <span className="font-mono">{references.length}</span> reference records
+            </div>
+            {(search || varietyFilter !== "ALL" || classificationFilter !== "ALL" || marketContextFilter !== "ALL" || evidenceTypeFilter !== "ALL" || statusFilter !== "ALL") && (
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setVarietyFilter("ALL");
+                  setClassificationFilter("ALL");
+                  setMarketContextFilter("ALL");
+                  setEvidenceTypeFilter("ALL");
+                  setStatusFilter("ALL");
+                }}
+                className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1"
+              >
+                Reset all filters
+              </button>
+            )}
           </div>
-          {(search || varietyFilter !== "ALL" || classificationFilter !== "ALL" || marketContextFilter !== "ALL" || evidenceTypeFilter !== "ALL" || statusFilter !== "ALL") && (
-            <button
-              onClick={() => {
-                setSearch("");
-                setVarietyFilter("ALL");
-                setClassificationFilter("ALL");
-                setMarketContextFilter("ALL");
-                setEvidenceTypeFilter("ALL");
-                setStatusFilter("ALL");
-              }}
-              className="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1"
-            >
-              Reset all filters
-            </button>
-          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {filteredReferences.length > 0 && (
+              <button
+                type="button"
+                id="admin-select-all-refs-btn"
+                onClick={toggleSelectAllFiltered}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition cursor-pointer"
+              >
+                <CheckSquare className="w-3.5 h-3.5 text-blue-600" />
+                <span>
+                  {allFilteredSelected
+                    ? `Deselect All (${filteredReferences.length})`
+                    : `Select All (${filteredReferences.length})`}
+                </span>
+              </button>
+            )}
+
+            {importedFilteredCount > 0 && (
+              <button
+                type="button"
+                id="admin-select-imported-refs-btn"
+                onClick={selectAllImported}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 text-xs font-semibold text-indigo-800 transition cursor-pointer"
+              >
+                <CheckSquare className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Select Imported ({importedFilteredCount})</span>
+              </button>
+            )}
+
+            {selectedIds.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  disabled={bulkProcessing}
+                  className="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition cursor-pointer"
+                >
+                  Clear ({selectedIds.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleBulkAction("archive")}
+                  disabled={bulkProcessing}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition cursor-pointer disabled:opacity-50"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  <span>Archive ({selectedIds.length})</span>
+                </button>
+                <button
+                  type="button"
+                  id="admin-bulk-delete-refs-btn"
+                  onClick={() => handleBulkAction("delete")}
+                  disabled={bulkProcessing}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{bulkProcessing ? "Deleting..." : `Delete Selected (${selectedIds.length})`}</span>
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Structured Reference Table */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[900px]">
+          <table className="w-full text-left border-collapse min-w-[960px]">
             <thead>
               <tr className="border-b border-slate-200/80 bg-slate-50/50">
-                <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">RECORD ID</th>
+                <th className="py-3.5 pl-4 pr-2 w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all filtered reference records"
+                    checked={allFilteredSelected}
+                    onChange={toggleSelectAllFiltered}
+                    disabled={filteredReferences.length === 0}
+                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                </th>
+                <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">RECORD ID</th>
                 <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">STONE &amp; CARAT</th>
                 <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">CONTEXT / MARKET</th>
                 <th className="py-3.5 px-5 text-[11px] font-bold uppercase tracking-wider text-slate-500">PRICE BASIS</th>
@@ -947,7 +1125,7 @@ export default function ReferenceGemstonesPage() {
             <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
               {filteredReferences.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 px-6 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 px-6 text-center text-slate-500">
                     No reference records match your search or filter criteria.
                   </td>
                 </tr>
@@ -955,6 +1133,7 @@ export default function ReferenceGemstonesPage() {
                 filteredReferences.map((r) => {
                   const pricePerCt = r.pricePerCarat || (r.caratWeight > 0 ? Math.round(r.referencePrice / r.caratWeight) : r.referencePrice);
                   const isReal = r.dataClassification === "Real";
+                  const isSelected = selectedIdSet.has(r._id);
 
                   return (
                     <tr
@@ -968,10 +1147,24 @@ export default function ReferenceGemstonesPage() {
                           setInspectingRecord(r);
                         }
                       }}
-                      className="cursor-pointer hover:bg-slate-50/80 transition duration-150 focus:outline-none focus:bg-slate-100"
+                      className={`cursor-pointer hover:bg-slate-50/80 transition duration-150 focus:outline-none focus:bg-slate-100 ${
+                        isSelected ? "bg-blue-50/40" : ""
+                      }`}
                     >
+                      <td
+                        className="py-4 pl-4 pr-2 whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${r.referenceId}`}
+                          checked={isSelected}
+                          onChange={() => toggleSelectRow(r._id)}
+                          className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </td>
                       {/* Record ID & Tag */}
-                      <td className="py-4 px-5 whitespace-nowrap">
+                      <td className="py-4 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-blue-600">{r.referenceId}</span>
                           <span
@@ -1132,19 +1325,22 @@ export default function ReferenceGemstonesPage() {
               </button>
             </div>
 
-            {/* Indian Retail Sourcing & CBSL Exchange Rate Banner */}
-            {(inspectingRecord.evidenceType === "RETAIL_LISTING" || inspectingRecord.marketBasis === "Retail Asking Price") && (
+            {/* Sri Lankan Market & Currency Governance Banner */}
+            {(inspectingRecord.evidenceType === "RETAIL_LISTING" ||
+              inspectingRecord.evidenceType === "Retail asking price" ||
+              inspectingRecord.marketBasis === "Retail Asking Price" ||
+              inspectingRecord.marketContext === "Retail") && (
               <div className="bg-amber-50/90 rounded-2xl p-4 border border-amber-200/90 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded">
-                    Evidence Type: Retail Asking Price
+                    Evidence Type: Sri Lankan Retail Asking Price (LKR)
                   </span>
                   <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
                     Wholesale Pricing Engine: Excluded
                   </span>
                 </div>
                 <p className="text-xs text-amber-800 leading-relaxed">
-                  This observation represents a public dealer retail asking price from {inspectingRecord.sourceSeller || "Only Natural Gemstones"} (India). It is strictly excluded from wholesale B2B clearing benchmarks. Admin approval activates it solely for indicative retail asking-price comparables.
+                  This observation represents a public Sri Lankan retail market asking price ({inspectingRecord.marketLocation || "Sri Lanka"}). It is excluded from completed wholesale B2B clearing benchmarks and used solely for retail asking-price comparables in LKR.
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-amber-200/60 text-xs">
                   <div>
@@ -1159,12 +1355,7 @@ export default function ReferenceGemstonesPage() {
                       ₹{inspectingRecord.originalPricePerCaratInr ? inspectingRecord.originalPricePerCaratInr.toLocaleString() : "N/A"} INR
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-500 text-[10px] uppercase font-bold block">CBSL Benchmark Rate</span>
-                    <span className="font-mono font-bold text-slate-900">
-                      1 INR = 3.585 LKR
-                    </span>
-                  </div>
+                  
                   <div>
                     <span className="text-slate-500 text-[10px] uppercase font-bold block">Transparency</span>
                     <span className="font-bold text-slate-900">

@@ -97,11 +97,11 @@ export default function ContactPage() {
               <div className="overflow-hidden rounded-2xl border border-[#DFD6C7] bg-white p-3 shadow-md">
                 <div className="relative h-64 sm:h-72 w-full overflow-hidden rounded-xl bg-white">
                   <Image
-                    src="/images/editorial/field-optics-kit.jpg"
+                    src="/images/editorial/Contacuspage.jpg"
                     alt="Portable professional gemmological microscope and optical analysis instruments"
                     fill
-                    sizes="(max-width: 1024px) 100vw, 440px"
-                    className="object-contain p-2"
+                    sizes="(min-width: 1280px) 500px, (min-width: 1024px) 40vw, 100vw"
+                    className="object-cover object-[center_55%]"
                     priority
                   />
                 </div>
