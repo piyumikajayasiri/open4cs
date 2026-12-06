@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import EvaluationComparison from "@/components/gemstone/EvaluationComparison";
 import PortalSidebar from "@/components/layout/PortalSidebar";
 
 type UserProfile = {
@@ -54,9 +53,6 @@ export default function DashboardPage() {
   const [adminMetrics, setAdminMetrics] = useState<AdminMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState("dashboard");
-  const [comparingIds, setComparingIds] = useState<string[]>([]);
-  const [isComparing, setIsComparing] = useState(false);
 
   useEffect(() => {
     async function loadDashboardData() {
@@ -103,18 +99,6 @@ export default function DashboardPage() {
     window.open(`/api/evaluations/${id}/report`, "_blank");
   }
 
-  function toggleCompare(id: string) {
-    if (comparingIds.includes(id)) {
-      setComparingIds(comparingIds.filter((item) => item !== id));
-    } else {
-      if (comparingIds.length >= 3) {
-        alert("You can compare up to 3 evaluations at a time.");
-        return;
-      }
-      setComparingIds([...comparingIds, id]);
-    }
-  }
-
   const displayEvaluations = evaluations;
 
   if (loading) {
@@ -149,16 +133,15 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setActiveTab("history")}
+            <Link
+              href="/history"
               className="border border-[#D6CEC0] bg-white hover:bg-[#F4F0E8] text-[#3B4252] text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
             >
               <svg className="w-4 h-4 text-[#5B6474]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>History</span>
-            </button>
+            </Link>
 
             <Link
               href="/evaluate/gemstone"
@@ -178,109 +161,30 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* ================= COMPARING VIEW OVERLAY ================= */}
-        {isComparing ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">Compare Gemstone Evaluations</h2>
-              <button
-                onClick={() => setIsComparing(false)}
-                className="text-xs font-semibold text-blue-600 hover:underline"
-              >
-                Back to Dashboard
-              </button>
-            </div>
-            <EvaluationComparison
-              evaluations={evaluations.map((e) => ({
-                _id: e._id,
-                variety: typeof e.gemstoneId === "object" ? e.gemstoneId?.variety || "Corundum" : "Ceylon Blue Sapphire",
-                caratWeight: `${typeof e.gemstoneId === "object" ? e.gemstoneId?.caratWeight || 1.5 : 1.5} ct`,
-                overallScore: e.result?.overall4C?.score || 8.0,
-                colorScore: e.result?.color?.score || 8.2,
-                clarityScore: e.result?.clarity?.score || 7.9,
-                cutScore: e.result?.cut?.score || 8.1,
-                caratScore: e.result?.carat?.score || 8.0,
-                treatmentStatus: "Heated",
-                originValue: "Sri Lanka",
-                suggestedPriceText:
-                  e.priceSuggestion?.formattedPriceRange ||
-                  ((e.priceSuggestion as unknown as { priceRangeLkr?: { minimum: number; maximum: number } })?.priceRangeLkr
-                    ? `LKR ${(((e.priceSuggestion as unknown as { priceRangeLkr: { minimum: number } }).priceRangeLkr.minimum) / 1000).toFixed(0)}K – ${(((e.priceSuggestion as unknown as { priceRangeLkr: { maximum: number } }).priceRangeLkr.maximum) / 1000).toFixed(0)}K`
-                    : "LKR 1.5M"),
-                priceRangeText:
-                  e.priceSuggestion?.formattedPriceRange ||
-                  ((e.priceSuggestion as unknown as { priceRangeLkr?: { minimum: number; maximum: number } })?.priceRangeLkr
-                    ? `LKR ${(((e.priceSuggestion as unknown as { priceRangeLkr: { minimum: number } }).priceRangeLkr.minimum) / 1000).toFixed(0)}K – ${(((e.priceSuggestion as unknown as { priceRangeLkr: { maximum: number } }).priceRangeLkr.maximum) / 1000).toFixed(0)}K`
-                    : "LKR 1.4M – 1.6M"),
-                measurementReliability: "High",
-                treatmentReliability: "Medium",
-                originReliability: "High",
-                createdAt: e.createdAt || new Date().toISOString(),
-              }))}
-            />
-          </div>
-        ) : (
-          <>
-            {user?.role === "CAGS_ADMIN" && (
-              <div className="space-y-4">
-                <div className="bg-gradient-to-r from-blue-900 to-indigo-950 rounded-2xl p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="bg-blue-500/30 text-blue-200 border border-blue-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
-                        CAGS Pricing Administration
-                      </span>
-                      <span className="text-xs text-blue-300">Market Reference Registry</span>
-                    </div>
-                    <h3 className="text-base font-bold text-white mt-1">
-                      Manage Evidence Comparables &amp; Market Research
-                    </h3>
-                    <p className="text-xs text-blue-200/80 mt-0.5 max-w-xl">
-                      Add completed sales, review pending lots, import research parcels via CSV/JSON, and audit B2B price comparables.
-                    </p>
+        {user?.role === "CAGS_ADMIN" && (
+              <div className="bg-gradient-to-r from-blue-900 to-indigo-950 rounded-2xl p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="bg-blue-500/30 text-blue-200 border border-blue-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
+                      CAGS Pricing Administration
+                    </span>
+                    <span className="text-xs text-blue-300">Market Reference Registry</span>
                   </div>
-                  <Link
-                    href="/admin/reference-gemstones"
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition shrink-0 self-start sm:self-auto"
-                  >
-                    <span>Open Reference Register &rarr;</span>
-                  </Link>
+                  <h3 className="text-base font-bold text-white mt-1">
+                    Manage Evidence Comparables &amp; Market Research
+                  </h3>
+                  <p className="text-xs text-blue-200/80 mt-0.5 max-w-xl">
+                    Add completed sales, review pending lots, import research parcels via CSV/JSON, and audit B2B price comparables.
+                  </p>
                 </div>
-
-                {adminMetrics && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <Link href="/admin/gemstones" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.varietiesCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Supported Varieties</div>
-                      <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Gemstone Catalogue →</span>
-                    </Link>
-
-                    <Link href="/admin/reference-gemstones" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.referencesCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Reference Gemstones</div>
-                      <span className="text-[11px] font-medium text-amber-600 mt-1.5 inline-block">{adminMetrics.pendingReferencesCount} pending verification →</span>
-                    </Link>
-
-                    <Link href="/admin/users" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.usersCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Registered Accounts</div>
-                      <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Users &amp; Access →</span>
-                    </Link>
-
-                    <Link href="/admin/evaluation-rules" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">4C</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">35/25/20/20 Weighting</div>
-                      <span className="text-[11px] font-semibold text-emerald-700 mt-1.5 inline-block">Rules &amp; Versions →</span>
-                    </Link>
-
-                    <Link href="/admin/audit" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.auditLogsCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Recorded Audit Events</div>
-                      <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Audit Log →</span>
-                    </Link>
-                  </div>
-                )}
+                <Link
+                  href="/admin/reference-gemstones"
+                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition shrink-0 self-start sm:self-auto"
+                >
+                  <span>Open Reference Register &rarr;</span>
+                </Link>
               </div>
-            )}
+        )}
 
             {/* ================= 3 METRICS CARDS ================= */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -350,12 +254,12 @@ export default function DashboardPage() {
                   <h2 className="text-xs font-extrabold tracking-wider text-slate-800 uppercase">
                     RECENT EVALUATIONS
                   </h2>
-                  <button
-                    onClick={() => setActiveTab("evaluations")}
+                  <Link
+                    href="/evaluations"
                     className="text-xs font-semibold text-blue-600 hover:underline"
                   >
                     View all
-                  </button>
+                  </Link>
                 </div>
 
                 {/* Table */}
@@ -467,10 +371,8 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Right Column: Recent Activity */}
-              <div className="lg:col-span-4 space-y-6">
-
-                {/* Recent Activity Card (Derived strictly from real loaded evaluations) */}
+              {/* Recent Activity Card (Derived strictly from real loaded evaluations) */}
+              <div className="lg:col-span-4">
                 <div className="bg-white rounded-2xl border border-[#E4DDD1] p-5 shadow-xs space-y-4">
                   <h3 className="text-[10px] font-extrabold tracking-wider text-[#0E1A2B] uppercase">
                     RECENT ACTIVITY
@@ -525,9 +427,6 @@ export default function DashboardPage() {
                 Suggested B2B Market Price Range only — not an official valuation, certification, or guaranteed selling price.
               </span>
             </div>
-          </>
-        )}
-
       </main>
     </div>
   );

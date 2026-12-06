@@ -100,7 +100,6 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const {
       name,
-      category,
       organization,
       preferredLanguage,
       reportCurrency,
@@ -127,9 +126,7 @@ export async function PATCH(request: NextRequest) {
 
     // Update basic fields if provided
     if (name && typeof name === "string") user.name = name.trim();
-    if (category && ["Student", "Trader", "Gemologist", "Professional"].includes(category)) {
-      user.category = category;
-    }
+    user.category = "Student";
     if (organization !== undefined) user.organization = organization;
     if (preferredLanguage) user.preferredLanguage = preferredLanguage;
     if (reportCurrency) user.reportCurrency = reportCurrency;

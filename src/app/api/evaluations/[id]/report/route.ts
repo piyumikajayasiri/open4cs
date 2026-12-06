@@ -7,6 +7,7 @@ import Evaluation from "@/models/Evaluation";
 import Gemstone from "@/models/Gemstone";
 import User from "@/models/User";
 import { generateEvaluationPdf } from "@/lib/report/generateEvaluationPdf";
+import type { ComparableItem } from "@/lib/report/generateEvaluationPdf";
 
 // Ensure User and Gemstone models are registered for mongoose populate
 if (!mongoose.models.User) {
@@ -158,7 +159,7 @@ export async function GET(
         basisExplanation: priceSuggestion?.basisExplanation ?? (priceSuggestion?.pricingSnapshot as { basisExplanation?: string })?.basisExplanation ?? null,
         evidenceGapMessage: priceSuggestion?.evidenceGapMessage || evaluation.referenceDataSufficiency?.evidenceGapMessage || priceSuggestion?.reason || "",
         comparablesCount: priceSuggestion?.comparablesUsedCount ?? 0,
-        contributingComparables: ((priceSuggestion?.pricingSnapshot as { contributingComparables?: unknown[] })?.contributingComparables || (priceSuggestion as { contributingComparables?: unknown[] })?.contributingComparables || []) as any,
+        contributingComparables: ((priceSuggestion?.pricingSnapshot as { contributingComparables?: ComparableItem[] })?.contributingComparables || (priceSuggestion as { contributingComparables?: ComparableItem[] })?.contributingComparables || []),
         pricingSnapshot: priceSuggestion?.pricingSnapshot ?? null,
         exchangeRate: evaluation.exchangeRate || priceSuggestion?.exchangeRate || null,
         isRealMarketData: priceSuggestion?.evidenceBasis ? priceSuggestion.evidenceBasis !== "Demonstration Data" : true,

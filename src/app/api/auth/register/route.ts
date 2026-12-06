@@ -3,12 +3,7 @@ import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/mongodb";
 import User from "@/models/User";
 
-const ALLOWED_CATEGORIES = [
-  "Student",
-  "Trader",
-  "Gemologist",
-  "Professional",
-];
+const ALLOWED_CATEGORIES = ["Student"];
 
 export async function POST(request: Request) {
   try {

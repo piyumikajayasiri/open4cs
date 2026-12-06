@@ -288,7 +288,7 @@ export default function AdminUserDetailsPage({
           <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
             <h2 className="text-base font-bold">Edit Account</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Update the user's profile, access role and status.
+              Update the user&apos;s profile, access role and status.
             </p>
           </div>
 

@@ -162,7 +162,7 @@ export default function Home() {
                 {/* Photographic Showcase */}
                 <div className="relative my-3.5 h-56 overflow-hidden rounded-2xl border border-[#E4DDD1] bg-[#0B1524]">
                   <Image
-                    src="/images/gemstones/ceylon-blue-sapphire.jpg"
+                    src="/images/gemstones/hero-photo.jpeg"
                     alt="Natural Ceylon Royal Blue Sapphire specimen"
                     fill
                     sizes="(max-width: 768px) 100vw, 440px"
@@ -408,8 +408,7 @@ export default function Home() {
         </div>
       </section>
 
-
-      {/* 6. CLOSING INVITATION BANNER */}
+      {/* 5. CLOSING INVITATION BANNER */}
       <section id="evaluation" className="scroll-mt-20 bg-[#FAF8F4] py-16 sm:py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-3xl border border-[#E5C271]/35 bg-[#0E1A2B] bg-facet-lattice p-8 sm:p-14 text-center text-white shadow-2xl space-y-6">
