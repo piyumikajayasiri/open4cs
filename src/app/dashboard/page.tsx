@@ -429,51 +429,8 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Right Column: Quick Start + Recent Activity */}
+              {/* Right Column: Recent Activity */}
               <div className="lg:col-span-4 space-y-6">
-                
-                {/* Quick Start Card */}
-                <div className="bg-[#0E1A2B] text-white rounded-2xl p-5 border border-[#1F314A] shadow-md">
-                  <h3 className="text-[10px] font-extrabold tracking-wider text-[#9AA6B8] uppercase mb-3.5">
-                    QUICK START
-                  </h3>
-
-                  <div className="space-y-2">
-                    <Link
-                      href="/evaluate/gemstone"
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10"
-                    >
-                      <span className="text-[#E5C271] text-xs">▶</span>
-                      <span>Start New Evaluation</span>
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("history")}
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10 text-left cursor-pointer"
-                    >
-                      <span className="text-[#E5C271] text-xs">🕒</span>
-                      <span>View History</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setIsComparing(true)}
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10 text-left cursor-pointer"
-                    >
-                      <span className="text-[#E5C271] text-xs">📊</span>
-                      <span>Compare Gemstones</span>
-                    </button>
-
-                    <Link
-                      href="/guide"
-                      className="w-full bg-[#13233A] hover:bg-[#1A2F4D] text-white font-semibold text-xs rounded-xl py-2.5 px-3.5 flex items-center gap-3 transition border border-white/10"
-                    >
-                      <span className="text-[#E5C271] text-xs">📖</span>
-                      <span>Gemstone Guide</span>
-                    </Link>
-                  </div>
-                </div>
 
                 {/* Recent Activity Card (Derived strictly from real loaded evaluations) */}
                 <div className="bg-white rounded-2xl border border-[#E4DDD1] p-5 shadow-xs space-y-4">
