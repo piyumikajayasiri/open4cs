@@ -392,7 +392,7 @@ export default function Header() {
                 Cancel
               </button>
               <Link
-                href="/login?callbackUrl=%2Fevaluate%2Fgemstone"
+                href="/evaluate/gemstone"
                 onClick={() => setShowLoginPrompt(false)}
                 className="rounded-xl bg-[#0E1A2B] px-5 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-[#183B74] focus:outline-none focus:ring-2 focus:ring-[#183B74] focus:ring-offset-2"
               >

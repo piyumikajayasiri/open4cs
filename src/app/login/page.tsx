@@ -1,22 +1,11 @@
 "use client";
 
-import { FormEvent, useState, Suspense } from "react";
+import { FormEvent, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
-
-function safeRedirectPath(target: string | null): string {
-  if (!target) return "/dashboard";
-  if (target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")) {
-    return target;
-  }
-  return "/dashboard";
-}
 
 function LoginForm() {
-  const searchParams = useSearchParams();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -51,9 +40,12 @@ function LoginForm() {
       }
 
       const data = await response.json();
-      const callback = searchParams.get("callbackUrl") || searchParams.get("returnUrl") || searchParams.get("redirect");
       const isAdmin = data.user?.role === "CAGS_ADMIN" || data.user?.role === "ADMIN";
-      const destination = isAdmin ? "/admin/dashboard" : safeRedirectPath(callback);
+      const destination = typeof data.redirectTo === "string"
+        ? data.redirectTo
+        : isAdmin
+          ? "/admin/dashboard"
+          : "/dashboard";
       window.location.replace(destination);
     } catch {
       setError("An error occurred during login. Please try again.");
@@ -240,9 +232,5 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F4] flex items-center justify-center text-[#5B6474]">Loading sign in...</div>}>
-      <LoginForm />
-    </Suspense>
-  );
+  return <LoginForm />;
 }
