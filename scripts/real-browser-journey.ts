@@ -34,18 +34,13 @@ const mongoUri =
   "mongodb://127.0.0.1:27017/gemstone_evaluation";
 
 const screenshotsDir = path.join(process.cwd(), "screenshots");
-const artifactDir = "C:\\Users\\DELL\\.gemini\\antigravity\\brain\\cbddecf0-aaae-4926-9139-93a3e4a0c8f3";
-const artifactScreenshotsDir = path.join(artifactDir, "screenshots");
 
 async function saveScreenshot(page: Page, filename: string) {
   if (!fs.existsSync(screenshotsDir)) fs.mkdirSync(screenshotsDir, { recursive: true });
-  if (!fs.existsSync(artifactScreenshotsDir)) fs.mkdirSync(artifactScreenshotsDir, { recursive: true });
-  
+
   const localPath = path.join(screenshotsDir, filename);
-  const artifactPath = path.join(artifactScreenshotsDir, filename);
   await page.screenshot({ path: localPath, fullPage: true });
-  fs.copyFileSync(localPath, artifactPath);
-  console.log(`  📸 Captured screenshot: ${filename} (saved to workspace & artifact)`);
+  console.log(`  Captured screenshot: ${filename}`);
 }
 
 async function runRealBrowserJourney() {

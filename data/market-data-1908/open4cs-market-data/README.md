@@ -10,7 +10,6 @@ Collected on 27 November 2026.
 - `validation_summary.json` records extraction checks and limitations.
 - `excluded_products.csv` identifies eight omitted services, settings, or demo items.
 - `SOURCE_REGISTER.md` records researched sources and which supplied this batch.
-- `ANTIGRAVITY_IMPORT_PROMPT.txt` explains integration and the required pricing basis.
 
 ## What the data supports
 
