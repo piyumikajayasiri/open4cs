@@ -7,6 +7,7 @@ export type InformationReliability =
 
 export type EvaluationInput = {
   gemstoneId?: string;
+  stoneId?: string;
   photoUrl?: string;
   variety: string;
   naturalStatus?: string;

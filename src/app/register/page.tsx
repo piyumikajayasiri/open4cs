@@ -12,7 +12,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [category, setCategory] = useState("");
+  const [category] = useState("Student");
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -108,7 +108,7 @@ export default function RegisterPage() {
               Record structured 4Cs observations and inspect real market benchmarks.
             </h2>
             <p className="text-xs text-[#C5CEDB] leading-relaxed">
-              Save drafts, compare multiple stones side-by-side, and export multi-page QR-verified PDF reports.
+              Save drafts, compare multiple stones side-by-side, and export multi-page PDF assessment reports.
             </p>
           </div>
         </div>
@@ -195,25 +195,6 @@ export default function RegisterPage() {
                   {emailError} <Link href="/login" className="font-semibold underline">Log in</Link>
                 </p>
               )}
-            </div>
-
-            <div>
-              <label htmlFor="category" className="block text-xs font-semibold text-[#3B4252] mb-1.5">
-                I am registering as
-              </label>
-              <select
-                id="category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                required
-                className="w-full rounded-xl border border-[#D6CEC0] bg-[#FAF8F4]/50 px-4 py-2.5 text-sm text-[#121824] outline-none transition focus:border-[#183B74] focus:bg-white focus:ring-2 focus:ring-[#183B74]/15"
-              >
-                <option value="" disabled>Select your role</option>
-                <option value="Student">Student</option>
-                <option value="Trader">Trader</option>
-                <option value="Gemologist">Gemologist</option>
-                <option value="Professional">Professional</option>
-              </select>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

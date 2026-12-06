@@ -21,15 +21,23 @@ import { ShadcnSelect } from "@/components/ui/select";
 
 interface EvaluationItem {
   _id: string;
+  stoneId?: string;
   createdAt: string;
   status: string;
   ruleVersion: string;
   gemstoneId?: {
     _id?: string;
+    code?: string;
+    stoneId?: string;
     variety?: string;
     caratWeight?: number;
     color?: { hue?: string; tone?: string; saturation?: string };
     clarity?: { nakedEye?: string };
+  };
+  assessmentSnapshot?: {
+    gemstone?: {
+      stoneId?: string;
+    };
   };
   result?: {
     overall4C?: { score: number | null };
@@ -84,11 +92,36 @@ export default function MyEvaluationsPage() {
   const filteredEvaluations = useMemo(() => {
     return evaluations.filter((item) => {
       const variety = item.gemstoneId?.variety || "Gemstone";
+      const displayEvalId = `ev-${item._id.slice(-6)}`.toLowerCase();
+      const dashboardEvalId = item._id.startsWith("EV-")
+        ? item._id.toLowerCase()
+        : `ev-2026-${item._id.slice(-4)}`.toLowerCase();
+      const detailStoneCode = `cey-${item._id.slice(-8)}`.toLowerCase();
+      const customStoneId = (
+        item.stoneId ||
+        item.gemstoneId?.stoneId ||
+        item.assessmentSnapshot?.gemstone?.stoneId ||
+        ""
+      ).toLowerCase();
+      const internalGemCode = (item.gemstoneId?.code || "").toLowerCase();
       const q = search.toLowerCase().trim();
+      const normalizedQ = q.replace(/[\s-]+/g, "");
+      const searchableIds = [
+        item._id.toLowerCase(),
+        displayEvalId,
+        dashboardEvalId,
+        detailStoneCode,
+        customStoneId,
+        internalGemCode,
+      ];
       const matchesSearch =
         !q ||
         variety.toLowerCase().includes(q) ||
-        item._id.toLowerCase().includes(q);
+        searchableIds.some(
+          (val) =>
+            val.includes(q) ||
+            (normalizedQ.length > 0 && val.replace(/[\s-]+/g, "").includes(normalizedQ))
+        );
 
       const matchesVariety =
         filterVariety === "ALL" ||
@@ -298,10 +331,15 @@ export default function MyEvaluationsPage() {
                       />
 
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-mono font-bold text-slate-400">
                             EV-{item._id.slice(-6).toUpperCase()}
                           </span>
+                          {(item.stoneId || item.gemstoneId?.stoneId || item.assessmentSnapshot?.gemstone?.stoneId) && (
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#EDF2FA] text-[#183B74]">
+                              {item.stoneId || item.gemstoneId?.stoneId || item.assessmentSnapshot?.gemstone?.stoneId}
+                            </span>
+                          )}
                           <span className="text-xs text-slate-300">·</span>
                           <span className="text-xs text-slate-400">{dateStr}</span>
                           <span className="text-xs text-slate-300">·</span>

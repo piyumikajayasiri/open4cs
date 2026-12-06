@@ -199,9 +199,6 @@ export default function Header() {
                       <p className="text-xs font-semibold text-[#0E1A2B] leading-tight group-hover:text-[#183B74]">
                         {user.name}
                       </p>
-                      <span className="mt-0.5 inline-block rounded bg-[#EDF2FA] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#183B74]">
-                        {user.category}
-                      </span>
                     </Link>
 
                     <button
@@ -316,7 +313,7 @@ export default function Header() {
                 <div className="mt-3 border-t border-[#E4DDD1] pt-4">
                   <div className="rounded-xl border border-[#E4DDD1] bg-white p-4">
                     <p className="font-semibold text-[#0E1A2B]">{user.name}</p>
-                    <p className="mt-0.5 text-xs uppercase tracking-wider text-[#5B6474]">{user.category}</p>
+                    <p className="mt-0.5 text-xs text-[#5B6474]">{user.email}</p>
                   </div>
 
                   <button

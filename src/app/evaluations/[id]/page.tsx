@@ -9,10 +9,13 @@ import { ContributingComparableProp } from "@/components/gemstone/SuggestedB2BPr
 
 type EvaluationRecord = {
   _id: string;
+  stoneId?: string;
   ruleVersion?: string;
   createdAt?: string;
   gemstoneId?: {
     _id?: string;
+    code?: string;
+    stoneId?: string;
     variety?: string;
     caratWeight?: number;
     color?: { hue?: string; tone?: string; saturation?: string };
@@ -162,7 +165,17 @@ export default function EvaluationResultPage({
   const colorSnap = (snap?.color as Record<string, unknown> | null) || null;
   const claritySnap = (snap?.clarity as Record<string, unknown> | null) || null;
 
-  const stoneCode = id ? `CEY-${id.slice(-8).toUpperCase()}` : "CEY-2026-0847";
+  const givenStoneId =
+    evaluation.stoneId ||
+    gem?.stoneId ||
+    (typeof (snap?.gemstone as { stoneId?: string } | undefined)?.stoneId === "string"
+      ? (snap?.gemstone as { stoneId?: string }).stoneId
+      : "");
+  const stoneCode = givenStoneId
+    ? givenStoneId
+    : id
+    ? `CEY-${id.slice(-8).toUpperCase()}`
+    : "CEY-2026-0847";
   const evalDate = evaluation.createdAt
     ? new Date(evaluation.createdAt).toLocaleDateString("en-GB", {
         day: "numeric",

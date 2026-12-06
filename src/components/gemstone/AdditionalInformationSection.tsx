@@ -209,7 +209,11 @@ export default function AdditionalInformationSection({
                   if (onOtherCharacteristicsChange) onOtherCharacteristicsChange(val);
                 }}
                 options={[
-                  "No colour zoning · No window",
+                  {
+                    value: "No colour zoning · No window",
+                    label: "No colour zoning · No window",
+                    triggerLabel: "No colour zoning",
+                  },
                   "Slight colour banding",
                   "Moderate extinction",
                   "Slight windowing",
