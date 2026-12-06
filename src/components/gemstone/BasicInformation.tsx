@@ -428,7 +428,7 @@ export default function BasicInformation({
               Shape &amp; Cutting Style <span className="text-[#8B1D3B]">*</span>
             </label>
             <ShadcnSelect
-              value={shape}
+              value={shape || SHAPE_OPTIONS[0]}
               onValueChange={(val) => onShapeChange && onShapeChange(val)}
               options={SHAPE_OPTIONS}
               placeholder="Select shape..."

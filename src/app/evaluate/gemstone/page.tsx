@@ -39,7 +39,9 @@ function GemstoneStepContent() {
     return found ? found.isSupported : false;
   }, [draft.variety]);
 
-  const hasExistingDraft = Boolean(draft.variety && (draft.caratWeight || draft.hue || draft.length));
+  const hasExistingDraft = Boolean(
+    draft.caratWeight || draft.length || draft.width || draft.depth || draft.stoneId || draft.photoUrl
+  );
 
   const handleStartNew = () => {
     resetDraft();

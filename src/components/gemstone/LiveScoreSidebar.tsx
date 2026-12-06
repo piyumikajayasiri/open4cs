@@ -70,7 +70,7 @@ export default function LiveScoreSidebar({ activeStep }: { activeStep?: ActiveTa
       deductions.push(`${draft.distribution} color distribution`);
     }
 
-    if (draft.zoning === "None") {
+    if (draft.zoning === "None" || draft.zoning === "None visible") {
       positives.push("No color zoning detected");
     } else {
       deductions.push(`${draft.zoning} zoning observed`);
