@@ -105,7 +105,7 @@ const workflowStages = [
   {
     step: "04",
     title: "Evidence Matching",
-    desc: "Correlates traits against verified wholesale transactions and retail listings normalized via dated CBSL FX rates.",
+    desc: "Correlates traits against verified wholesale transactions.",
     Icon: Landmark,
   },
   {
@@ -137,7 +137,7 @@ export default function Home() {
               </h1>
 
               <p className="max-w-2xl text-base sm:text-lg text-[#C5CEDB] leading-relaxed">
-                Open 4Cs standardizes Sri Lankan corundum appraisal through a rule-based 4Cs model, dated CBSL FX normalization, and strictly segregated wholesale evidence—built for gemmologists, traders, and collectors.
+                Open 4Cs standardizes Sri Lankan corundum appraisal through a rule-based 4Cs model and strictly segregated wholesale evidence—built for gemmologists, traders, and collectors.
               </p>
 
               <StartEvaluationCTA variant="hero" />
