@@ -647,12 +647,12 @@ export default function ReferenceGemstonesPage() {
   };
 
   return (
-    <div className="space-y-6 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="mx-auto w-full max-w-screen-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* Toast notifications */}
       <ToastNotification toasts={toasts} onDismiss={dismissToast} />
 
       {/* Top Header & Quick Action Buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center  justify-between gap-4">
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[11px] font-bold uppercase tracking-widest text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
@@ -668,7 +668,7 @@ export default function ReferenceGemstonesPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 xl:max-w-[620px] xl:justify-end">
           <button
             onClick={() => loadReferences()}
             disabled={loading}
@@ -756,7 +756,7 @@ export default function ReferenceGemstonesPage() {
       </div>
 
       {/* KPI Stats Overview Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
             <span className="text-[10px] font-bold uppercase tracking-wider">Total Records</span>

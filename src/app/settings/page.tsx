@@ -4,14 +4,17 @@ import React, { useState, useEffect } from "react";
 import PortalSidebar from "@/components/layout/PortalSidebar";
 import { ShadcnSelect } from "@/components/ui/select";
 import ToastNotification, { ToastMessage, ToastType } from "@/components/ui/ToastNotification";
-import { Check } from "lucide-react";
+import {
+  GraduationCap,
+  Check,
+} from "lucide-react";
 
 export default function SettingsPage() {
   // Profile State
   const [name, setName] = useState("Nimal Perera");
   const [email, setEmail] = useState("nimal@traders.lk");
   const [organization, setOrganization] = useState("Perera Gems · Beruwala");
-  const [category, setCategory] = useState("Student");
+  const [category] = useState<"Student">("Student");
 
   // Account & Regional Preferences
   const [preferredLanguage, setPreferredLanguage] = useState("English");
@@ -49,7 +52,6 @@ export default function SettingsPage() {
           if (data.user) {
             if (data.user.name) setName(data.user.name);
             if (data.user.email) setEmail(data.user.email);
-            if (data.user.category) setCategory(data.user.category);
             if (data.user.organization) setOrganization(data.user.organization);
             if (data.user.preferredLanguage) setPreferredLanguage(data.user.preferredLanguage);
             if (data.user.reportCurrency) setReportCurrency(data.user.reportCurrency);
@@ -287,6 +289,14 @@ export default function SettingsPage() {
             <h3 className="text-sm font-bold text-slate-900">
               Account &amp; Security
             </h3>
+
+            {/* Student-only category */}
+            <div className="pt-1">
+              <div className="w-full rounded-xl border-2 border-slate-900 bg-white p-3 flex items-center justify-center gap-2 text-xs font-bold text-slate-900 shadow-xs">
+                <GraduationCap className="w-4 h-4" />
+                <span>Student</span>
+              </div>
+            </div>
 
             {/* Currency Preference */}
             <div className="space-y-4 pt-1">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import AppBackButton from "@/components/layout/AppBackButton";
 import "./globals.css";
 
 const displaySerif = Cormorant_Garamond({
@@ -47,6 +48,7 @@ export default function RootLayout({
         className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] font-sans selection:bg-[#183B74]/15 selection:text-[#0E1A2B]"
       >
         <Header />
+        <AppBackButton />
         <div className="flex-1">{children}</div>
         <Footer />
       </body>
