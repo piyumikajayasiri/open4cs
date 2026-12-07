@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export type PortalSidebarItem =
   | "dashboard"
@@ -14,11 +14,8 @@ export type PortalSidebarItem =
   | "reports"
   | "catalogue"
   | "learn"
-  | "settings";
-
-type PortalSidebarProps = {
-  activeItem?: PortalSidebarItem;
-};
+  | "settings"
+  | "none";
 
 type UserProfile = {
   id: string;
@@ -28,9 +25,18 @@ type UserProfile = {
   role: "USER" | "CAGS_ADMIN";
 };
 
-export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalSidebarProps) {
+type PortalSidebarProps = {
+  activeItem?: PortalSidebarItem;
+  initialUser?: UserProfile | null;
+};
+
+export default function PortalSidebar({
+  activeItem = "my_evaluations",
+  initialUser = null,
+}: PortalSidebarProps) {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const pathname = usePathname();
+  const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -132,8 +138,8 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
   ];
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div>
+    <div className="flex h-full flex-col justify-between gap-3 p-4">
+      <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
         <Link
           href="/"
           onClick={() => setMobileOpen(false)}
@@ -157,7 +163,7 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
 
         <nav className="space-y-1">
           {navItems.map((item) => {
-            const isActive = activeItem === item.id;
+            const isActive = !pathname?.startsWith("/admin") && activeItem === item.id;
             return (
               <Link
                 key={item.id}
@@ -180,27 +186,37 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
           {user?.role === "CAGS_ADMIN" && (
             <div className="pt-3 mt-3 border-t border-white/10 space-y-1">
               {[
-                { label: "Admin Overview", href: "/admin/dashboard" },
-                { label: "Gemstone Catalogue", href: "/admin/gemstones" },
-                { label: "Reference Register", href: "/admin/reference-gemstones" },
-                { label: "Rules & Versions", href: "/admin/evaluation-rules" },
-                { label: "Users & Access", href: "/admin/users" },
-                { label: "Organisation Settings", href: "/admin/settings" },
-              ].map((adminItem) => (
-                <Link
-                  key={adminItem.href}
-                  href={adminItem.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#CBD2DE] hover:bg-white/8 hover:text-white transition"
-                >
-                  <span className="text-[#E5C271]">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                  </span>
-                  <span>{adminItem.label}</span>
-                </Link>
-              ))}
+                { label: "Gemstone Catalogue", href: "/admin/gemstones", aliases: [] },
+                { label: "Reference Register", href: "/admin/reference-gemstones", aliases: ["/admin/market-references"] },
+                { label: "Rules & Versions", href: "/admin/evaluation-rules", aliases: ["/admin/rule-versions", "/admin/approved-rules"] },
+                { label: "Users & Access", href: "/admin/users", aliases: ["/admin/administrators"] },
+                { label: "Organisation Settings", href: "/admin/settings", aliases: [] },
+              ].map((adminItem) => {
+                const isAdminActive =
+                  pathname === adminItem.href ||
+                  pathname?.startsWith(`${adminItem.href}/`) ||
+                  adminItem.aliases.some((alias) => pathname === alias || pathname?.startsWith(`${alias}/`));
+
+                return (
+                  <Link
+                    key={adminItem.href}
+                    href={adminItem.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                      isAdminActive
+                        ? "bg-[#FAF8F4] text-[#0E1A2B] shadow-xs"
+                        : "text-[#CBD2DE] hover:bg-white/8 hover:text-white"
+                    }`}
+                  >
+                    <span className={isAdminActive ? "text-[#183B74]" : "text-[#E5C271]"}>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                      </svg>
+                    </span>
+                    <span>{adminItem.label}</span>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </nav>

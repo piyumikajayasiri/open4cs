@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import PortalSidebar from "@/components/layout/PortalSidebar";
+import AppBackButton from "@/components/layout/AppBackButton";
 
 type UserProfile = {
   id: string;
@@ -117,7 +118,8 @@ export default function DashboardPage() {
       <PortalSidebar activeItem="dashboard" />
 
       {/* ================= MAIN CONTENT AREA ================= */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-8 min-w-0">
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 min-w-0">
+        <AppBackButton inline />
         {/* Header & Greetings */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
           <div>
@@ -162,59 +164,58 @@ export default function DashboardPage() {
         )}
 
         {user?.role === "CAGS_ADMIN" && (
-              <div className="bg-gradient-to-r from-blue-900 to-indigo-950 rounded-2xl p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="bg-blue-500/30 text-blue-200 border border-blue-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
-                      CAGS Pricing Administration
-                    </span>
-                    <span className="text-xs text-blue-300">Market Reference Registry</span>
-                  </div>
-                  <h3 className="text-base font-bold text-white mt-1">
-                    Manage Evidence Comparables &amp; Market Research
-                  </h3>
-                  <p className="text-xs text-blue-200/80 mt-0.5 max-w-xl">
-                    Add completed sales, review pending lots, import research parcels via CSV/JSON, and audit B2B price comparables.
-                  </p>
+          <div className="space-y-4">
+            <div className="bg-gradient-to-r from-blue-900 to-indigo-950 rounded-2xl p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="bg-blue-500/30 text-blue-200 border border-blue-400/30 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
+                    CAGS Pricing Administration
+                  </span>
+                  <span className="text-xs text-blue-300">Market Reference Registry</span>
                 </div>
-<<<<<<< HEAD
-
-                {adminMetrics && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <Link href="/admin/gemstones" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.varietiesCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Supported Varieties</div>
-                      <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Gemstone Catalogue →</span>
-                    </Link>
-
-                    <Link href="/admin/reference-gemstones" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.referencesCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Reference Gemstones</div>
-                      <span className="text-[11px] font-medium text-amber-600 mt-1.5 inline-block">{adminMetrics.pendingReferencesCount} pending verification →</span>
-                    </Link>
-
-                    <Link href="/admin/users" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.usersCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Registered Accounts</div>
-                      <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Users &amp; Access →</span>
-                    </Link>
-
-                    <Link href="/admin/evaluation-rules" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">4C</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">35/25/20/20 Weighting</div>
-                      <span className="text-[11px] font-semibold text-emerald-700 mt-1.5 inline-block">Rules &amp; Versions →</span>
-                    </Link>
-                  </div>
-                )}
-=======
-                <Link
-                  href="/admin/reference-gemstones"
-                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition shrink-0 self-start sm:self-auto"
-                >
-                  <span>Open Reference Register &rarr;</span>
-                </Link>
->>>>>>> ecb54d3a45448942195d6e8a33022e0526e1ddf4
+                <h3 className="text-base font-bold text-white mt-1">
+                  Manage Evidence Comparables &amp; Market Research
+                </h3>
+                <p className="text-xs text-blue-200/80 mt-0.5 max-w-xl">
+                  Add completed sales, review pending lots, import research parcels via CSV/JSON, and audit B2B price comparables.
+                </p>
               </div>
+              <Link
+                href="/admin/reference-gemstones"
+                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition shrink-0 self-start sm:self-auto"
+              >
+                <span>Open Reference Register &rarr;</span>
+              </Link>
+            </div>
+
+            {adminMetrics && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Link href="/admin/gemstones" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
+                  <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.varietiesCount}</div>
+                  <div className="text-xs font-semibold text-slate-500 mt-0.5">Supported Varieties</div>
+                  <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Gemstone Catalogue →</span>
+                </Link>
+
+                <Link href="/admin/reference-gemstones" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
+                  <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.referencesCount}</div>
+                  <div className="text-xs font-semibold text-slate-500 mt-0.5">Reference Gemstones</div>
+                  <span className="text-[11px] font-medium text-amber-600 mt-1.5 inline-block">{adminMetrics.pendingReferencesCount} pending verification →</span>
+                </Link>
+
+                <Link href="/admin/users" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
+                  <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.usersCount}</div>
+                  <div className="text-xs font-semibold text-slate-500 mt-0.5">Registered Accounts</div>
+                  <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Users &amp; Access →</span>
+                </Link>
+
+                <Link href="/admin/evaluation-rules" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
+                  <div className="text-2xl font-extrabold text-slate-900">4C</div>
+                  <div className="text-xs font-semibold text-slate-500 mt-0.5">35/25/20/20 Weighting</div>
+                  <span className="text-[11px] font-semibold text-emerald-700 mt-1.5 inline-block">Rules &amp; Versions →</span>
+                </Link>
+              </div>
+            )}
+          </div>
         )}
 
             {/* ================= 3 METRICS CARDS ================= */}

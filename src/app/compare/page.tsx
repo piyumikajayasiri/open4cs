@@ -3,6 +3,7 @@
 import React, { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PortalSidebar from "@/components/layout/PortalSidebar";
+import AppBackButton from "@/components/layout/AppBackButton";
 import GemstoneCompareMatrixView, { GemstoneCompareItem } from "@/components/gemstone/GemstoneCompareMatrixView";
 import { Loader2 } from "lucide-react";
 
@@ -169,6 +170,7 @@ function CompareContent() {
       <PortalSidebar activeItem="compare" />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto min-w-0">
+        <AppBackButton inline />
         {loading ? (
           <div className="flex flex-col items-center justify-center p-16 text-[#5B6474]">
             <Loader2 className="w-8 h-8 animate-spin text-[#183B74] mb-2" />

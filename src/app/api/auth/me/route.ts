@@ -52,9 +52,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const destination = user.role === "ADMIN" || user.role === "CAGS_ADMIN"
-      ? "/admin/dashboard"
-      : safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value) || "/dashboard";
+    const destination = safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value) || "/dashboard";
     const response = NextResponse.json({
       redirectTo: destination,
       user: {

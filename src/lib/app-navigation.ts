@@ -28,7 +28,7 @@ export function getBackFallback(pathname: string): string {
   }
 
   if (pathname.startsWith("/evaluate")) return "/dashboard";
-  if (pathname.startsWith("/admin/")) return "/admin";
+  if (pathname.startsWith("/admin/")) return "/dashboard";
   if (/^\/(?:history|compare|settings|evaluations|reports|catalogue)$/.test(pathname)) {
     return "/dashboard";
   }

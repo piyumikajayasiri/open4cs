@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import PortalSidebar from "@/components/layout/PortalSidebar";
+import AppBackButton from "@/components/layout/AppBackButton";
 import { ShadcnSelect } from "@/components/ui/select";
 import ToastNotification, { ToastMessage, ToastType } from "@/components/ui/ToastNotification";
 import {
@@ -178,7 +179,8 @@ export default function SettingsPage() {
       <PortalSidebar activeItem="settings" />
 
       {/* Main Settings Content */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-8 min-w-0">
+      <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 min-w-0">
+        <AppBackButton inline />
         
         {/* Title Header with Save Button */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
