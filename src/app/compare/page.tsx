@@ -3,15 +3,19 @@
 import React, { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PortalSidebar from "@/components/layout/PortalSidebar";
+import AppBackButton from "@/components/layout/AppBackButton";
 import GemstoneCompareMatrixView, { GemstoneCompareItem } from "@/components/gemstone/GemstoneCompareMatrixView";
 import { Loader2 } from "lucide-react";
 
 interface EvaluationApiItem {
   _id: string;
+  stoneId?: string;
   createdAt: string;
   assessmentSnapshot?: Record<string, unknown>;
   gemstoneId?: {
     _id?: string;
+    code?: string;
+    stoneId?: string;
     variety?: string;
     caratWeight?: number;
     color?: { hue?: string; tone?: string; saturation?: string };
@@ -47,6 +51,7 @@ function CompareContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [stones, setStones] = useState<GemstoneCompareItem[]>([]);
+  const [initialSelectedIds, setInitialSelectedIds] = useState<string[] | undefined>(undefined);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -56,22 +61,12 @@ function CompareContent() {
         if (res.ok) {
           const raw = await res.json();
           if (Array.isArray(raw)) {
-            const idsParam = searchParams.get("ids");
+            const idsParam = searchParams.get("ids") || searchParams.get("id");
             const requestedIds = idsParam
               ? idsParam.split(",").map((s) => s.trim()).filter(Boolean)
               : [];
 
-            let filteredList = raw;
-            if (requestedIds.length > 0) {
-              const matched = raw.filter((item: EvaluationApiItem) =>
-                requestedIds.includes(item._id)
-              );
-              if (matched.length > 0) {
-                filteredList = matched;
-              }
-            }
-
-            const mapped: GemstoneCompareItem[] = filteredList.map((item: EvaluationApiItem) => {
+            const mapped: GemstoneCompareItem[] = raw.map((item: EvaluationApiItem) => {
               const gem = item.gemstoneId || {};
               const resObj = item.result || {};
               const price = (item.priceSuggestion as {
@@ -111,9 +106,18 @@ function CompareContent() {
               const dep = cutObj.depth ? Number(cutObj.depth) : null;
               const dims = (len && wid && dep) ? `${len} × ${wid} × ${dep} mm` : "Not assessed";
 
+              const customStoneId =
+                item.stoneId ||
+                gem.stoneId ||
+                (typeof (item.assessmentSnapshot?.gemstone as { stoneId?: string } | undefined)?.stoneId === "string"
+                  ? (item.assessmentSnapshot?.gemstone as { stoneId?: string }).stoneId
+                  : "") ||
+                "";
+
               return {
                 id: `EV-${item._id.slice(-6).toUpperCase()}`,
                 rawId: item._id,
+                customStoneId,
                 variety: gem.variety || "Natural Sapphire",
                 carat: weightNum ? `${weightNum.toFixed(2)} ct` : "—",
                 caratScore: caratPts ? `${caratSc} (${caratPts}/100)` : "—",
@@ -132,7 +136,23 @@ function CompareContent() {
                 informationReliability: gem.informationReliability?.origin || "Provisional user-observed",
               };
             });
+
             setStones(mapped);
+            if (requestedIds.length > 0) {
+              const matchedIds = mapped
+                .filter((s) =>
+                  requestedIds.some(
+                    (req) =>
+                      req === s.rawId ||
+                      req.toLowerCase() === s.id.toLowerCase() ||
+                      (s.customStoneId && req.toLowerCase() === s.customStoneId.toLowerCase())
+                  )
+                )
+                .map((s) => s.id);
+              if (matchedIds.length > 0) {
+                setInitialSelectedIds(matchedIds);
+              }
+            }
           }
         }
       } catch (err) {
@@ -150,6 +170,7 @@ function CompareContent() {
       <PortalSidebar activeItem="compare" />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto min-w-0">
+        <AppBackButton inline />
         {loading ? (
           <div className="flex flex-col items-center justify-center p-16 text-[#5B6474]">
             <Loader2 className="w-8 h-8 animate-spin text-[#183B74] mb-2" />
@@ -158,6 +179,7 @@ function CompareContent() {
         ) : (
           <GemstoneCompareMatrixView
             stones={stones}
+            initialSelectedIds={initialSelectedIds}
             onAddEvaluation={() => router.push("/evaluate/gemstone")}
           />
         )}

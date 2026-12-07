@@ -807,7 +807,7 @@ export async function GET(request: NextRequest) {
         "code stoneId variety caratWeight color clarity cut treatment origin informationReliability photoUrl"
       )
       .sort({ createdAt: -1 })
-      .limit(20)
+      .limit(100)
       .lean();
 
     return NextResponse.json(evaluations);

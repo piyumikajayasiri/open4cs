@@ -40,12 +40,9 @@ function LoginForm() {
       }
 
       const data = await response.json();
-      const isAdmin = data.user?.role === "CAGS_ADMIN" || data.user?.role === "ADMIN";
       const destination = typeof data.redirectTo === "string"
         ? data.redirectTo
-        : isAdmin
-          ? "/admin/dashboard"
-          : "/dashboard";
+        : "/dashboard";
       window.location.replace(destination);
     } catch {
       setError("An error occurred during login. Please try again.");

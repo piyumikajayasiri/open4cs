@@ -60,14 +60,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const tempPassword = password || "Open4CsTempPass2026!";
-    const hashedPassword = await bcrypt.hash(tempPassword, 10);
+    const providedPassword = typeof password === "string" ? password.trim() : "";
+    if (providedPassword && providedPassword.length < 8) {
+      return NextResponse.json(
+        { success: false, message: "Password must be at least 8 characters." },
+        { status: 400 }
+      );
+    }
+
+    const finalPassword = providedPassword || "Open4CsTempPass2026!";
+    const hashedPassword = await bcrypt.hash(finalPassword, 10);
 
     const newUser = await User.create({
       name: String(name).trim(),
       email: cleanEmail,
       passwordHash: hashedPassword,
-      category: category || "Professional",
+      category: category || "Student",
       role: role === "CAGS_ADMIN" ? "CAGS_ADMIN" : "USER",
       status: "ACTIVE",
       isActive: true,
@@ -90,6 +98,7 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         message: `User ${newUser.name} created successfully.`,
+        temporaryPassword: providedPassword ? undefined : finalPassword,
         user: toSafeUserDTO(newUser),
       },
       { status: 201 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PortalSidebar from "@/components/layout/PortalSidebar";
+import AppBackButton from "@/components/layout/AppBackButton";
 import {
   FileText,
   Search,
@@ -174,6 +175,7 @@ export default function MyEvaluationsPage() {
       <PortalSidebar activeItem="my_evaluations" />
 
       <main className="flex-1 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full space-y-6 overflow-y-auto min-w-0">
+          <AppBackButton inline />
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4DDD1] pb-6">
             <div>

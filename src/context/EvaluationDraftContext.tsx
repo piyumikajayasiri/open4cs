@@ -32,6 +32,8 @@ export interface EvaluationDraft {
   saturation: string;
   distribution: string;
   zoning: string;
+  secondaryTone?: string;
+  uniformity?: string;
 
   // Step 4: Clarity
   nakedEye: string;
@@ -77,6 +79,8 @@ export const initialDraftState: EvaluationDraft = {
   saturation: "Vivid",
   distribution: "Even",
   zoning: "None visible",
+  secondaryTone: "None",
+  uniformity: "Uniform",
   nakedEye: "Clean",
   loupe10x: "Very Slight",
   inclusionType: "Silk needles",

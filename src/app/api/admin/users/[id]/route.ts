@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 import { getCurrentUser } from "@/lib/auth/currentUser";
 import { connectToDatabase } from "@/lib/mongodb";
 import User, { toSafeUserDTO } from "@/models/User";
@@ -55,6 +56,32 @@ export async function PATCH(
     const body = await request.json();
 
     const updateDoc: Record<string, unknown> = {};
+
+    if (typeof body.name === "string" && body.name.trim()) {
+      updateDoc.name = body.name.trim();
+    }
+
+    if (typeof body.email === "string" && body.email.trim()) {
+      const normalizedEmail = body.email.trim().toLowerCase();
+      const emailOwner = await User.findOne({ email: normalizedEmail, _id: { $ne: id } }).select("_id");
+      if (emailOwner) {
+        return NextResponse.json(
+          { success: false, message: "Another user already uses this email address." },
+          { status: 409 }
+        );
+      }
+      updateDoc.email = normalizedEmail;
+    }
+
+    if (typeof body.password === "string" && body.password.trim()) {
+      if (body.password.trim().length < 8) {
+        return NextResponse.json(
+          { success: false, message: "Password must be at least 8 characters." },
+          { status: 400 }
+        );
+      }
+      updateDoc.passwordHash = await bcrypt.hash(body.password.trim(), 10);
+    }
 
     if (typeof body.status === "string" && ["ACTIVE", "SUSPENDED"].includes(body.status.toUpperCase())) {
       updateDoc.status = body.status.toUpperCase();
@@ -141,5 +168,75 @@ export async function PATCH(
   } catch (error) {
     console.error("PATCH admin user error:", error);
     return NextResponse.json({ success: false, message: "Failed to update user" }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const admin = await getCurrentUser(request);
+    if (!admin || admin.role !== "CAGS_ADMIN") {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json({ success: false, message: "Invalid user ID" }, { status: 400 });
+    }
+
+    if (admin.id === id) {
+      return NextResponse.json(
+        { success: false, message: "Administrators cannot delete their own account." },
+        { status: 400 }
+      );
+    }
+
+    await connectToDatabase();
+    const targetUser = await User.findById(id);
+    if (!targetUser) {
+      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+    }
+
+    if (targetUser.role === "CAGS_ADMIN") {
+      const activeAdminCount = await User.countDocuments({
+        role: "CAGS_ADMIN",
+        status: "ACTIVE",
+        isActive: { $ne: false },
+      });
+
+      if (activeAdminCount <= 1) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Cannot delete the last remaining active CAGS Administrator.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    await User.findByIdAndDelete(id);
+
+    await AuditLog.create({
+      action: "USER_DELETED",
+      performedBy: {
+        userId: admin.id,
+        name: admin.name,
+        email: admin.email,
+      },
+      targetType: "User",
+      targetId: id,
+      summary: `${admin.name} deleted user ${targetUser.name} (${targetUser.email})`,
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `User ${targetUser.name} deleted.`,
+    });
+  } catch (error) {
+    console.error("DELETE admin user error:", error);
+    return NextResponse.json({ success: false, message: "Failed to delete user" }, { status: 500 });
   }
 }

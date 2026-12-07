@@ -18,8 +18,11 @@ export default async function AdminLayout({
   return (
     <AdminShell
       user={{
+        id: user.id,
         name: user.name,
         email: user.email,
+        category: user.category,
+        role: user.role,
       }}
     >
       {children}

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import PortalSidebar from "@/components/layout/PortalSidebar";
+import AppBackButton from "@/components/layout/AppBackButton";
 import {
   Gem,
   Compass,
@@ -149,6 +150,7 @@ export default function GemstoneGuideView({
             : "max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6 min-w-0"
         }
       >
+        {showPortalSidebar && <AppBackButton inline />}
         {/* Museum Exhibition Masthead Banner */}
         <section className="relative overflow-hidden rounded-3xl border border-[#22324A] bg-[#0E1A2B] text-white shadow-lg">
           <div className="grid lg:grid-cols-12 items-center">

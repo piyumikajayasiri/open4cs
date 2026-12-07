@@ -4,6 +4,7 @@ import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PortalSidebar from "@/components/layout/PortalSidebar";
+import AppBackButton from "@/components/layout/AppBackButton";
 import EvaluationCompleteDashboard from "@/components/gemstone/EvaluationCompleteDashboard";
 import { ContributingComparableProp } from "@/components/gemstone/SuggestedB2BPriceView";
 
@@ -286,6 +287,7 @@ export default function EvaluationResultPage({
 
       {/* Main Content Area */}
       <main className="flex-1 p-5 sm:p-6 lg:p-10 max-w-7xl mx-auto space-y-6 overflow-y-auto min-w-0">
+        <AppBackButton inline />
         <EvaluationCompleteDashboard
           stoneId={stoneCode}
           variety={gem?.variety || "Ceylon Blue Sapphire"}
