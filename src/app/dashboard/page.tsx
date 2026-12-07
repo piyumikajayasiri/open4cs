@@ -247,7 +247,7 @@ export default function DashboardPage() {
                 </div>
 
                 {adminMetrics && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Link href="/admin/gemstones" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
                       <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.varietiesCount}</div>
                       <div className="text-xs font-semibold text-slate-500 mt-0.5">Supported Varieties</div>
@@ -270,12 +270,6 @@ export default function DashboardPage() {
                       <div className="text-2xl font-extrabold text-slate-900">4C</div>
                       <div className="text-xs font-semibold text-slate-500 mt-0.5">35/25/20/20 Weighting</div>
                       <span className="text-[11px] font-semibold text-emerald-700 mt-1.5 inline-block">Rules &amp; Versions →</span>
-                    </Link>
-
-                    <Link href="/admin/audit" className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-blue-300 transition">
-                      <div className="text-2xl font-extrabold text-slate-900">{adminMetrics.auditLogsCount}</div>
-                      <div className="text-xs font-semibold text-slate-500 mt-0.5">Recorded Audit Events</div>
-                      <span className="text-[11px] font-semibold text-blue-600 mt-1.5 inline-block">Audit Log →</span>
                     </Link>
                   </div>
                 )}
@@ -418,45 +412,50 @@ export default function DashboardPage() {
 
                         return (
                           <tr key={item._id} className="hover:bg-slate-50/80 transition">
-                            <td className="py-3.5 px-2 font-bold text-blue-600">
+                            <td className="py-3.5 px-2 font-bold text-blue-600 whitespace-nowrap">
                               {evalId}
                             </td>
-                            <td className="py-3.5 px-2 font-medium text-slate-700">
+                            <td className="py-3.5 px-2 font-medium text-slate-700 whitespace-nowrap">
                               {variety}
                             </td>
-                            <td className="py-3.5 px-2">
-                              <span className={`inline-block border px-2.5 py-1 rounded-md font-bold text-[11px] ${scoreBadgeClass}`}>
+                            <td className="py-3.5 px-2 whitespace-nowrap">
+                              <span className={`inline-block whitespace-nowrap border px-2.5 py-1 rounded-md font-bold text-[11px] ${scoreBadgeClass}`}>
                                 {scoreLabel}
                               </span>
                             </td>
-                            <td className="py-3.5 px-2 font-semibold text-slate-900">
+                            <td className="py-3.5 px-2 font-semibold text-slate-900 whitespace-nowrap">
                               {priceStr}
                             </td>
-                            <td className="py-3.5 px-2 text-slate-400">
+                            <td className="py-3.5 px-2 text-slate-400 whitespace-nowrap">
                               {dateStr}
                             </td>
-                            <td className="py-3.5 px-2 text-right space-x-2">
-                              <button
-                                onClick={() => router.push(`/evaluations/${item._id}`)}
-                                className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
-                                title="View details"
-                              >
-                                👁️
-                              </button>
-                              <button
-                                onClick={() => router.push(`/compare?ids=${item._id}`)}
-                                className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
-                                title="Compare"
-                              >
-                                📊
-                              </button>
-                              <button
-                                onClick={() => handleDownloadReport(item._id)}
-                                className="text-slate-400 hover:text-emerald-600 p-1"
-                                title="Download PDF Report"
-                              >
-                                📥
-                              </button>
+                            <td className="py-3.5 px-2 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() => router.push(`/evaluations/${item._id}`)}
+                                  className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                                  title="View details"
+                                >
+                                  👁️
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => router.push(`/compare?ids=${item._id}`)}
+                                  className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                                  title="Compare"
+                                >
+                                  📊
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDownloadReport(item._id)}
+                                  className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                                  title="Download PDF Report"
+                                >
+                                  📥
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );

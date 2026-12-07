@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   GitFork,
   Plus,
   Layers,
   Gem,
   Scale,
-  LayoutGrid,
   FileText,
   Users,
   X,
@@ -20,17 +20,6 @@ import ToastNotification, {
   ToastMessage,
   ToastType,
 } from "@/components/ui/ToastNotification";
-
-interface AuditLogItem {
-  _id: string;
-  action: string;
-  performedBy?: {
-    name?: string;
-    email?: string;
-  };
-  summary: string;
-  createdAt: string;
-}
 
 interface RuleVersionItem {
   _id: string;
@@ -50,7 +39,24 @@ interface DashboardMetrics {
   activeRuleset: string;
 }
 
+interface EvaluationItem {
+  _id: string;
+  gemstoneId?: { variety?: string; caratWeight?: number; [key: string]: unknown } | null;
+  ruleVersion?: string;
+  status?: string;
+  createdAt?: string;
+  result?: {
+    overall4C?: { score: number | null };
+  };
+  priceSuggestion?: {
+    formattedPriceRange?: string | null;
+    priceRangeLkr?: { minimum: number; maximum: number };
+    priceRange?: { minimum: number; maximum: number };
+  };
+}
+
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const [metrics, setMetrics] = useState<DashboardMetrics>({
     varietiesCount: 0,
     referencesCount: 0,
@@ -59,8 +65,8 @@ export default function AdminDashboardPage() {
     auditLogsCount: 0,
     activeRuleset: "v4.2 Production Locked",
   });
-  const [recentAuditLogs, setRecentAuditLogs] = useState<AuditLogItem[]>([]);
   const [ruleVersions, setRuleVersions] = useState<RuleVersionItem[]>([]);
+  const [evaluations, setEvaluations] = useState<EvaluationItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Modals state
@@ -88,7 +94,6 @@ export default function AdminDashboardPage() {
       if (res.ok) {
         const data = await res.json();
         if (data.metrics) setMetrics(data.metrics);
-        if (Array.isArray(data.recentAuditLogs)) setRecentAuditLogs(data.recentAuditLogs);
         if (Array.isArray(data.ruleVersions)) setRuleVersions(data.ruleVersions);
       }
     } catch (err) {
@@ -102,12 +107,18 @@ export default function AdminDashboardPage() {
     let ignore = false;
     async function loadData() {
       try {
-        const res = await fetch("/api/admin/status");
-        if (res.ok && !ignore) {
-          const data = await res.json();
+        const [statusRes, evalRes] = await Promise.all([
+          fetch("/api/admin/status"),
+          fetch("/api/evaluations"),
+        ]);
+        if (statusRes.ok && !ignore) {
+          const data = await statusRes.json();
           if (data.metrics) setMetrics(data.metrics);
-          if (Array.isArray(data.recentAuditLogs)) setRecentAuditLogs(data.recentAuditLogs);
           if (Array.isArray(data.ruleVersions)) setRuleVersions(data.ruleVersions);
+        }
+        if (evalRes.ok && !ignore) {
+          const evalData = await evalRes.json();
+          setEvaluations(Array.isArray(evalData) ? evalData : []);
         }
       } catch (err) {
         if (!ignore) console.error("Failed to load admin dashboard data:", err);
@@ -178,11 +189,26 @@ export default function AdminDashboardPage() {
             CAGS Administration
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#5B6474]">
-            Real-time database metrics, reference health, and audit trail at a glance
+            Real-time database metrics, evaluation workspace, and reference health at a glance
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <Link
+            href="/history"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#D6CEC0] bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#3B4252] shadow-2xs hover:bg-[#F4F0E8] transition"
+          >
+            <span>History</span>
+          </Link>
+
+          <Link
+            href="/evaluate/gemstone"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0E1A2B] hover:bg-[#183B74] text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-xs transition duration-150"
+          >
+            <Plus className="w-4 h-4 text-[#E5C271]" />
+            <span>New Evaluation</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => setShowRuleVersionsModal(true)}
@@ -210,8 +236,8 @@ export default function AdminDashboardPage() {
         </div>
       ) : (
         <>
-          {/* ================= METRICS CARDS (5 Across) ================= */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          {/* ================= METRICS CARDS (4 Across) ================= */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Supported Varieties */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-2 hover:border-blue-200 hover:shadow-xs transition">
               <div className="w-9 h-9 rounded-xl bg-blue-50/80 border border-blue-100/70 flex items-center justify-center">
@@ -297,35 +323,10 @@ export default function AdminDashboardPage() {
                 </span>
               </div>
             </div>
-
-            {/* Card 5: Audit Log Trail */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-2 hover:border-blue-200 hover:shadow-xs transition">
-              <div className="w-9 h-9 rounded-xl bg-blue-50/80 border border-blue-100/70 flex items-center justify-center">
-                <LayoutGrid className="w-4 h-4 text-blue-600" />
-              </div>
-              <div className="pt-1">
-                <div className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                  {metrics.auditLogsCount}
-                </div>
-                <div className="text-xs font-semibold text-slate-500 mt-0.5">
-                  Recorded Audit Events
-                </div>
-              </div>
-              <div className="pt-1">
-                <Link
-                  href="/admin/audit"
-                  className="text-xs text-blue-600 font-medium hover:underline inline-block"
-                >
-                  View Audit Trail →
-                </Link>
-              </div>
-            </div>
           </div>
 
-          {/* ================= LOWER TWO-COLUMN GRID ================= */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Card: Rule Versions (lg:col-span-7) */}
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-5">
+          {/* ================= RULE VERSIONS ================= */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-5">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
@@ -378,45 +379,201 @@ export default function AdminDashboardPage() {
                     </div>
                   ))
                 )}
+            </div>
+          </div>
+
+          {/* ================= EVALUATOR WORKBENCH (USER DASHBOARD FUNCTIONS) ================= */}
+          <div className="space-y-6 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Total Evaluations</p>
+                  <div className="flex items-baseline gap-2 mt-2">
+                    <span className="text-2xl font-bold text-slate-900">{evaluations.length}</span>
+                    <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Live</span>
+                  </div>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <Layers className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">Saved Evaluations</p>
+                  <div className="mt-2">
+                    <span className="text-2xl font-bold text-slate-900">{evaluations.length}</span>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Stored in database</p>
+                  </div>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <Gem className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-xs flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">History Center</p>
+                  <div className="mt-2">
+                    <Link href="/history" className="text-xs font-bold text-blue-600 hover:underline">
+                      View All ({evaluations.length}) →
+                    </Link>
+                    <p className="text-[11px] text-slate-400 mt-0.5">PDF &amp; report export</p>
+                  </div>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5" />
+                </div>
               </div>
             </div>
 
-            {/* Right Card: Recent Live Audit Activity (lg:col-span-5) */}
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-slate-900">
-                  Recent Database Audit Trail
-                </h2>
-                <Link
-                  href="/admin/audit"
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
-                >
-                  Full audit trail →
-                </Link>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-100 p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-extrabold tracking-wider text-slate-800 uppercase">
+                    RECENT EVALUATIONS
+                  </h2>
+                  <Link href="/evaluations" className="text-xs font-semibold text-blue-600 hover:underline">
+                    View all
+                  </Link>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-100 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+                        <th className="py-3 px-2">EVALUATION</th>
+                        <th className="py-3 px-2">VARIETY</th>
+                        <th className="py-3 px-2">OVERALL</th>
+                        <th className="py-3 px-2">SUGGESTED RANGE</th>
+                        <th className="py-3 px-2">DATE</th>
+                        <th className="py-3 px-2 text-right">ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {evaluations.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-10 text-center">
+                            <p className="text-xs font-semibold text-[#0E1A2B]">No evaluations recorded yet</p>
+                            <p className="mt-1 text-xs text-[#5B6474]">
+                              Start your first natural Ceylon corundum assessment to generate scores and price guidance.
+                            </p>
+                            <Link
+                              href="/evaluate/gemstone"
+                              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0E1A2B] hover:bg-[#183B74] px-4 py-2 text-xs font-semibold text-white transition"
+                            >
+                              <span>Start New Evaluation</span>
+                            </Link>
+                          </td>
+                        </tr>
+                      ) : (
+                        evaluations.map((item) => {
+                          const evalId = item._id.startsWith("EV-") ? item._id : `EV-2026-${item._id.slice(-4)}`;
+                          const variety =
+                            typeof item.gemstoneId === "object"
+                              ? item.gemstoneId?.variety ?? "Corundum"
+                              : "Ceylon Blue Sapphire";
+                          const score = item.result?.overall4C?.score;
+                          const isDraft = item.status === "DRAFT" || score === null || score === undefined;
+                          const scoreBadgeClass = isDraft
+                            ? "bg-slate-100 text-slate-500 border-slate-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-100";
+                          const scoreLabel = !isDraft && typeof score === "number"
+                            ? `${score.toFixed(1)} ${score >= 8 ? "Excellent" : score >= 7.5 ? "Very Good" : "Good"}`
+                            : "Draft";
+                          const dateStr = item.createdAt
+                            ? new Date(item.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                            : "Recent";
+                          const priceRange = item.priceSuggestion?.priceRangeLkr || item.priceSuggestion?.priceRange;
+                          const priceStr = item.priceSuggestion?.formattedPriceRange || (priceRange?.minimum && priceRange?.maximum
+                            ? `LKR ${(priceRange.minimum / 1000).toFixed(0)}K – ${(priceRange.maximum / 1000).toFixed(0)}K`
+                            : "—");
+
+                          return (
+                            <tr key={item._id} className="hover:bg-slate-50/80 transition">
+                              <td className="py-3.5 px-2 font-bold text-blue-600 whitespace-nowrap">{evalId}</td>
+                              <td className="py-3.5 px-2 font-medium text-slate-700 whitespace-nowrap">{variety}</td>
+                              <td className="py-3.5 px-2 whitespace-nowrap">
+                                <span className={`inline-block whitespace-nowrap border px-2.5 py-1 rounded-md font-bold text-[11px] ${scoreBadgeClass}`}>
+                                  {scoreLabel}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-2 font-semibold text-slate-900 whitespace-nowrap">{priceStr}</td>
+                              <td className="py-3.5 px-2 text-slate-400 whitespace-nowrap">{dateStr}</td>
+                              <td className="py-3.5 px-2 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => router.push(`/evaluations/${item._id}`)}
+                                    className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                                    title="View details"
+                                  >
+                                    👁️
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => router.push(`/compare?ids=${item._id}`)}
+                                    className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                                    title="Compare"
+                                  >
+                                    📊
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => window.open(`/api/evaluations/${item._id}/report`, "_blank")}
+                                    className="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+                                    title="Download PDF Report"
+                                  >
+                                    📥
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
-              <div className="space-y-4">
-                {recentAuditLogs.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
-                    No recent audit activity recorded.
-                  </div>
+              <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E4DDD1] p-5 shadow-xs space-y-4">
+                <h3 className="text-[10px] font-extrabold tracking-wider text-[#0E1A2B] uppercase">
+                  RECENT ACTIVITY
+                </h3>
+                {evaluations.length === 0 ? (
+                  <p className="text-xs text-[#5B6474] leading-relaxed">
+                    Your saved appraisal events and completed benchmark records will appear here after your first evaluation.
+                  </p>
                 ) : (
-                  recentAuditLogs.map((act) => (
-                    <div key={act._id} className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-blue-50 border border-blue-100/70 flex items-center justify-center shrink-0 mt-0.5">
-                        <FileText className="w-4 h-4 text-blue-600" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
-                          {act.summary}
-                        </h3>
-                        <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                          {act.performedBy?.name || "System"} ·{" "}
-                          {new Date(act.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </p>
-                      </div>
-                    </div>
-                  ))
+                  <div className="space-y-3.5 text-xs">
+                    {evaluations.slice(0, 3).map((ev) => {
+                      const evalCode = `EV-${ev._id.slice(-6).toUpperCase()}`;
+                      const variety =
+                        typeof ev.gemstoneId === "object"
+                          ? ev.gemstoneId?.variety ?? "Corundum"
+                          : "Corundum";
+                      const evDate = ev.createdAt
+                        ? new Date(ev.createdAt).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                          })
+                        : "Recent";
+                      return (
+                        <div key={ev._id} className="flex items-start gap-3">
+                          <div className="w-5 h-5 rounded-full bg-[#EBF6F1] text-[#16654B] flex items-center justify-center shrink-0 mt-0.5 font-bold text-[10px]">
+                            ✓
+                          </div>
+                          <div>
+                            <p className="font-semibold text-[#0E1A2B]">
+                              {evalCode} · {variety}
+                            </p>
+                            <p className="text-[10px] text-[#5B6474] mt-0.5">{evDate}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             </div>

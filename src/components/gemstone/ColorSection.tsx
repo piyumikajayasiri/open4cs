@@ -60,8 +60,8 @@ export default function ColorSection({
   saturation,
   distribution,
   zoning,
-  secondaryTone = "None",
-  uniformity = "Uniform",
+  secondaryTone,
+  uniformity,
   onHueChange,
   onToneChange,
   onSaturationChange,
@@ -83,8 +83,10 @@ export default function ColorSection({
   const currentSat = saturation || "Vivid";
   const currentDist = distribution || "Even";
   const currentZoning = zoning || "None visible";
-  const [localSecTone, setLocalSecTone] = useState(secondaryTone);
-  const [localUniformity, setLocalUniformity] = useState(uniformity);
+  const [localSecTone, setLocalSecTone] = useState("None");
+  const [localUniformity, setLocalUniformity] = useState("Uniform");
+  const currentSecTone = secondaryTone ?? localSecTone;
+  const currentUniformity = uniformity ?? localUniformity;
 
   const missingObservations: string[] = [];
   if (!hue) missingObservations.push("Primary Hue");
@@ -149,7 +151,7 @@ export default function ColorSection({
               Secondary Modifier
             </label>
             <ShadcnSelect
-              value={secondaryTone || localSecTone}
+              value={currentSecTone}
               onValueChange={(val) => {
                 setLocalSecTone(val);
                 if (onSecondaryToneChange) onSecondaryToneChange(val);
@@ -267,7 +269,7 @@ export default function ColorSection({
               Face-Up Uniformity
             </label>
             <ShadcnSelect
-              value={uniformity || localUniformity}
+              value={currentUniformity}
               onValueChange={(val) => {
                 setLocalUniformity(val);
                 if (onUniformityChange) onUniformityChange(val);

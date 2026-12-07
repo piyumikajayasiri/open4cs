@@ -59,11 +59,15 @@ export default function ColorStepPage() {
               saturation={draft.saturation}
               distribution={draft.distribution}
               zoning={draft.zoning}
+              secondaryTone={draft.secondaryTone || "None"}
+              uniformity={draft.uniformity || "Uniform"}
               onHueChange={(val) => updateDraft({ hue: val })}
               onToneChange={(val) => updateDraft({ tone: val })}
               onSaturationChange={(val) => updateDraft({ saturation: val })}
               onDistributionChange={(val) => updateDraft({ distribution: val })}
               onZoningChange={(val) => updateDraft({ zoning: val })}
+              onSecondaryToneChange={(val) => updateDraft({ secondaryTone: val })}
+              onUniformityChange={(val) => updateDraft({ uniformity: val })}
             />
 
             <div className="pt-4">

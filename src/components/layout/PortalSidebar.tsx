@@ -185,7 +185,6 @@ export default function PortalSidebar({ activeItem = "my_evaluations" }: PortalS
                 { label: "Reference Register", href: "/admin/reference-gemstones" },
                 { label: "Rules & Versions", href: "/admin/evaluation-rules" },
                 { label: "Users & Access", href: "/admin/users" },
-                { label: "Audit Log", href: "/admin/audit" },
                 { label: "Organisation Settings", href: "/admin/settings" },
               ].map((adminItem) => (
                 <Link

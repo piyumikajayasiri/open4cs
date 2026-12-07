@@ -4,14 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  Clock3,
+  BookOpen,
+  CheckCircle2,
+  Columns2,
   Gem,
   LayoutDashboard,
   LogOut,
+  Plus,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
   Star,
+  UserCog,
   Users,
 } from "lucide-react";
 
@@ -49,10 +53,33 @@ const navigation = [
     href: "/admin/users",
     icon: Users,
   },
+];
+
+const evaluatorNavigation = [
   {
-    label: "Audit Log",
-    href: "/admin/audit",
-    icon: Clock3,
+    label: "New Evaluation",
+    href: "/evaluate/gemstone",
+    icon: Plus,
+  },
+  {
+    label: "My Evaluations",
+    href: "/evaluations",
+    icon: CheckCircle2,
+  },
+  {
+    label: "Compare Stones",
+    href: "/compare",
+    icon: Columns2,
+  },
+  {
+    label: "Gemstone Guide",
+    href: "/guide",
+    icon: BookOpen,
+  },
+  {
+    label: "Personal Settings",
+    href: "/settings",
+    icon: UserCog,
   },
 ];
 
@@ -142,6 +169,32 @@ export default function AdminSidebar({ pathname, user }: AdminSidebarProps) {
             </Link>
           );
         })}
+
+        <div className="pt-3 mt-3 border-t border-white/10 space-y-1">
+          {evaluatorNavigation.map((item) => {
+            const active = isActive(item.href);
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                  active
+                    ? "bg-[#FAF8F4] text-[#0E1A2B] shadow-xs"
+                    : "text-[#B8C2D1] hover:text-white hover:bg-white/8"
+                }`}
+              >
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    active ? "text-[#183B74]" : "text-[#8D99AC]"
+                  }`}
+                />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       {/* Secondary Action: Organisation Settings */}
